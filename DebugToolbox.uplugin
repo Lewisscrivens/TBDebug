@@ -1,0 +1,35 @@
+﻿{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Debug Toolbox",
+	"Description": "A framework and set of debug tools using ImGui.",
+	"Category": "Other",
+	"CreatedBy": "Lewis Scrivens",
+	"CreatedByURL": "https://lewisscrivens.com/",
+	"DocsURL": "",
+	"MarketplaceURL": "",
+	"CanContainContent": true,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "DebugToolbox",
+			"Type": "DeveloperTool",
+			"LoadingPhase": "PreDefault"
+		},
+		{
+			"Name": "ImGui",
+			"Type": "DeveloperTool",
+			"LoadingPhase": "PreDefault"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "StructUtils",
+			"Enabled": true,
+			"Optional": false
+		}
+	]
+}

@@ -1,0 +1,175 @@
+// Copyright Lewis Scrivens. All Rights Reserved.
+
+#include "ImGui/Components/TBDebugComponent_ActorSelector.h"
+
+#include <Kismet/GameplayStatics.h>
+
+#include <imgui.h>
+
+#include "ImGui/TBDebugSubsystems.h"
+#include "ImGui/Library/TBDebugImGuiLibrary.h"
+#include "ImGui/Library/TBDebugWidgetLibrary.h"
+
+UTBDebugComponent_ActorSelector::UTBDebugComponent_ActorSelector()
+{
+	bTickEnabled = false;
+}
+
+void UTBDebugComponent_ActorSelector::Draw()
+{
+	if (bSelectorEnabled && ImGui::Button("Select"))
+	{
+		SetSelectionModeEnabled(true);
+	}
+
+	ImGui::SameLine();
+	Super::Draw();
+}
+
+void UTBDebugComponent_ActorSelector::Tick()
+{
+	const UWorld* const CurrentWorld = UTBDebugImGuiLibrary::GetWorld();
+	const APlayerController* const PlayerController = UTBDebugImGuiLibrary::GetLocalPlayerController();
+	ImGuiViewport* Viewport = ImGui::GetMainViewport();
+	if (!IsValid(CurrentWorld) || ImGui::IsMouseClicked(ImGuiMouseButton_Right) || !Viewport)
+	{
+		SetSelectionModeEnabled(false);
+		return;
+	}
+	
+	UTBDebugWidgetLibrary::DrawActorWorldSpaceBox(GetSelectedActor(), FColor::Blue);
+	UTBDebugWidgetLibrary::DrawScreenSpaceText("Selection Mode Active. [LMB] Select [RMB] Cancel", EImGuiPosition::TopMiddle);
+	
+	FVector MouseWorldLocation;
+	FVector MouseWorldDirection;
+	const FVector2D MousePosition = ImGui::GetMousePos();
+	const FVector2D ViewportPosition = Viewport->Pos;
+	const FVector2D ScreenPosition = MousePosition - ViewportPosition;
+	AActor* FoundActor = nullptr;
+	
+	if (UGameplayStatics::DeprojectScreenToWorld(PlayerController, ScreenPosition, MouseWorldLocation, MouseWorldDirection))
+	{
+		FHitResult Hit;
+		const FVector EndLocation = MouseWorldLocation + MouseWorldDirection * 100000.0f;
+
+		FCollisionQueryParams Params = FCollisionQueryParams();
+		const TArray<AActor*> IgnoredActors = GetSelectionIgnoredActors();
+		if (!IgnoredActors.IsEmpty())
+		{
+			Params.AddIgnoredActors(IgnoredActors);
+		}
+		
+		if (CurrentWorld->LineTraceSingleByChannel(Hit, MouseWorldLocation, EndLocation, ECC_Visibility, Params))
+		{
+			AActor* const HitActor = Hit.GetActor();
+			if (IsValid(HitActor) && HitActor != SelectedObject)
+			{
+				if (HitActor->IsA(ObjectClassType))
+				{
+					FoundActor = HitActor;
+				}
+			}
+		}
+	}
+
+	if (IsValid(FoundActor))
+	{
+		UTBDebugWidgetLibrary::DrawActorWorldSpaceBox(FoundActor);
+		if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+		{
+			SetSelectedObject(FoundActor);
+			SetSelectionModeEnabled(false);
+		}
+	}
+}
+
+void UTBDebugComponent_ActorSelector::OnDebugStateChanged(bool bEnabled)
+{
+	if (bSelectorEnabled)
+	{
+		SetSelectionModeEnabled(false);
+	}
+}
+
+void UTBDebugComponent_ActorSelector::SetObjectClassType(const TSubclassOf<UObject>& InObjectClassType)
+{
+	if (!ensureMsgf(IsValid(InObjectClassType) && InObjectClassType->IsChildOf(AActor::StaticClass()), TEXT("Should be an Actor type?!")))
+	{
+		return;
+	}
+	
+	Super::SetObjectClassType(InObjectClassType);
+}
+
+void UTBDebugComponent_ActorSelector::SetPresetObjectList(const TArray<UObject*>& InObjectList)
+{
+	for (const UObject* const Object : InObjectList)
+	{
+		if (!ensureMsgf(IsValid(Object) && Object->IsA(AActor::StaticClass()), TEXT("Object list contains non Actor type?!")))
+		{
+			return;
+		}
+	}
+	
+	Super::SetPresetObjectList(InObjectList);
+}
+
+void UTBDebugComponent_ActorSelector::SetSelectorEnabled(bool bEnable)
+{
+	bSelectorEnabled = bEnable;
+}
+
+AActor* UTBDebugComponent_ActorSelector::GetSelectedActor() const
+{
+	return GetSelectedObject<AActor>();
+}
+
+void UTBDebugComponent_ActorSelector::SetSelectionModeEnabled(bool bEnabled)
+{
+	if (bSelecting == bEnabled)
+	{
+		return;
+	}
+
+	if (bEnabled)
+	{
+		bSelecting = true;
+		SetTickEnabled(true);
+		
+		UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
+		if (IsValid(DebugSubsystem))
+		{
+			// Edge case fix here in-case we click select from a separate window while not in debug mode.
+			DebugSubsystem->SetDebugEnabled(true); 
+			DebugSubsystem->SetHideDebugger(true);
+		}
+
+		return;
+	}
+
+	bSelecting = false;
+	SetTickEnabled(false);
+
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
+	if (IsValid(DebugSubsystem))
+	{
+		DebugSubsystem->SetHideDebugger(false);
+	}
+}
+
+TArray<AActor*> UTBDebugComponent_ActorSelector::GetSelectionIgnoredActors()
+{
+	const APlayerController* const LocalPlayerController = UTBDebugImGuiLibrary::GetLocalPlayerController();
+	if (!IsValid(LocalPlayerController))
+	{
+		return {};
+	}
+
+	APawn* const LocalPawn = LocalPlayerController->GetPawn();
+	if (!IsValid(LocalPawn))
+	{
+		return {};
+	}
+	
+	return { LocalPawn };
+}

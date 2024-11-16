@@ -1,0 +1,44 @@
+// Copyright Lewis Scrivens. All Rights Reserved.
+
+#pragma once
+
+#include "ImGui/Windows/TBDebugWindow_Base.h"
+
+#include "ImGui/Utils/TBDebugSearchBar.h"
+
+#include "TBDebugWindow_Actor.generated.h"
+
+class UTBDebugComponent_ActorSelector;
+
+/// @brief Debug Window that mirrors the functionality of unreal editors details panel.
+/// This offers a detailed view of any actor and it's components.
+UCLASS()
+class DEBUGTOOLBOX_API UTBDebugWindow_Actor : public UTBDebugWindow_Base
+{
+	GENERATED_BODY()
+
+public:
+
+	UTBDebugWindow_Actor();
+
+	/// Begin UTBDebugWindow Override
+	virtual void Initialise() override;
+	virtual void DrawWindowContents() override;
+	/// End UTBDebugWindow Override
+
+	/// @brief Sets the selected actor and updates the viewport to render that actor.
+	void SetActorSelection(AActor* SelectedActor);
+
+	/// @brief Clears the actor selection view.
+	void ClearActorSelection();
+
+protected:
+	
+	FTBDebugSearchBar SearchFilter;
+
+	UPROPERTY(Transient)
+	UActorComponent* SelectedComponent = nullptr;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UTBDebugComponent_ActorSelector> ActorSelector = nullptr;
+};
