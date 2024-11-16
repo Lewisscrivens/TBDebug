@@ -5,9 +5,8 @@
 #include <EngineUtils.h>
 
 #include <imgui.h>
-#include <Icons/IconsFontAwesome6.h>
+#include <Fonts/FontAwesomeIcons.h>
 
-#include "ImGui/TBDebugSubsystems.h"
 #include "ImGui/Library/TBDebugWidgetLibrary.h"
 #include "ImGui/Windows/TBDebugWindow_Actor.h"
 

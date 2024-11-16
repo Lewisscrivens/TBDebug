@@ -11,7 +11,7 @@
 #include <Engine/LevelScriptActor.h>
 #include <Misc/DefaultValueHelper.h>
 
-#include <Icons/IconsFontAwesome6.h>
+#include <Fonts/FontAwesomeIcons.h>
 #include <imgui.h>
 #include <imgui_internal.h>
 

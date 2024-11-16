@@ -4,7 +4,7 @@
 
 #include <imgui.h>
 
-#include "Icons/IconsFontAwesome6.h"
+#include "Fonts/FontAwesomeIcons.h"
 #include "ImGui/Library/TBDebugImGuiLibrary.h"
 
 // #TODO Add CSV output/input options for graphs

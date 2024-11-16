@@ -7,7 +7,7 @@
 
 #include <imgui.h>
 #include <imgui_internal.h>
-#include <Icons/IconsFontAwesome6.h>
+#include <Fonts/FontAwesomeIcons.h>
 
 #include "ImGui/TBDebugSubsystems.h"
 #include "ImGui/Library/TBDebugImGuiLibrary.h"
