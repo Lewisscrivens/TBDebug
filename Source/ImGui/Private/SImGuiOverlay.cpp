@@ -94,46 +94,19 @@ public:
 		return HandleKeyEvent(Event, false);
 	}
 
-	bool HandleKeyEvent(const FKeyEvent& Event, bool bKeyDown)
-	{
-		ImGui::FScopedContext ScopedContext(Owner->GetContext());
-		
-		if (!ScopedContext->IsEngineInputEnabled() && !ScopedContext->IsKeyOverriden(Event.GetKey()))
-		{
-			return true;
-		}
-		
-		if (!ScopedContext->IsInputEnabled() && !ScopedContext->IsKeyOverriden(Event.GetKey()))
-		{
-			return false;
-		}
-
-		// Don't plan on supporting gamepad support.
-		if (Event.GetKey().IsGamepadKey())
-		{
-			return false;
-		}
-
-		if (!ScopedContext->ShouldHandleKeyEvent(Event))
-		{
-			return false;
-		}
-		
-		ImGuiIO& IO = ImGui::GetIO();
-		IO.AddKeyEvent(ImGui::ConvertToImGuiKey(Event.GetKey()), bKeyDown);
-
-		const FModifierKeysState& ModifierKeys = Event.GetModifierKeys();
-		IO.AddKeyEvent(ImGuiMod_Ctrl, ModifierKeys.IsControlDown());
-		IO.AddKeyEvent(ImGuiMod_Shift, ModifierKeys.IsShiftDown());
-		IO.AddKeyEvent(ImGuiMod_Alt, ModifierKeys.IsAltDown());
-		IO.AddKeyEvent(ImGuiMod_Super, ModifierKeys.IsCommandDown());
-
-		return IO.WantCaptureKeyboard;
-	}
-
 	virtual bool HandleAnalogInputEvent(FSlateApplication& SlateApp, const FAnalogInputEvent& Event) override
 	{
 		ImGui::FScopedContext ScopedContext(Owner->GetContext());
+
+		if (!ScopedContext->IsInputEnabled())
+		{
+			return false;
+		}
+
+		if (ShouldConsumeKey(Event.GetKey()))
+		{
+			return true;
+		}
 
 		ImGuiIO& IO = ImGui::GetIO();
 
@@ -147,6 +120,16 @@ public:
 	{
 		ImGui::FScopedContext ScopedContext(Owner->GetContext());
 
+		if (!ScopedContext->IsInputEnabled())
+		{
+			return false;
+		}
+
+		if (ShouldConsumeKey(EKeys::MouseX) || ShouldConsumeKey(EKeys::MouseY))
+		{
+			return true;
+		}
+		
 		ImGuiIO& IO = ImGui::GetIO();
 
 		if (SlateApp.HasAnyMouseCaptor())
@@ -177,22 +160,79 @@ public:
 		return HandleMouseButtonEvent(Event, false);
 	}
 
-	bool HandleMouseButtonEvent(const FPointerEvent& Event, bool bKeyDown)
+	virtual bool HandleMouseButtonDoubleClickEvent(FSlateApplication& SlateApp, const FPointerEvent& Event) override
+	{
+		// Treat as mouse down, ImGui handles double click internally
+		return HandleMouseButtonDownEvent(SlateApp, Event);
+	}
+
+	virtual bool HandleMouseWheelOrGestureEvent(FSlateApplication& SlateApp, const FPointerEvent& Event, const FPointerEvent* GestureEvent) override
 	{
 		ImGui::FScopedContext ScopedContext(Owner->GetContext());
 
-		const FKey Key = Event.GetEffectingButton();
-		
-		if (!ScopedContext->IsEngineInputEnabled() && !ScopedContext->IsKeyOverriden(Key))
-		{
-			return true;
-		}
-		
-		if (!ScopedContext->IsInputEnabled() && !ScopedContext->IsKeyOverriden(Key))
+		if (!ScopedContext->IsInputEnabled())
 		{
 			return false;
 		}
 
+		if (ShouldConsumeKey(EKeys::MouseWheelAxis))
+		{
+			return true;
+		}
+		
+		ImGuiIO& IO = ImGui::GetIO();
+
+		IO.AddMouseWheelEvent(0.0f, Event.GetWheelDelta());
+
+		return IO.WantCaptureMouse;
+	}
+
+	bool HandleKeyEvent(const FKeyEvent& Event, bool bKeyDown)
+	{
+		ImGui::FScopedContext ScopedContext(Owner->GetContext());
+
+		if (!ScopedContext->IsInputEnabled())
+		{
+			return false;
+		}
+
+		if (ShouldConsumeKey(Event.GetKey()))
+		{
+			return true;
+		}
+
+		if (!ScopedContext->ShouldHandleKeyEvent(Event))
+		{
+			return false;
+		}
+
+		ImGuiIO& IO = ImGui::GetIO();
+		IO.AddKeyEvent(ImGui::ConvertToImGuiKey(Event.GetKey()), bKeyDown);
+
+		const FModifierKeysState& ModifierKeys = Event.GetModifierKeys();
+		IO.AddKeyEvent(ImGuiMod_Ctrl, ModifierKeys.IsControlDown());
+		IO.AddKeyEvent(ImGuiMod_Shift, ModifierKeys.IsShiftDown());
+		IO.AddKeyEvent(ImGuiMod_Alt, ModifierKeys.IsAltDown());
+		IO.AddKeyEvent(ImGuiMod_Super, ModifierKeys.IsCommandDown());
+
+		return IO.WantCaptureKeyboard;
+	}
+
+	bool HandleMouseButtonEvent(const FPointerEvent& Event, bool bKeyDown)
+	{
+		ImGui::FScopedContext ScopedContext(Owner->GetContext());
+
+		if (!ScopedContext->IsInputEnabled())
+		{
+			return false;
+		}
+		
+		const FKey Key = Event.GetEffectingButton();
+		if (ShouldConsumeKey(Key))
+		{
+			return true;
+		}
+		
 		ImGuiIO& IO = ImGui::GetIO();
 
 		if (Key == EKeys::LeftMouseButton)
@@ -211,21 +251,10 @@ public:
 		return IO.WantCaptureMouse;
 	}
 
-	virtual bool HandleMouseButtonDoubleClickEvent(FSlateApplication& SlateApp, const FPointerEvent& Event) override
-	{
-		// Treat as mouse down, ImGui handles double click internally
-		return HandleMouseButtonDownEvent(SlateApp, Event);
-	}
-
-	virtual bool HandleMouseWheelOrGestureEvent(FSlateApplication& SlateApp, const FPointerEvent& Event, const FPointerEvent* GestureEvent) override
+	bool ShouldConsumeKey(const FKey& Key) const
 	{
 		ImGui::FScopedContext ScopedContext(Owner->GetContext());
-
-		ImGuiIO& IO = ImGui::GetIO();
-
-		IO.AddMouseWheelEvent(0.0f, Event.GetWheelDelta());
-
-		return IO.WantCaptureMouse;
+		return ScopedContext->GetInputMode() == EImGuiInputMode::ConsumeInput && !ScopedContext->IsKeyBound(Key);
 	}
 
 private:
@@ -236,6 +265,7 @@ private:
 void SImGuiOverlay::Construct(const FArguments& Args)
 {
 	SetVisibility(EVisibility::HitTestInvisible);
+	ForceVolatile(true);
 
 	Context = Args._Context.IsValid() ? Args._Context : FImGuiContext::Create();
 	if (Args._HandleInput)

@@ -9,6 +9,11 @@
 
 void UTBDebugComponent_ObjectSelector::Draw()
 {
+	if (bSelectionChanged)
+	{
+		bSelectionChanged = false;
+	}
+	
 	ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
 	if (ImGui::BeginCombo("##Combo", TCHAR_TO_ANSI(*UTBDebugImGuiLibrary::GetObjectNameWithContext(SelectedObject.Get()))))
 	{
@@ -166,13 +171,18 @@ UObject* UTBDebugComponent_ObjectSelector::GetSelectedObject() const
 
 void UTBDebugComponent_ObjectSelector::SetSelectedObject(UObject* ObjectToSelect)
 {
-	if (!IsValid(ObjectToSelect) || !ObjectToSelect->IsA(ObjectClassType) || ObjectToSelect->GetClass()->HasAnyClassFlags(CLASS_Abstract) || !IsValid(ObjectToSelect->GetWorld()))
+	if (SelectedObject == ObjectToSelect)
 	{
-		SelectedObject = nullptr;
 		return;
 	}
 	
-	SelectedObject = ObjectToSelect;
+	if (IsValid(ObjectToSelect) && ObjectToSelect->IsA(ObjectClassType) &&
+		!ObjectToSelect->GetClass()->HasAnyClassFlags(CLASS_Abstract) && IsValid(ObjectToSelect->GetWorld()))
+	{
+		SelectedObject = ObjectToSelect;
+	}
+	
+	bSelectionChanged = true;
 }
 
 void UTBDebugComponent_ObjectSelector::ClearSelection()
@@ -188,6 +198,11 @@ void UTBDebugComponent_ObjectSelector::SetDrawSelectionEnabled(bool bEnable)
 void UTBDebugComponent_ObjectSelector::SetShowServerObjects(bool bEnable)
 {
 	bShowServerObjects = bEnable;
+}
+
+bool UTBDebugComponent_ObjectSelector::HasSelectionChanged() const
+{
+	return bSelectionChanged;
 }
 
 void UTBDebugComponent_ObjectSelector::TryDrawObjectsBounds(UObject* Object, const FColor& Color) const

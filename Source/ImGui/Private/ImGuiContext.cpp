@@ -525,36 +525,39 @@ void FImGuiContext::Disconnect()
 	}
 }
 
-void FImGuiContext::SetInputEnabled(bool bEnabled, bool bFlushInput)
+void FImGuiContext::SetInputMode(const EImGuiInputMode InInputMode, bool bFlushInput)
 {
-	bInputEnabled = bEnabled;
+	InputMode = InInputMode;
 
 	if (bFlushInput)
 	{
-		ImGui::GetIO().ClearInputKeys();
-		ImGui::GetIO().ClearInputMouse();
+		FlushInput();
 	}
+}
+
+EImGuiInputMode FImGuiContext::GetInputMode() const
+{
+	return InputMode;
 }
 
 bool FImGuiContext::IsInputEnabled() const
 {
-	return bInputEnabled;
-}
-
-void FImGuiContext::SetEngineInputEnabled(bool bEnabled, bool bFlushInput)
-{
-	bEngineInputEnabled = bEnabled;
-
-	if (bFlushInput)
+#if WITH_EDITORONLY_DATA
+	if (GIntraFrameDebuggingGameThread)
 	{
-		ImGui::GetIO().ClearInputKeys();
-		ImGui::GetIO().ClearInputMouse();
+		// Discard input events when the game thread is paused for debugging
+		return false;
 	}
+#endif
+	
+	return InputMode != EImGuiInputMode::None;
 }
 
-bool FImGuiContext::IsEngineInputEnabled() const
+void FImGuiContext::FlushInput() const
 {
-	return bEngineInputEnabled;
+	ImGuiIO& IO = ImGui::GetIO();
+	IO.ClearInputKeys();
+	IO.ClearInputMouse();
 }
 
 bool FImGuiContext::ShouldHandleKeyEvent(const FKeyEvent& KeyEvent)
@@ -587,12 +590,12 @@ bool FImGuiContext::ShouldHandleKeyEvent(const FKeyEvent& KeyEvent)
 			return false;
 		}
 	}
-
-	// If it's bound to any existing commands, do not handle it.
-	const UPlayerInput* PlayerInput = GetPlayerInput();
-	if (IsValid(PlayerInput))
+	
+	// If it's bound to any existing commands for this viewports player controller, do not handle it.
+	APlayerController* const PlayerController = GetPlayerControllerFromViewport();
+	if (IsValid(PlayerController) && IsValid(PlayerController->PlayerInput))
 	{
-		for (const FKeyBind& KeyBind : PlayerInput->DebugExecBindings)
+		for (const FKeyBind& KeyBind : PlayerController->PlayerInput->DebugExecBindings)
 		{
 			// Taken from UPlayerInput::GetBind
 			const FKey Key = KeyEvent.GetKey();
@@ -606,20 +609,33 @@ bool FImGuiContext::ShouldHandleKeyEvent(const FKeyEvent& KeyEvent)
 			}
 		}
 	}
-	
+
 	return true;
+}
+
+TSharedPtr<SWindow> FImGuiContext::GetCurrentSlateWindow() const
+{
+	ImGuiContext& g = *GImGui;
+	if (g.CurrentWindow && g.CurrentWindow->Viewport)
+	{
+		if (const FImGuiViewportData* const ViewportData = static_cast<FImGuiViewportData*>(g.CurrentWindow->Viewport->PlatformUserData))
+		{
+			if (ViewportData->Window.IsValid())
+			{
+				return ViewportData->Window.Pin();
+			}
+		}
+	}
+
+	return TSharedPtr<SWindow>();
 }
 
 bool FImGuiContext::IsForegroundWindow() const
 {
-	ImGuiContext& g = *GImGui;
-	const FImGuiViewportData* ViewportData = FImGuiViewportData::GetOrCreate(g.CurrentViewport);
-	if (ViewportData)
+	const TSharedPtr<SWindow> CurrentSlateWindow = GetCurrentSlateWindow();
+	if (CurrentSlateWindow.IsValid())
 	{
-		if (const TSharedPtr<SWindow> Window = ViewportData->Window.Pin())
-		{
-			return Window->GetNativeWindow()->IsForegroundWindow();
-		}
+		return CurrentSlateWindow->GetNativeWindow()->IsForegroundWindow();
 	}
 
 	return false;
@@ -633,6 +649,22 @@ FImGuiContext::operator ImGuiContext*() const
 FImGuiContext::operator ImPlotContext*() const
 {
 	return PlotContext;
+}
+
+APlayerController* FImGuiContext::GetPlayerControllerFromViewport() const
+{
+	if (!ensureMsgf(IsValid(GameViewport), TEXT("No game viewport for this context? Cannot retrieve player controller!")))
+	{
+		return nullptr;
+	}
+
+	const UWorld* const CurrentWorld = GameViewport->GetWorld();
+	if (!IsValid(CurrentWorld))
+	{
+		return nullptr;
+	}
+
+	return CurrentWorld->GetFirstPlayerController();
 }
 
 void FImGuiContext::OnDisplayMetricsChanged(const FDisplayMetrics& DisplayMetrics)
@@ -662,78 +694,51 @@ void FImGuiContext::OnDisplayMetricsChanged(const FDisplayMetrics& DisplayMetric
 	}
 }
 
-UPlayerInput* FImGuiContext::GetPlayerInput() const
+void FImGuiContext::AddBoundKey(const FKey& Key)
 {
-	APlayerController* const PlayerController = GetLocalPlayerController();
-	if (!IsValid(PlayerController))
-	{
-		return nullptr;
-	}
-	
-	return PlayerController->PlayerInput;
+	BoundKeys.Add(Key);
 }
 
-APlayerController* FImGuiContext::GetLocalPlayerController() const
+void FImGuiContext::RemoveBoundKey(const FKey& Key)
 {
-	if (!ensureMsgf(IsValid(GameViewport), TEXT("No engine viewport? Cannot enable input!")))
-	{
-		return nullptr;
-	}
-
-	const UWorld* const CurrentWorld = GameViewport->GetWorld();
-	if (!IsValid(CurrentWorld))
-	{
-		return nullptr;
-	}
-
-	return CurrentWorld->GetFirstPlayerController();
+	BoundKeys.Remove(Key);
 }
 
-void FImGuiContext::AddOverrideKey(const FKey Key)
-{
-	OverrideKeys.Add(Key);
-}
-
-void FImGuiContext::RemoveOverrideKey(const FKey Key)
-{
-	OverrideKeys.Remove(Key);
-}
-
-void FImGuiContext::AddOverrideKeys(const TArray<FKey>& Keys)
+void FImGuiContext::AddBoundKeys(const TArray<FKey>& Keys)
 {
 	for (const FKey& Key : Keys)
 	{
-		if (!OverrideKeys.Contains(Key))
+		if (!BoundKeys.Contains(Key))
 		{
-			OverrideKeys.Add(Key);
+			BoundKeys.Add(Key);
 		}
 	}
 }
 
-void FImGuiContext::RemoveOverrideKeys(const TArray<FKey>& Keys)
+void FImGuiContext::RemoveBoundKeys(const TArray<FKey>& Keys)
 {
 	for (const FKey& Key : Keys)
 	{
-		if (OverrideKeys.Contains(Key))
+		if (BoundKeys.Contains(Key))
 		{
-			OverrideKeys.Remove(Key);
+			BoundKeys.Remove(Key);
 		}
 	}
 }
 
-void FImGuiContext::ClearOverrideKeys()
+void FImGuiContext::ClearBoundKeys()
 {
-	OverrideKeys.Empty();
+	BoundKeys.Empty();
 }
 
-const TArray<FKey>& FImGuiContext::GetOverrideKeys() const
+const TArray<FKey>& FImGuiContext::GetBoundKeys() const
 {
-	return OverrideKeys;
+	return BoundKeys;
 }
 
-bool FImGuiContext::IsKeyOverriden(const FKey Key) const
+bool FImGuiContext::IsKeyBound(const FKey& Key) const
 {
-	return OverrideKeys.Contains(Key);
+	return BoundKeys.Contains(Key);
 }
 
 void FImGuiContext::BeginFrame()

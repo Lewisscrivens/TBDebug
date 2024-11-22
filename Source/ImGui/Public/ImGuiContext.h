@@ -2,12 +2,13 @@
 
 #include <Templates/SharedPointer.h>
 
+#if WITH_ENGINE
 #include <Engine/Texture2D.h>
 #include <UObject/StrongObjectPtr.h>
+#endif
 
 class SWindow;
 class SImGuiOverlay;
-
 class UGameViewportClient;
 class ULocalPlayer;
 class UPlayerInput;
@@ -20,8 +21,18 @@ struct ImGuiContext;
 struct ImGuiViewport;
 struct ImPlotContext;
 
+enum class EImGuiInputMode : uint8
+{
+	None,			// ImGui input processing is disabled.
+	AllInput,		// All keystrokes and mouse input is processed by the FImGuiInputProcessor.
+	ConsumeInput	// All keystrokes and mouse input are consumed and keys are only processed when added to the BoundKeys list.
+};
+
 struct IMGUI_API FImGuiViewportData
 {
+	/// Returns the existing viewport data
+	static FImGuiViewportData* Get(ImGuiViewport* Viewport);
+	
 	/// Returns the existing viewport data or creates one
 	static FImGuiViewportData* GetOrCreate(ImGuiViewport* Viewport);
 
@@ -56,27 +67,30 @@ public:
 	/// Closes all remote connections
 	void Disconnect();
 
-	/// Activates/Deactivates input for ImGui contexts input processor.
-	/// @note OverrideKeys will still be active no matter what.
-	void SetInputEnabled(bool bEnabled, bool bFlushInput = false);
+	/// Set's this contexts ImGui input mode.
+	void SetInputMode(const EImGuiInputMode InInputMode, bool bFlushInput);
 
-	/// Is input enabled for ImGui contexts.
-	/// @note OverrideKeys will still be active no matter what.
+	/// Returns this contexts ImGui input mode.
+	EImGuiInputMode GetInputMode() const;
+
+	/// Returns true if input is enabled.
+	/// @note This does check other flags other than the input mode.
 	bool IsInputEnabled() const;
 
-	/// Activates/Deactivates the engine input in general.
-	/// @note OverrideKeys will still be active no matter what.
-	void SetEngineInputEnabled(bool bEnabled, bool bFlushInput = false);
-
-	/// Is input enabled for ImGui contexts.
-	/// @note OverrideKeys will still be active no matter what.
-	bool IsEngineInputEnabled() const;
+	/// Flush any internally tracked input states for ImGui IO.
+	void FlushInput() const;
 
 	/// Should an input event be handled by ImGui?
 	bool ShouldHandleKeyEvent(const FKeyEvent& KeyEvent);
 
-	/// Return if the current ImGui context is the foreground window.
+	/// Return the current slate window belonging to the active ImGui window.
+	TSharedPtr<SWindow> GetCurrentSlateWindow() const;
+	
+	/// Return true if the current active ImGui window is the foreground window. False otherwise.
 	bool IsForegroundWindow() const;
+
+	/// Returns local players controller using the cached game viewport.
+	APlayerController* GetPlayerControllerFromViewport() const;
 
 	/// Access to the underlying ImGui context
 	operator ImGuiContext*() const;
@@ -84,37 +98,34 @@ public:
 	/// Access to the underlying ImPlot context
 	operator ImPlotContext*() const;
 
-	/// Returns local players input using the cached game viewport.
-	UPlayerInput* GetPlayerInput() const;
+#pragma region BoundInputOnly
+	
+	/// Add key to process in BoundInputOnly ImGui input mode.
+	void AddBoundKey(const FKey& Key);
 
-	/// Returns local players controller using the cached game viewport.
-	APlayerController* GetLocalPlayerController() const;
+	/// Remove key to process in BoundInputOnly ImGui input mode.
+	void RemoveBoundKey(const FKey& Key);
 
-	/// Override a given key where even if ImGui input is disabled this key will still be processed.
-	void AddOverrideKey(const FKey Key);
+	/// Add keys to process in BoundInputOnly ImGui input mode.
+	void AddBoundKeys(const TArray<FKey>& Keys);
 
-	// Remove a given overriden key.
-	void RemoveOverrideKey(const FKey Key);
+	/// Remove keys to process in BoundInputOnly ImGui input mode.
+	void RemoveBoundKeys(const TArray<FKey>& Keys);
 
-	/// Override a given list of keys where even if ImGui input is disabled they will still be processed.
-	void AddOverrideKeys(const TArray<FKey>& Keys);
+	/// Clears all bound keys processed when in BoundInputOnly ImGui input mode.
+	void ClearBoundKeys();
 
-	/// Remove a given list of overriden keys.
-	void RemoveOverrideKeys(const TArray<FKey>& Keys);
+	/// Returns list of all bound keys processed when in BoundInputOnly ImGui input mode.
+	const TArray<FKey>& GetBoundKeys() const;
 
-	/// Clears all overriden keys.
-	void ClearOverrideKeys();
+	/// Returns true if a given key is bound for ImGui when in the BoundInputOnly ImGui input mode. False otherwise.
+	bool IsKeyBound(const FKey& Key) const;
 
-	/// Returns array containing all current overriden keys.
-	const TArray<FKey>& GetOverrideKeys() const;
-
-	/// Returns true if a given key is overriden for ImGui. False otherwise.
-	bool IsKeyOverriden(const FKey Key) const;
+#pragma endregion 
 
 private:
 	
 	void Initialize();
-
 	void OnDisplayMetricsChanged(const FDisplayMetrics& DisplayMetrics);
 
 	ImGuiContext* Context = nullptr;
@@ -125,11 +136,14 @@ private:
 	TArray<char> ClipboardBuffer;
 	
 	bool bIsRemote = false;
-	bool bInputEnabled = false;
-	bool bEngineInputEnabled = true;
-	bool bWasCursorVisible = false;
 
+#if WITH_ENGINE
 	TStrongObjectPtr<UTexture2D> FontAtlasTexturePtr = nullptr;
+#else
+	TSharedPtr<FSlateBrush> FontAtlasTexturePtr = nullptr;
+#endif
+
 	TObjectPtr<UGameViewportClient> GameViewport = nullptr;
-	TArray<FKey> OverrideKeys = {};
+	EImGuiInputMode InputMode = EImGuiInputMode::None;
+	TArray<FKey> BoundKeys;
 };

@@ -217,7 +217,7 @@ void UTBDebugImGuiLibrary::SortObjectList(TArray<UObject*>& ObjectList)
 	});
 }
 
-bool UTBDebugImGuiLibrary::IsForegroundWindow()
+bool UTBDebugImGuiLibrary::IsGameViewportForegroundWindow()
 {
 	if (GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport)
 	{

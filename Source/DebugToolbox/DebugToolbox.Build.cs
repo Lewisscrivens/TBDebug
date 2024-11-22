@@ -49,7 +49,7 @@ public class DebugToolbox : ModuleRules
 // NOTE:
 //
 // This module will only load if we are building with developer tools enabled, so Test, Development and DebugGame.
-// Shipping will and should automatically build without any debuggers.
+// Shipping will and should automatically build without any DebugToolbox functionality.
 //
 // Creating a runtime debug module:
 //
@@ -112,16 +112,12 @@ public class DebugToolbox : ModuleRules
 // 
 // The reason I went with this method is because, you can disable the DebugToolbox plugin and that will
 // prevent all other debug plugins that rely on it from starting at runtime or in the editor.
-// Using custom build scripts you can choose to build with Debug tools enabled or disabled too.
+// Using custom build scripts you can choose to build with Debug tools enabled/disabled too.
 // 
-// Other methods?
+// What if I want DebugToolbox code in a module that is not a developer tool like Runtime?
 //
-// You could instead load the module anyway as an optional plugin and in your build.cs file use 
-// the following code to create a macro (WITH_DEBUG_TOOLBOX) that you can check against in your debug sub module.
-// However, I would advise against this as it prevents you from using UPROPERTIES since you cannot surround them
-// with custom macros.
-// 
-// This is a start for that method, I did try it and didn't give me the results I needed.
+// Use the following code in that modules build.cs file to create a macro (WITH_DEBUG_TOOLBOX)
+// that you can check against.
 // 
 //	PublicDefinitions.Add(IsPluginEnabled("DebugToolbox") ? "WITH_DEBUG_TOOLBOX=1" : "WITH_DEBUG_TOOLBOX=0");
 //	
@@ -136,3 +132,9 @@ public class DebugToolbox : ModuleRules
 //		ProjectDescriptor Project = ProjectDescriptor.FromFile(Target.ProjectFile!);
 //		return Plugins.IsPluginEnabledForTarget(Plugin!, Project, Target.Platform, Target.Configuration, Target.Type);
 //	}  
+// 
+// Anything using the DebugToolbox API in a non DeveloperTool module should be wrapping that code with the following.
+//
+//	#if WITH_DEBUG_TOOLBOX
+//			...
+//	#endif

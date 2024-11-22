@@ -13,4 +13,12 @@ public:
 	virtual void StartupModule() override;
 	virtual void ShutdownModule() override;
 	/// End IModuleInterface Override
+
+	/// @brief Load the given module name and unload it when the DebugToolbox module is shutdown if it is still active.
+	DEBUGTOOLBOX_API void RegisterDebugSubmodule(const FName InModuleName);
+
+private:
+
+	/// List of active debug submodules.
+	TArray<FName> RegisteredDebugSubmodules;
 };

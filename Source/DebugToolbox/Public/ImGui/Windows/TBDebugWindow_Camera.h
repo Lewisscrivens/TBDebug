@@ -6,7 +6,7 @@
 
 #include "TBDebugWindow_Camera.generated.h"
 
-class AActor;
+class USceneComponent;
 class USceneCaptureComponent2D;
 class UTextureRenderTarget2D;
 class UTBDebugComponent_ActorSelector;
@@ -26,7 +26,7 @@ public:
 	virtual void DrawWindowContents() override;
 	/// End UTBDebugWindow Override
 
-	/// @brief Reset the camera location/rotation to the owning pawns eye view location/rotation.
+	/// @brief Reset the camera location/rotation to the current pawns view location/rotation.
 	void ResetCameraTransform();
 
 protected:
@@ -34,8 +34,8 @@ protected:
 	/// @brief Draw the settings bar and contents for the scene capture components settings.
 	void DrawCameraOptions(float DeltaTime);
 
-	/// @brief Checks if attachment settings for the camera being attached to a given actor.
-	void DrawAttachmentOptions();
+	/// @brief Update the attachment state of the camera.
+	void UpdateAttachment();
 	
 	/// @brief Listens for ImGui input to add world location to the scene capture component for moving.
 	void MoveCamera(float DeltaTime);
@@ -43,6 +43,9 @@ protected:
 	/// @brief Listens for ImGui input to add world location to the scene capture component for rotating.
 	void ControlCamera(float DeltaTime, const FVector2D& MouseAcceleration);
 	
+	/// @brief Update the offset from the AttachComponent for the camera.
+	void UpdateAttachmentOffset();
+
 	UPROPERTY(Transient)
 	TObjectPtr<USceneCaptureComponent2D> SceneCaptureComponent = nullptr;
 
@@ -53,7 +56,7 @@ protected:
 	TObjectPtr<UTBDebugComponent_ActorSelector> AttachmentSelector = nullptr;
 
 	UPROPERTY(Transient)
-	TObjectPtr<AActor> LastAttachmentActor = nullptr;
+	TObjectPtr<USceneComponent> AttachComponent = nullptr;
 
 private:
 	
@@ -63,6 +66,9 @@ private:
 	
 	bool bCameraFocus = false;
 	bool bLockRotation = true;
+
+	FVector RelativeAttachmentLocation = FVector::ZeroVector;
+	FQuat RelativeAttachmentQuat = FQuat::Identity;
 	
 	FVector2D SavedCursorPosition = FVector2D::ZeroVector;
 };

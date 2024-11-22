@@ -57,7 +57,7 @@ public:
 	static void SortObjectList(TArray<UObject*>& ObjectList);
 
 	/// @brief Returns true if the engine is focused on the OS. False otherwise.
-	static bool IsForegroundWindow();
+	static bool IsGameViewportForegroundWindow();
 
 	/// @brief Returns an array of all the gameplay tag strings registered.
 	static TArray<FString> GetAllGameplayTagStrings();

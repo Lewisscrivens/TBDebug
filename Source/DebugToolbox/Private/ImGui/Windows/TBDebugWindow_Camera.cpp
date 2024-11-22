@@ -22,7 +22,9 @@ static const TArray<FKey> CameraControlKeys
 	EKeys::LeftControl,
 	EKeys::LeftShift,
 	EKeys::SpaceBar,
-	EKeys::RightMouseButton
+	EKeys::RightMouseButton,
+	EKeys::MouseX,
+	EKeys::MouseY
 };
 
 UTBDebugWindow_Camera::UTBDebugWindow_Camera()
@@ -68,15 +70,34 @@ void UTBDebugWindow_Camera::Initialise()
 
 void UTBDebugWindow_Camera::DrawWindowContents()
 {
+	if (!ensureMsgf(IsValid(SceneCaptureComponent), TEXT("No scene component?! Cannot draw camera window!")))
+	{
+		return;
+	}
+	
 	const UWorld* const CurrentWorld = SceneCaptureComponent->GetWorld();
-	if (!IsValid(CurrentWorld) || !IsValid(SceneCaptureComponent) || !IsValid(RenderTarget))
+	if (!IsValid(CurrentWorld) || !IsValid(RenderTarget))
 	{
 		return;
 	}
 
-	const float DeltaTime = CurrentWorld->GetDeltaSeconds();
-
+	// Check/Update if attachment has changed?
+	AActor* const Attachment = AttachmentSelector->GetSelectedActor();
+	if (IsValid(Attachment))
+	{
+		if (AttachComponent != Attachment->GetRootComponent())
+		{
+			AttachComponent = Attachment->GetRootComponent();
+			UpdateAttachmentOffset();
+		}
+	}
+	else
+	{
+		AttachComponent = nullptr;
+	}
+	
 	// Draw camera settings.
+	const float DeltaTime = CurrentWorld->GetDeltaSeconds();
 	DrawCameraOptions(DeltaTime);
 	
 	// Draw camera view.
@@ -94,8 +115,8 @@ void UTBDebugWindow_Camera::DrawWindowContents()
 		return;
 	}
 	
-	// We return early here if the engine/window is not focused.
-	if (!UTBDebugImGuiLibrary::IsForegroundWindow() && !ScopedContext->IsForegroundWindow())
+	// We return early here if the game viewport or current ImGui context window is not focused.
+	if (!UTBDebugImGuiLibrary::IsGameViewportForegroundWindow() && !ScopedContext->IsForegroundWindow())
 	{
 		return;
 	}
@@ -108,25 +129,24 @@ void UTBDebugWindow_Camera::DrawWindowContents()
 		
 		MoveCamera(DeltaTime);
 		ControlCamera(DeltaTime, MouseAcceleration);
+		UpdateAttachmentOffset();
 		
 		if (ImGui::IsMouseClicked(ImGuiMouseButton_Right))
 		{
 			bCameraFocus = false;
-			ScopedContext->SetEngineInputEnabled(true, true);
-			ScopedContext->RemoveOverrideKeys(CameraControlKeys);
-			return;
+			ScopedContext->SetInputMode(EImGuiInputMode::AllInput, true);
+			ScopedContext->RemoveBoundKeys(CameraControlKeys);
 		}
-		
-		return;
 	}
-
-	if (ImGui::IsItemHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+	else if (ImGui::IsItemHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
 	{
 		bCameraFocus = true;
 		SavedCursorPosition = FSlateApplication::Get().GetCursorPos();
-		ScopedContext->SetEngineInputEnabled(false, true);
-		ScopedContext->AddOverrideKeys(CameraControlKeys);
+		ScopedContext->SetInputMode(EImGuiInputMode::ConsumeInput, true);
+		ScopedContext->AddBoundKeys(CameraControlKeys);
 	}
+
+	UpdateAttachment();
 }
 
 void UTBDebugWindow_Camera::ResetCameraTransform()
@@ -213,6 +233,7 @@ void UTBDebugWindow_Camera::DrawCameraOptions(float DeltaTime)
 			if (ImGui::Button("Reset"))
 			{
 				ResetCameraTransform();
+				UpdateAttachmentOffset();
 			}
 
 			ImGui::TableNextRow();
@@ -220,8 +241,25 @@ void UTBDebugWindow_Camera::DrawCameraOptions(float DeltaTime)
 
 			ImGui::Text("Attachment Actor:");
 			ImGui::TableNextColumn();
+			AttachmentSelector->Draw();
+			
+			if (ImGui::TreeNode("Attachment Rules"))
+			{
+				ImGui::Text("Lock Rotation");
+				ImGui::SameLine();
+				if (ImGui::Checkbox("##LockRotation", &bLockRotation))
+				{
+					UpdateAttachmentOffset();
+				}
+		
+				if (ImGui::IsItemHovered(ImGuiHoveredFlags_Stationary))
+				{
+					ImGui::SetTooltip("Lock the rotation as-well as the location on attachment. If false we use bAbsoluteRotation for the camera.");
+				}
 
-			DrawAttachmentOptions();
+				ImGui::TreePop();
+				ImGui::Spacing();
+			}
 			
 			ImGui::EndTable();
 		}
@@ -267,10 +305,13 @@ void UTBDebugWindow_Camera::MoveCamera(float DeltaTime)
 		ActiveCameraSpeed *= 3.0f;
 	}
 	
-	const FVector DeltaForwardMovement = MovementInput.X * SceneCaptureComponent->GetForwardVector() * ActiveCameraSpeed * DeltaTime;
-	const FVector DeltaRightMovement = MovementInput.Y * SceneCaptureComponent->GetRightVector() * ActiveCameraSpeed * DeltaTime;
-	const FVector DeltaUpMovement = MovementInput.Z * FVector::UpVector * ActiveCameraSpeed * DeltaTime;
-	SceneCaptureComponent->AddWorldOffset(DeltaForwardMovement + DeltaRightMovement + DeltaUpMovement);
+	FVector CombinedMovement = MovementInput.X * SceneCaptureComponent->GetForwardVector() * ActiveCameraSpeed * DeltaTime;
+	CombinedMovement += MovementInput.Y * SceneCaptureComponent->GetRightVector() * ActiveCameraSpeed * DeltaTime;
+	CombinedMovement += MovementInput.Z * FVector::UpVector * ActiveCameraSpeed * DeltaTime;
+	if (!CombinedMovement.IsNearlyZero())
+	{
+		SceneCaptureComponent->AddWorldOffset(CombinedMovement);
+	}
 }
 
 void UTBDebugWindow_Camera::ControlCamera(float DeltaTime, const FVector2D& MouseAcceleration)
@@ -284,57 +325,44 @@ void UTBDebugWindow_Camera::ControlCamera(float DeltaTime, const FVector2D& Mous
 	SceneCaptureComponent->SetWorldRotation(PitchRotation);
 }
 
-void UTBDebugWindow_Camera::DrawAttachmentOptions()
+void UTBDebugWindow_Camera::UpdateAttachmentOffset()
 {
-	AttachmentSelector->Draw();
-	AActor* const Attachment = AttachmentSelector->GetSelectedActor();
-		
-	if (ImGui::TreeNode("Attachment Rules"))
+	if (IsValid(AttachComponent))
 	{
-		ImGui::Text("Lock Rotation");
-		ImGui::SameLine();
-		ImGui::Checkbox("##LockRotation", &bLockRotation);
-			
-		if (ImGui::IsItemHovered(ImGuiHoveredFlags_Stationary))
+		const FTransform AttachmentTransform = AttachComponent->GetComponentTransform();
+		if (bLockRotation)
 		{
-			ImGui::SetTooltip("Lock the rotation as-well as the location on attachment. If false we use bAbsoluteRotation for the camera.");
-		}
-
-		ImGui::TreePop();
-		ImGui::Spacing();
-	}
-
-	const bool bHasActiveAttachment = IsValid(Attachment);
-	if (LastAttachmentActor != Attachment)
-	{
-		if (bHasActiveAttachment)
-		{
-			USceneComponent* const RootComponent = Attachment->GetRootComponent();
-			if (IsValid(RootComponent))
-			{
-				SceneCaptureComponent->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepWorldTransform);
-			}
+			RelativeAttachmentLocation = AttachmentTransform.InverseTransformPositionNoScale(SceneCaptureComponent->GetComponentLocation());
+			RelativeAttachmentQuat = AttachmentTransform.InverseTransformRotation(SceneCaptureComponent->GetComponentQuat());
 		}
 		else
 		{
-			SceneCaptureComponent->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+			RelativeAttachmentLocation = SceneCaptureComponent->GetComponentLocation() - AttachmentTransform.GetLocation();
 		}
-		
-		LastAttachmentActor = Attachment;
+	}
+}
+
+void UTBDebugWindow_Camera::UpdateAttachment()
+{
+	if (!IsValid(AttachComponent))
+	{
+		return;
 	}
 
-	if (bHasActiveAttachment)
+	const FTransform AttachmentTransform = AttachComponent->GetComponentTransform();
+	FVector AttachedWorldLocation = FVector::ZeroVector;
+	if (bLockRotation)
 	{
-		if (bLockRotation)
-		{
-			if (SceneCaptureComponent->IsUsingAbsoluteRotation())
-			{
-				SceneCaptureComponent->SetUsingAbsoluteRotation(false);
-			}
-		}
-		else if (!SceneCaptureComponent->IsUsingAbsoluteRotation())
-		{
-			SceneCaptureComponent->SetUsingAbsoluteRotation(true);
-		}
+		AttachedWorldLocation = AttachmentTransform.TransformPositionNoScale(RelativeAttachmentLocation);
+	}
+	else
+	{
+		AttachedWorldLocation = AttachmentTransform.GetLocation() + RelativeAttachmentLocation;
+	}
+	SceneCaptureComponent->SetWorldLocation(AttachedWorldLocation);
+
+	if (bLockRotation)
+	{
+		SceneCaptureComponent->SetWorldRotation(AttachmentTransform.TransformRotation(RelativeAttachmentQuat));
 	}
 }

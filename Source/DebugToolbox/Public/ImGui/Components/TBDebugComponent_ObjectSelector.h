@@ -67,6 +67,9 @@ public:
 	/// @brief Should this combo box show objects from the server world while playing under one process.
 	void SetShowServerObjects(bool bEnable);
 
+	/// @brief True if the selected object has changed this frame. False otherwise.
+	bool HasSelectionChanged() const;
+
 	/// @brief Get the selected object cast to a given type.
 	template<typename T = UObject, TEMPLATE_REQUIRES(TIsDerivedFrom<T, UObject>::Value)>
 	T* GetSelectedObject() const;
@@ -93,6 +96,10 @@ protected:
 
 	/// Will this combo box show objects from the server world while playing under one process.
 	bool bShowServerObjects = true;
+
+	/// The selection has just changed.
+	/// @note Cleared at the beginning of the draw scope.
+	bool bSelectionChanged = false;
 
 	/// The type of selector this is.
 	ETBSelectorType SelectorType = ETBSelectorType::None;

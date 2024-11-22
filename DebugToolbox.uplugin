@@ -16,13 +16,21 @@
 	"Modules": [
 		{
 			"Name": "DebugToolbox",
-			"Type": "DeveloperTool",
-			"LoadingPhase": "PreDefault"
+			"Type": "Runtime",
+			"LoadingPhase": "PreDefault",
+			"TargetConfigurationDenyList":
+			[
+				"Shipping"
+			]
 		},
 		{
 			"Name": "ImGui",
-			"Type": "DeveloperTool",
-			"LoadingPhase": "PreDefault"
+			"Type": "Runtime",
+			"LoadingPhase": "PreDefault",
+			"TargetConfigurationDenyList":
+			[
+				"Shipping"
+			]
 		}
 	],
 	"Plugins": [

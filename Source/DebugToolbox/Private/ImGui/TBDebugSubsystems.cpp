@@ -318,7 +318,7 @@ void UTBDebugSubsystem::SetDebugEnabled(bool bEnabled)
 	const ImGui::FScopedContext ScopedContext;
 	if (ScopedContext)
 	{
-		ScopedContext->SetInputEnabled(bEnabled, true);
+		ScopedContext->SetInputMode(bEnabled ? EImGuiInputMode::AllInput : EImGuiInputMode::None, true);
 	}
 
 	// Set the input context for the local players mouse visibility etc.
