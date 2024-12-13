@@ -11,15 +11,12 @@
 
 class FImGuiContext;
 class UTexture;
-struct FKey;
-struct FSlateBrush;
+
 struct ImGuiContext;
 struct ImPlotContext;
+struct FSlateBrush;
 struct ImVec2;
 struct ImVec4;
-struct ImColor;
-enum ImGuiKey : int;
-typedef unsigned int ImU32;
 
 #define IM_ASSERT(Expr) ensure(Expr)
 
@@ -28,6 +25,7 @@ typedef unsigned int ImU32;
 #define IMGUI_DISABLE_DEFAULT_ALLOCATORS
 #define IMGUI_DISABLE_DEFAULT_FILE_FUNCTIONS
 #define IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS
+#define IMGUI_DEFINE_MATH_OPERATORS
 
 #ifdef IMGUI_DISABLE_DEFAULT_FILE_FUNCTIONS
 typedef IFileHandle* ImFileHandle;
@@ -110,16 +108,7 @@ namespace ImGui
 		ImGuiContext* PrevContext = nullptr;
 		ImPlotContext* PrevPlotContext = nullptr;
 	};
-
-	/// Draws text similar to ImGui::Text that can be selected and copied.
-	IMGUI_API void TextSelectable(const char* InText);
-
-	/// Draws ImGui::Text with copy button at the end.
-	IMGUI_API void TextCopy(const char* InText);
-	
-	/// Converts Unreal FKey type to ImGuiKey type.
-	IMGUI_API ImGuiKey ConvertToImGuiKey(const FKey& Key);
 }
 
 #define IMGUI_INCLUDE_IMGUI_USER_H
-#define IMGUI_USER_H_FILENAME "ImGuiConfig.inl"
+#define IMGUI_USER_H_FILENAME "ImGuiExtra.h"

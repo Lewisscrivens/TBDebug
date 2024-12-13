@@ -5,7 +5,7 @@
 #include <imgui.h>
 
 #include "ImGui/TBDebugSubsystems.h"
-#include "ImGui/Menu/TBDebugThemes.h"
+#include "ImGui/TBDebugThemeManager.h"
 
 UTBDebugWindow_Theme::UTBDebugWindow_Theme()
 {
@@ -58,7 +58,7 @@ void UTBDebugWindow_Theme::Deinitialise()
 		return;
 	}
 
-	UTBDebugThemes* const Themes = DebugSubsystem->Themes;
+	UTBDebugThemeManager* const Themes = DebugSubsystem->GetThemeManager();
 	if (!IsValid(Themes))
 	{
 		return;
@@ -75,7 +75,7 @@ void UTBDebugWindow_Theme::DrawOptions()
 		return;
 	}
 
-	UTBDebugThemes* const Themes = DebugSubsystem->Themes;
+	UTBDebugThemeManager* const Themes = DebugSubsystem->GetThemeManager();
 	if (!IsValid(Themes))
 	{
 		return;

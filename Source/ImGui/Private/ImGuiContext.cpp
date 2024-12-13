@@ -9,10 +9,11 @@
 #include <Misc/EngineVersionComparison.h>
 #include <Widgets/SWindow.h>
 
+#if WITH_ENGINE
 #include <TextureResource.h>
-#include <GameFramework/PlayerController.h>
-#include <GameFramework/InputSettings.h>
 #include <Engine/World.h>
+#include <GameFramework/PlayerController.h>
+#endif
 
 THIRD_PARTY_INCLUDES_START
 #include <imgui.h>
@@ -99,7 +100,6 @@ static void ImGui_CreateWindow(ImGuiViewport* Viewport)
 			[
 				SAssignNew(ViewportData->Overlay, SImGuiOverlay)
 				.Context(FImGuiContext::Get(ImGui::GetCurrentContext()))
-				.HandleInput(false)
 			];
 
 		if (ParentWindow.IsValid())
@@ -110,18 +110,12 @@ static void ImGui_CreateWindow(ImGuiViewport* Viewport)
 		{
 			FSlateApplication::Get().AddWindow(Window);
 		}
-
-		if (!(Viewport->Flags & ImGuiViewportFlags_OwnedByApp))
-		{
-			FSlateThrottleManager::Get().DisableThrottle(true);
-		}
 	}
 }
 
 static void ImGui_DestroyWindow(ImGuiViewport* Viewport)
 {
-	const FImGuiViewportData* ViewportData = FImGuiViewportData::GetOrCreate(Viewport);
-	if (ViewportData)
+	if (const FImGuiViewportData* const ViewportData = FImGuiViewportData::GetOrCreate(Viewport))
 	{
 		if (!(Viewport->Flags & ImGuiViewportFlags_OwnedByApp))
 		{
@@ -129,8 +123,6 @@ static void ImGui_DestroyWindow(ImGuiViewport* Viewport)
 			{
 				Window->RequestDestroyWindow();
 			}
-
-			FSlateThrottleManager::Get().DisableThrottle(false);
 		}
 
 		Viewport->PlatformUserData = nullptr;
@@ -140,8 +132,7 @@ static void ImGui_DestroyWindow(ImGuiViewport* Viewport)
 
 static void ImGui_ShowWindow(ImGuiViewport* Viewport)
 {
-	const FImGuiViewportData* ViewportData = FImGuiViewportData::GetOrCreate(Viewport);
-	if (ViewportData)
+	if (const FImGuiViewportData* const ViewportData = FImGuiViewportData::GetOrCreate(Viewport))
 	{
 		if (const TSharedPtr<SWindow> Window = ViewportData->Window.Pin())
 		{
@@ -152,8 +143,7 @@ static void ImGui_ShowWindow(ImGuiViewport* Viewport)
 
 static void ImGui_SetWindowPos(ImGuiViewport* Viewport, ImVec2 Pos)
 {
-	const FImGuiViewportData* ViewportData = FImGuiViewportData::GetOrCreate(Viewport);
-	if (ViewportData)
+	if (const FImGuiViewportData* const ViewportData = FImGuiViewportData::GetOrCreate(Viewport))
 	{
 		if (const TSharedPtr<SWindow> Window = ViewportData->Window.Pin())
 		{
@@ -164,8 +154,7 @@ static void ImGui_SetWindowPos(ImGuiViewport* Viewport, ImVec2 Pos)
 
 static ImVec2 ImGui_GetWindowPos(ImGuiViewport* Viewport)
 {
-	const FImGuiViewportData* ViewportData = FImGuiViewportData::GetOrCreate(Viewport);
-	if (ViewportData)
+	if (const FImGuiViewportData* const ViewportData = FImGuiViewportData::GetOrCreate(Viewport))
 	{
 		if (const TSharedPtr<SImGuiOverlay> Overlay = ViewportData->Overlay.Pin())
 		{
@@ -178,8 +167,7 @@ static ImVec2 ImGui_GetWindowPos(ImGuiViewport* Viewport)
 
 static void ImGui_SetWindowSize(ImGuiViewport* Viewport, ImVec2 Size)
 {
-	const FImGuiViewportData* ViewportData = FImGuiViewportData::GetOrCreate(Viewport);
-	if (ViewportData)
+	if (const FImGuiViewportData* const ViewportData = FImGuiViewportData::GetOrCreate(Viewport))
 	{
 		if (const TSharedPtr<SWindow> Window = ViewportData->Window.Pin())
 		{
@@ -190,8 +178,7 @@ static void ImGui_SetWindowSize(ImGuiViewport* Viewport, ImVec2 Size)
 
 static ImVec2 ImGui_GetWindowSize(ImGuiViewport* Viewport)
 {
-	const FImGuiViewportData* ViewportData = FImGuiViewportData::GetOrCreate(Viewport);
-	if (ViewportData)
+	if (const FImGuiViewportData* const ViewportData = FImGuiViewportData::GetOrCreate(Viewport))
 	{
 		if (const TSharedPtr<SImGuiOverlay> Overlay = ViewportData->Overlay.Pin())
 		{
@@ -204,8 +191,7 @@ static ImVec2 ImGui_GetWindowSize(ImGuiViewport* Viewport)
 
 static void ImGui_SetWindowFocus(ImGuiViewport* Viewport)
 {
-	const FImGuiViewportData* ViewportData = FImGuiViewportData::GetOrCreate(Viewport);
-	if (ViewportData)
+	if (const FImGuiViewportData* const ViewportData = FImGuiViewportData::GetOrCreate(Viewport))
 	{
 		if (const TSharedPtr<SWindow> Window = ViewportData->Window.Pin())
 		{
@@ -220,8 +206,7 @@ static void ImGui_SetWindowFocus(ImGuiViewport* Viewport)
 
 static bool ImGui_GetWindowFocus(ImGuiViewport* Viewport)
 {
-	const FImGuiViewportData* ViewportData = FImGuiViewportData::GetOrCreate(Viewport);
-	if (ViewportData)
+	if (const FImGuiViewportData* const ViewportData = FImGuiViewportData::GetOrCreate(Viewport))
 	{
 		if (const TSharedPtr<SWindow> Window = ViewportData->Window.Pin())
 		{
@@ -237,8 +222,7 @@ static bool ImGui_GetWindowFocus(ImGuiViewport* Viewport)
 
 static bool ImGui_GetWindowMinimized(ImGuiViewport* Viewport)
 {
-	const FImGuiViewportData* ViewportData = FImGuiViewportData::GetOrCreate(Viewport);
-	if (ViewportData)
+	if (const FImGuiViewportData* const ViewportData = FImGuiViewportData::GetOrCreate(Viewport))
 	{
 		if (const TSharedPtr<SWindow> Window = ViewportData->Window.Pin())
 		{
@@ -251,8 +235,7 @@ static bool ImGui_GetWindowMinimized(ImGuiViewport* Viewport)
 
 static void ImGui_SetWindowTitle(ImGuiViewport* Viewport, const char* Title)
 {
-	const FImGuiViewportData* ViewportData = FImGuiViewportData::GetOrCreate(Viewport);
-	if (ViewportData)
+	if (const FImGuiViewportData* const ViewportData = FImGuiViewportData::GetOrCreate(Viewport))
 	{
 		if (const TSharedPtr<SWindow> Window = ViewportData->Window.Pin())
 		{
@@ -263,8 +246,7 @@ static void ImGui_SetWindowTitle(ImGuiViewport* Viewport, const char* Title)
 
 static void ImGui_SetWindowAlpha(ImGuiViewport* Viewport, float Alpha)
 {
-	const FImGuiViewportData* ViewportData = FImGuiViewportData::GetOrCreate(Viewport);
-	if (ViewportData)
+	if (const FImGuiViewportData* const ViewportData = FImGuiViewportData::GetOrCreate(Viewport))
 	{
 		if (const TSharedPtr<SWindow> Window = ViewportData->Window.Pin())
 		{
@@ -275,8 +257,7 @@ static void ImGui_SetWindowAlpha(ImGuiViewport* Viewport, float Alpha)
 
 static void ImGui_RenderWindow(ImGuiViewport* Viewport, void* UserData)
 {
-	const FImGuiViewportData* ViewportData = FImGuiViewportData::GetOrCreate(Viewport);
-	if (ViewportData)
+	if (const FImGuiViewportData* const ViewportData = FImGuiViewportData::GetOrCreate(Viewport))
 	{
 		if (const TSharedPtr<SImGuiOverlay> Overlay = ViewportData->Overlay.Pin())
 		{
@@ -309,11 +290,20 @@ static bool ImGui_OpenInShell(ImGuiContext* Context, const char* Path)
 	return FPlatformProcess::LaunchFileInDefaultExternalApplication(UTF8_TO_TCHAR(Path));
 }
 
+FImGuiInputWhitelist::FImGuiInputWhitelist(const TArray<FKey>& InKeys)
+{
+	Keys = InKeys;
+}
+
+const TArray<FKey>& FImGuiInputWhitelist::GetKeys() const
+{
+	return Keys;
+}
+
 TSharedRef<FImGuiContext> FImGuiContext::Create()
 {
 	TSharedRef<FImGuiContext> Context = MakeShared<FImGuiContext>();
 	Context->Initialize();
-	
 	return Context;
 }
 
@@ -336,7 +326,10 @@ void FImGuiContext::Initialize()
 
 	Context = ImGui::CreateContext();
 	PlotContext = ImPlot::CreateContext();
+
+#if WITH_ENGINE
 	GameViewport = GEngine->GameViewport;
+#endif
 
 	ImGui::FScopedContext ScopedContext(AsShared());
 
@@ -418,41 +411,56 @@ void FImGuiContext::Initialize()
 	// With MergeMode false, this will allow the font to show up in the metric's ImGui window for better debugging.
 	ImFormatString(AwesomeFontConfig.Name, IM_ARRAYSIZE(AwesomeFontConfig.Name), "%s, %.0fpx", "fa-solid-900.tff", AwesomeFontConfig.SizePixels);
 	IO.Fonts->AddFont(&AwesomeFontConfig);
-	
+
 	if (FSlateApplication::IsInitialized())
 	{
+		FSlateApplication& SlateApp = FSlateApplication::Get();
+
 		// Enable multi-viewports support for Slate applications
 		IO.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
+		
+		RefreshInputState();
 
-		if (const TSharedPtr<GenericApplication> PlatformApplication = FSlateApplication::Get().GetPlatformApplication())
+		if (const TSharedPtr<GenericApplication> PlatformApplication = SlateApp.GetPlatformApplication())
 		{
 			FDisplayMetrics DisplayMetrics;
 			FDisplayMetrics::RebuildDisplayMetrics(DisplayMetrics);
 			PlatformApplication->OnDisplayMetricsChanged().AddSP(this, &FImGuiContext::OnDisplayMetricsChanged);
 			OnDisplayMetricsChanged(DisplayMetrics);
 		}
-	}
 
-	// Ensure main viewport data is created ahead of time
-	FImGuiViewportData::GetOrCreate(ImGui::GetMainViewport());
+		SlateApp.OnApplicationActivationStateChanged().AddRaw(this, &FImGuiContext::OnApplicationActivationChanged);
+		OnApplicationActivationChanged(true);
+	}
 
 	FCoreDelegates::OnBeginFrame.AddSP(this, &FImGuiContext::BeginFrame);
 	FCoreDelegates::OnEndFrame.AddSP(this, &FImGuiContext::EndFrame);
+
+	// Ensure main viewport data is created ahead of time
+	FImGuiViewportData::GetOrCreate(ImGui::GetMainViewport());
 }
 
 FImGuiContext::~FImGuiContext()
 {
 	FCoreDelegates::OnBeginFrame.RemoveAll(this);
 	FCoreDelegates::OnEndFrame.RemoveAll(this);
-
+	
 	if (FSlateApplication::IsInitialized())
 	{
-		if (const TSharedPtr<GenericApplication> PlatformApplication = FSlateApplication::Get().GetPlatformApplication())
+		FSlateApplication& SlateApp = FSlateApplication::Get();
+		if (const TSharedPtr<GenericApplication> PlatformApplication = SlateApp.GetPlatformApplication())
 		{
 			PlatformApplication->OnDisplayMetricsChanged().RemoveAll(this);
 		}
+		
+		SlateApp.OnApplicationActivationStateChanged().RemoveAll(this);
+		
+		if (bSlateThrottleDisabled)
+		{
+			FSlateThrottleManager::Get().DisableThrottle(false);
+		}
 	}
-
+	
 	NetImgui::Shutdown();
 	
 	if (PlotContext)
@@ -525,19 +533,20 @@ void FImGuiContext::Disconnect()
 	}
 }
 
-void FImGuiContext::SetInputMode(const EImGuiInputMode InInputMode, bool bFlushInput)
+void FImGuiContext::SetInputEnabled(bool bEnableInput, bool bFlushInput)
 {
-	InputMode = InInputMode;
-
+	if (bIsInputEnabled == bEnableInput)
+	{
+		return;
+	}
+	
+	bIsInputEnabled = bEnableInput;
 	if (bFlushInput)
 	{
 		FlushInput();
 	}
-}
 
-EImGuiInputMode FImGuiContext::GetInputMode() const
-{
-	return InputMode;
+	OnInputStateChangedEvent.Broadcast(IsInputEnabled());
 }
 
 bool FImGuiContext::IsInputEnabled() const
@@ -550,95 +559,29 @@ bool FImGuiContext::IsInputEnabled() const
 	}
 #endif
 	
-	return InputMode != EImGuiInputMode::None;
+	return bIsInputEnabled;
 }
 
-void FImGuiContext::FlushInput() const
+void FImGuiContext::FlushInput()
 {
 	ImGuiIO& IO = ImGui::GetIO();
 	IO.ClearInputKeys();
 	IO.ClearInputMouse();
 }
 
-bool FImGuiContext::ShouldHandleKeyEvent(const FKeyEvent& KeyEvent)
+void FImGuiContext::AddInputWhitelist(const FString& ContextID, const TArray<FKey>& ContextKeys)
 {
-#if WITH_EDITOR
-	// If it's the end PIE session key, do not handle it.
-	static TSharedPtr<FUICommandInfo> StopPieCommand = FInputBindingManager::Get().FindCommandInContext("PlayWorld", "StopPlaySession");
-	if (StopPieCommand.IsValid())
-	{
-		const FInputChord InputChord = FInputChord(KeyEvent.GetKey(), KeyEvent.IsShiftDown(), KeyEvent.IsControlDown(), KeyEvent.IsAltDown(), KeyEvent.IsCommandDown());
-		if (StopPieCommand->HasActiveChord(InputChord))
-		{
-			return false;
-		}
-	}
-#endif
-
-	const bool bControlPressed = KeyEvent.IsControlDown();
-	const bool bShiftPressed = KeyEvent.IsShiftDown();
-	const bool bAltPressed = KeyEvent.IsAltDown();
-	const bool bCmdPressed = KeyEvent.IsCommandDown();
-	
-	// If it's bound to open the console, do not handle it.
-	if (!bControlPressed && !bShiftPressed && !bAltPressed && !bCmdPressed)
-	{
-		const UInputSettings* const InputSettings = GetDefault<UInputSettings>();
-		if (IsValid(InputSettings) && InputSettings->ConsoleKeys.Contains(KeyEvent.GetKey()))
-		{
-			ImGui::SetWindowFocus(nullptr);
-			return false;
-		}
-	}
-	
-	// If it's bound to any existing commands for this viewports player controller, do not handle it.
-	APlayerController* const PlayerController = GetPlayerControllerFromViewport();
-	if (IsValid(PlayerController) && IsValid(PlayerController->PlayerInput))
-	{
-		for (const FKeyBind& KeyBind : PlayerController->PlayerInput->DebugExecBindings)
-		{
-			// Taken from UPlayerInput::GetBind
-			const FKey Key = KeyEvent.GetKey();
-			if (KeyBind.Key == Key && !KeyBind.bDisabled)
-			{
-				if ((!KeyBind.Control || bControlPressed) && (!KeyBind.Shift || bShiftPressed) && (!KeyBind.Alt || bAltPressed) && (!KeyBind.Cmd || bCmdPressed)
-					&&	(!KeyBind.bIgnoreCtrl || !bControlPressed) && (!KeyBind.bIgnoreShift || !bShiftPressed) && (!KeyBind.bIgnoreAlt || !bAltPressed) && (!KeyBind.bIgnoreCmd || !bCmdPressed))
-				{
-					return false;
-				}
-			}
-		}
-	}
-
-	return true;
+	InputWhitelists.Add(ContextID, ContextKeys);
 }
 
-TSharedPtr<SWindow> FImGuiContext::GetCurrentSlateWindow() const
+void FImGuiContext::RemoveInputWhitelist(const FString& ContextID)
 {
-	ImGuiContext& g = *GImGui;
-	if (g.CurrentWindow && g.CurrentWindow->Viewport)
-	{
-		if (const FImGuiViewportData* const ViewportData = static_cast<FImGuiViewportData*>(g.CurrentWindow->Viewport->PlatformUserData))
-		{
-			if (ViewportData->Window.IsValid())
-			{
-				return ViewportData->Window.Pin();
-			}
-		}
-	}
-
-	return TSharedPtr<SWindow>();
+	InputWhitelists.Remove(ContextID);
 }
 
-bool FImGuiContext::IsForegroundWindow() const
+const TMap<FString, FImGuiInputWhitelist>& FImGuiContext::GetInputWhitelists() const
 {
-	const TSharedPtr<SWindow> CurrentSlateWindow = GetCurrentSlateWindow();
-	if (CurrentSlateWindow.IsValid())
-	{
-		return CurrentSlateWindow->GetNativeWindow()->IsForegroundWindow();
-	}
-
-	return false;
+	return InputWhitelists;
 }
 
 FImGuiContext::operator ImGuiContext*() const
@@ -649,6 +592,12 @@ FImGuiContext::operator ImGuiContext*() const
 FImGuiContext::operator ImPlotContext*() const
 {
 	return PlotContext;
+}
+
+#if WITH_ENGINE
+UGameViewportClient* FImGuiContext::GetGameViewport() const
+{
+	return GameViewport;
 }
 
 APlayerController* FImGuiContext::GetPlayerControllerFromViewport() const
@@ -665,6 +614,12 @@ APlayerController* FImGuiContext::GetPlayerControllerFromViewport() const
 	}
 
 	return CurrentWorld->GetFirstPlayerController();
+}
+#endif
+
+FImGuiStateChangedEvent& FImGuiContext::GetInputStateChangedEvent()
+{
+	return OnInputStateChangedEvent;
 }
 
 void FImGuiContext::OnDisplayMetricsChanged(const FDisplayMetrics& DisplayMetrics)
@@ -694,51 +649,12 @@ void FImGuiContext::OnDisplayMetricsChanged(const FDisplayMetrics& DisplayMetric
 	}
 }
 
-void FImGuiContext::AddBoundKey(const FKey& Key)
+void FImGuiContext::OnApplicationActivationChanged(bool bIsActive)
 {
-	BoundKeys.Add(Key);
-}
-
-void FImGuiContext::RemoveBoundKey(const FKey& Key)
-{
-	BoundKeys.Remove(Key);
-}
-
-void FImGuiContext::AddBoundKeys(const TArray<FKey>& Keys)
-{
-	for (const FKey& Key : Keys)
-	{
-		if (!BoundKeys.Contains(Key))
-		{
-			BoundKeys.Add(Key);
-		}
-	}
-}
-
-void FImGuiContext::RemoveBoundKeys(const TArray<FKey>& Keys)
-{
-	for (const FKey& Key : Keys)
-	{
-		if (BoundKeys.Contains(Key))
-		{
-			BoundKeys.Remove(Key);
-		}
-	}
-}
-
-void FImGuiContext::ClearBoundKeys()
-{
-	BoundKeys.Empty();
-}
-
-const TArray<FKey>& FImGuiContext::GetBoundKeys() const
-{
-	return BoundKeys;
-}
-
-bool FImGuiContext::IsKeyBound(const FKey& Key) const
-{
-	return BoundKeys.Contains(Key);
+	ImGui::FScopedContext ScopedContext(AsShared());
+	
+	ImGuiIO& IO = ImGui::GetIO();
+	IO.AddFocusEvent(bIsActive);
 }
 
 void FImGuiContext::BeginFrame()
@@ -776,6 +692,11 @@ void FImGuiContext::BeginFrame()
 		IO.Fonts->SetTexID(FontAtlasTexturePtr.Get());
 	}
 
+	if (ScopedContext->IsInputEnabled())
+	{
+		RefreshInputState();
+	}
+	
 	ImGui::NewFrame();
 }
 
@@ -787,13 +708,62 @@ void FImGuiContext::EndFrame()
 	}
 
 	ImGui::FScopedContext ScopedContext(AsShared());
+	
+	if (FSlateApplication::IsInitialized())
+	{
+		ImGuiIO& IO = ImGui::GetIO();
 
+		/// If any ImGui content is active, disable slate throttle.
+		/// This ensures ImGui responsiveness outside of the app's tick state.
+		const bool bShouldDisableSlateThrottle = IO.MetricsRenderWindows > 0;
+		if (bSlateThrottleDisabled != bShouldDisableSlateThrottle)
+		{
+			bSlateThrottleDisabled = bShouldDisableSlateThrottle;
+			FSlateThrottleManager::Get().DisableThrottle(bSlateThrottleDisabled);
+		}
+	}
+	
 	ImGui::Render();
 	ImGui::UpdatePlatformWindows();
-
+	
 	if (!bIsRemote)
 	{
 		ImGui_RenderWindow(ImGui::GetMainViewport(), nullptr);
 		ImGui::RenderPlatformWindowsDefault();
+	}
+}
+
+void FImGuiContext::RefreshInputState()
+{
+	ImGui::FScopedContext ScopedContext(AsShared());
+	
+	ImGuiIO& IO = ImGui::GetIO();
+	
+	if (FSlateApplication::IsInitialized())
+	{
+		FSlateApplication& SlateApp = FSlateApplication::Get();
+
+		// Refresh gamepad connection state from slate app.
+		
+		const bool bHasGamepad = (IO.BackendFlags & ImGuiBackendFlags_HasGamepad);
+		if (bHasGamepad != SlateApp.IsGamepadAttached())
+		{
+			IO.BackendFlags ^= ImGuiBackendFlags_HasGamepad;
+		}
+		
+		// Refresh mouse position from slate app.
+		// This fixed the issues with dragging windows around outside-of the main viewport.
+		
+		if (IO.WantCaptureMouse)
+		{
+			FVector2f SlateMousePosition = SlateApp.GetCursorPos();
+			if (!(IO.ConfigFlags & ImGuiConfigFlags_ViewportsEnable))
+			{
+				// Mouse position for single viewport mode is in client space
+				SlateMousePosition -= ImGui::GetScreenSpaceAbsolutePosition();
+			}
+
+			IO.AddMousePosEvent(SlateMousePosition.X, SlateMousePosition.Y);
+		}
 	}
 }

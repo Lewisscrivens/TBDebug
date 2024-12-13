@@ -14,7 +14,7 @@ class APlayerController;
 
 class UTBDebugWindow_Base;
 class UTBDebugMenuBar;
-class UTBDebugThemes;
+class UTBDebugThemeManager;
 
 struct FKey;
 
@@ -67,6 +67,9 @@ public:
 	virtual TStatId GetStatId() const override;
 	virtual UWorld* GetTickableGameObjectWorld() const override;
 	/// End FTickableGameObject Override
+
+	/// @brief Returns true if the DebugSubsystem successfully initialised. False otherwise.
+	bool IsInitialised() const;
 	
 	/// @brief Enabled/Disable the debug ImGui rendering / input of the menu bar / windows.
 	void SetDebugEnabled(bool bEnabled);
@@ -84,6 +87,9 @@ public:
 	/// @brief Get the server liaison actor.
 	/// @note Will not exist if in standalone... obviously.
 	ATBDebugServerLiaison* GetDebugServerLiaison();
+
+	/// @brief Returns the debug theme management class.
+	UTBDebugThemeManager* GetThemeManager();
 	
 	/// @brief Open an instance of the debug window class.
 	/// @note DO NOT USE THIS WITHIN WINDOW DRAW CODE. (It will error due to modifying the window count during the draw loop)
@@ -96,21 +102,24 @@ public:
 	/// @brief Marks window as pending removal, these are removed at the end of the subsystems tick.
 	void RemoveWindow(UTBDebugWindow_Base* DebugWindow);
 
-	UPROPERTY(Transient)
-	TObjectPtr<UTBDebugThemes> Themes = nullptr;
-
-	/// @brief Broadcasts on tick right before any ImGui is drawn to the screen.
+	/// Broadcasts on tick right before any ImGui is drawn to the screen.
 	/// @note Only runs when the debugger is enabled/visible.
 	FTBDebugEvent OnPreDebugDraw;
 
-	/// @brief Broadcasts on tick right after all ImGui drawing is completed.
+	/// Broadcasts on tick right after all ImGui drawing is completed.
 	/// @note Only runs when the debugger is enabled/visible.
 	FTBDebugEvent OnPostDebugDraw;
 
-	/// @brief Broadcasts when the debugger is enabled / disabled.
+	/// Broadcasts when the debugger is enabled / disabled.
 	FTBDebugStateChangedEvent OnDebugStateChanged;
 	
 protected:
+
+	/// @brief Returns true if the subsystem should tick in the current context.
+	bool CanTick() const;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UTBDebugThemeManager> ThemeManager = nullptr;
 	
 	UPROPERTY(Transient)
 	TObjectPtr<UTBDebugMenuBar> MenuBar = nullptr;
@@ -129,11 +138,11 @@ protected:
 
 private:
 
+	bool bInitialised = false;
 	bool bDebugEnabled = false;
 	bool bHideDebugger = false;
 	bool bDrawDebugWindowsAlways = false;
-	bool bInitialised = false;
-
+	
 	FDelegateHandle OnWorldBeginPlayHandle;
 };
 

@@ -51,7 +51,7 @@ void FTBDebugPlot_Text::Draw()
 {
 	if (TextColor.IsSet())
 	{
-		ImPlot::PushStyleColor(ImPlotCol_InlayText, ImGui::ConvertToImU32(TextColor.GetValue()));
+		ImPlot::PushStyleColor(ImPlotCol_InlayText, ImGui::ToImU32(TextColor.GetValue()));
 	}
 	
 	ImPlot::PlotText(TCHAR_TO_ANSI(*Text), TextLocation.X, TextLocation.Y, ImVec2(),
@@ -132,7 +132,7 @@ void FTBDebugPlotBase::AddPoint(const FVector2D& Position)
 
 void FTBDebugPlot_Line::DrawPlot()
 {
-	const ImVec4 Color = PlotColor.IsSet() ? ImGui::ConvertToImVec4(PlotColor.GetValue()) : IMPLOT_AUTO_COL;
+	const ImVec4 Color = PlotColor.IsSet() ? ImGui::ToImVec4(PlotColor.GetValue()) : IMPLOT_AUTO_COL;
 	const float Alpha = PlotColor.IsSet() ? PlotColor.GetValue().A / 255 : 1.0f;
 	
 	if (!bIsShaded)
@@ -160,8 +160,8 @@ void FTBDebugPlot_Timeline::AddValue(float Value)
 
 void FTBDebugPlot_Scatter::DrawPlot()
 {
-	const ImVec4 Color = PlotColor.IsSet() ? ImGui::ConvertToImVec4(PlotColor.GetValue()) : IMPLOT_AUTO_COL;
-	const ImVec4 Outline = PointOutline.IsSet() ? ImGui::ConvertToImVec4(PointOutline.GetValue()) : IMPLOT_AUTO_COL;
+	const ImVec4 Color = PlotColor.IsSet() ? ImGui::ToImVec4(PlotColor.GetValue()) : IMPLOT_AUTO_COL;
+	const ImVec4 Outline = PointOutline.IsSet() ? ImGui::ToImVec4(PointOutline.GetValue()) : IMPLOT_AUTO_COL;
 	ImPlot::SetNextMarkerStyle(PointMarker, PointSize, Color, IMPLOT_AUTO, Outline);
 	ImPlot::PlotScatterG(TCHAR_TO_ANSI(*PlotName), PlotPointGetter, &PlotEntries, PlotEntries.Num());
 }

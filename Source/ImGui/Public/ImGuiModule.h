@@ -18,7 +18,7 @@ public:
 	static FImGuiModule& Get();
 
 	/// Finds or creates an ImGui context for an editor or game session
-/// @param PieSessionId Optional target Play-in-Editor instance, defaults to the current instance
+	/// @param PieSessionId Optional target Play-in-Editor instance, defaults to the current instance
 #if UE_VERSION_OLDER_THAN(5, 5, 0)
 	TSharedPtr<FImGuiContext> FindOrCreateSessionContext(const int32 PieSessionId = GPlayInEditorID);
 #else

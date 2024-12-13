@@ -5,7 +5,6 @@
 #include <AssetRegistry/IAssetRegistry.h>
 
 #include <imgui.h>
-#include <imgui_internal.h>
 
 UTBDebugWindow_AssetRegistry::UTBDebugWindow_AssetRegistry()
 {
@@ -159,7 +158,7 @@ void UTBDebugWindow_AssetRegistry::DrawWindowContents()
 				ImGui::TableNextColumn();
 				
 				const FColor LoadedColor = AssetData.bIsLoaded ? FColor::Green : FColor::Red;
-				ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ConvertToImU32(LoadedColor));
+				ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ToImU32(LoadedColor));
 				ImGui::Text(AssetData.bIsLoaded ? "Loaded" : "Unloaded");
 				ImGui::PopStyleColor();
 				

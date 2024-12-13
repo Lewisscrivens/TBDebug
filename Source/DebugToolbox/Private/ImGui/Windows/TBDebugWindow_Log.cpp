@@ -95,7 +95,7 @@ void UTBDebugWindow_Log::DrawWindowContents()
 			const bool bHasColor = LogEntry.Color.IsSet();
 			if (bHasColor)
 			{
-				ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ConvertToImU32(LogEntry.Color.GetValue()));
+				ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ToImU32(LogEntry.Color.GetValue()));
 			}
 
 			ImGui::PushID(TCHAR_TO_ANSI(*LogEntry.MsgId));

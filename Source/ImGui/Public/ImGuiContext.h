@@ -21,23 +21,27 @@ struct ImGuiContext;
 struct ImGuiViewport;
 struct ImPlotContext;
 
-enum class EImGuiInputMode : uint8
-{
-	None,			// ImGui input processing is disabled.
-	AllInput,		// All keystrokes and mouse input is processed by the FImGuiInputProcessor.
-	ConsumeInput	// All keystrokes and mouse input are consumed and keys are only processed when added to the BoundKeys list.
-};
+DECLARE_MULTICAST_DELEGATE_OneParam(FImGuiStateChangedEvent, bool /* Enabled or Disabled? */);
 
 struct IMGUI_API FImGuiViewportData
 {
-	/// Returns the existing viewport data
-	static FImGuiViewportData* Get(ImGuiViewport* Viewport);
-	
-	/// Returns the existing viewport data or creates one
+	/// Returns the existing viewport data or creates one.
 	static FImGuiViewportData* GetOrCreate(ImGuiViewport* Viewport);
-
+	
 	TWeakPtr<SWindow> Window = nullptr;
 	TWeakPtr<SImGuiOverlay> Overlay = nullptr;
+};
+
+struct IMGUI_API FImGuiInputWhitelist
+{
+	FImGuiInputWhitelist() = default;
+	FImGuiInputWhitelist(const TArray<FKey>& InKeys);
+
+	const TArray<FKey>& GetKeys() const;
+	
+protected:
+	
+	TArray<FKey> Keys;
 };
 
 class IMGUI_API FImGuiContext : public TSharedFromThis<FImGuiContext>
@@ -67,30 +71,40 @@ public:
 	/// Closes all remote connections
 	void Disconnect();
 
-	/// Set's this contexts ImGui input mode.
-	void SetInputMode(const EImGuiInputMode InInputMode, bool bFlushInput);
-
-	/// Returns this contexts ImGui input mode.
-	EImGuiInputMode GetInputMode() const;
+	/// Set's this context's ImGui input state.
+	/// @param bEnableInput Enable/disable the input.
+	/// @param bFlushInput Flush/Reset all ImGui input states if the input state has changed?
+	void SetInputEnabled(bool bEnableInput, bool bFlushInput = true);
 
 	/// Returns true if input is enabled.
-	/// @note This does check other flags other than the input mode.
+	/// @note This does check other flags other than bIsInputEnabled.
 	bool IsInputEnabled() const;
 
 	/// Flush any internally tracked input states for ImGui IO.
-	void FlushInput() const;
+	void FlushInput();
 
-	/// Should an input event be handled by ImGui?
-	bool ShouldHandleKeyEvent(const FKeyEvent& KeyEvent);
+	/// Add new input whitelist.
+	/// @note Remember to remove it when no longer needed!
+	/// @note Whitelist for keys, if any are registered at-all only input in the whitelists will be processed.
+	/// Everything else will be consumed and ignored.
+	void AddInputWhitelist(const FString& ContextID, const TArray<FKey>& ContextKeys);
 
-	/// Return the current slate window belonging to the active ImGui window.
-	TSharedPtr<SWindow> GetCurrentSlateWindow() const;
+	/// Remove new input whitelist.
+	void RemoveInputWhitelist(const FString& ContextID);
+
+	/// Get active input whitelists.
+	const TMap<FString, FImGuiInputWhitelist>& GetInputWhitelists() const;
+
+#if WITH_ENGINE
+	/// Returns the engines game viewport.
+	UGameViewportClient* GetGameViewport() const;
 	
-	/// Return true if the current active ImGui window is the foreground window. False otherwise.
-	bool IsForegroundWindow() const;
-
 	/// Returns local players controller using the cached game viewport.
 	APlayerController* GetPlayerControllerFromViewport() const;
+#endif
+	
+	/// Returns delegate called for this context when input is enabled/disabled.
+	FImGuiStateChangedEvent& GetInputStateChangedEvent();
 
 	/// Access to the underlying ImGui context
 	operator ImGuiContext*() const;
@@ -98,52 +112,32 @@ public:
 	/// Access to the underlying ImPlot context
 	operator ImPlotContext*() const;
 
-#pragma region BoundInputOnly
-	
-	/// Add key to process in BoundInputOnly ImGui input mode.
-	void AddBoundKey(const FKey& Key);
-
-	/// Remove key to process in BoundInputOnly ImGui input mode.
-	void RemoveBoundKey(const FKey& Key);
-
-	/// Add keys to process in BoundInputOnly ImGui input mode.
-	void AddBoundKeys(const TArray<FKey>& Keys);
-
-	/// Remove keys to process in BoundInputOnly ImGui input mode.
-	void RemoveBoundKeys(const TArray<FKey>& Keys);
-
-	/// Clears all bound keys processed when in BoundInputOnly ImGui input mode.
-	void ClearBoundKeys();
-
-	/// Returns list of all bound keys processed when in BoundInputOnly ImGui input mode.
-	const TArray<FKey>& GetBoundKeys() const;
-
-	/// Returns true if a given key is bound for ImGui when in the BoundInputOnly ImGui input mode. False otherwise.
-	bool IsKeyBound(const FKey& Key) const;
-
-#pragma endregion 
-
 private:
 	
 	void Initialize();
 	void OnDisplayMetricsChanged(const FDisplayMetrics& DisplayMetrics);
+	void OnApplicationActivationChanged(bool bIsActive);
+	void RefreshInputState();
 
 	ImGuiContext* Context = nullptr;
 	ImPlotContext* PlotContext = nullptr;
-
+	
 	char IniFilenameUtf8[1024] = {};
 	char LogFilenameUtf8[1024] = {};
 	TArray<char> ClipboardBuffer;
 	
+	bool bIsInputEnabled = false;
 	bool bIsRemote = false;
+	bool bSlateThrottleDisabled = false;
+	
+	TMap<FString, FImGuiInputWhitelist> InputWhitelists;
 
 #if WITH_ENGINE
 	TStrongObjectPtr<UTexture2D> FontAtlasTexturePtr = nullptr;
+	TObjectPtr<UGameViewportClient> GameViewport = nullptr;
 #else
 	TSharedPtr<FSlateBrush> FontAtlasTexturePtr = nullptr;
 #endif
 
-	TObjectPtr<UGameViewportClient> GameViewport = nullptr;
-	EImGuiInputMode InputMode = EImGuiInputMode::None;
-	TArray<FKey> BoundKeys;
+	FImGuiStateChangedEvent OnInputStateChangedEvent;
 };

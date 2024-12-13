@@ -54,7 +54,6 @@ FTBSearchBoxResult FTBDebugSearchBar::Draw(const FTBSearchBoxDropDownParams& Dro
 	else if (bDropDownOpen)
 	{
 		bDropDownOpen = false;
-		DropDownSelectedIndex.Reset();
 	}
 
 	auto OnSelection = [this, &DropDownParams]
@@ -77,7 +76,7 @@ FTBSearchBoxResult FTBDebugSearchBar::Draw(const FTBSearchBoxDropDownParams& Dro
 		ImGuiWindowFlags_NoResize | ImGuiWindowFlags_ChildWindow | ImGuiWindowFlags_NoNav))
 	{
 		HandleDropdownNavigation(DropdownItemsNum - 1);
-		if (DropDownSelectedIndex.IsSet() && (ImGui::IsKeyPressed(ImGuiKey_Enter) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter)))
+		if (bTextCommited && DropDownSelectedIndex.IsSet())
 		{
 			const int32 SelectedIndex = DropDownSelectedIndex.GetValue();
 			if (FilteredDropDownItems.IsValidIndex(SelectedIndex))

@@ -15,7 +15,7 @@ struct FTBDebugMenuItem_Base
 
 	typedef int ImGuiSelectableFlags;
 	
-	FTBDebugMenuItem_Base() {}
+	FTBDebugMenuItem_Base() = default;
 	FTBDebugMenuItem_Base(const FString& InItemName, const FString& InCategoryName, const int32 InPriority = 100)
 		: Name(InItemName)
 		, CategoryName(InCategoryName)
@@ -57,7 +57,7 @@ struct FTBDebugMenuItem_Command : public FTBDebugMenuItem_Base
 {
 	GENERATED_BODY()
 
-	FTBDebugMenuItem_Command() {}
+	FTBDebugMenuItem_Command() = default;
 	FTBDebugMenuItem_Command(const FString& InItemName, const FString& InCategoryName, const FString& InCommand, const int32 InPriority = 100)
 		: FTBDebugMenuItem_Base(InItemName, InCategoryName, InPriority)
 		, Command(InCommand)
@@ -76,7 +76,7 @@ struct FTBDebugMenuItem_Window : public FTBDebugMenuItem_Base
 {
 	GENERATED_BODY()
 
-	FTBDebugMenuItem_Window() {}
+	FTBDebugMenuItem_Window() = default;
 	FTBDebugMenuItem_Window(const FString& InItemName, const FString& InCategoryName, const TSubclassOf<UTBDebugWindow_Base>& InDebugWindowClass, const int32 InPriority = 100)
 		: FTBDebugMenuItem_Base(InItemName, InCategoryName, InPriority)
 		, DebugWindowClass(InDebugWindowClass)
@@ -96,7 +96,7 @@ struct FTBDebugMenuCategory
 {
 	GENERATED_BODY()
 	
-	FTBDebugMenuCategory() {}
+	FTBDebugMenuCategory() = default;
 	FTBDebugMenuCategory(const FString& InCategoryName)
 		: Name(InCategoryName)
 	{}
@@ -149,7 +149,7 @@ struct FTBDebugMenuItem_SubCategory : public FTBDebugMenuItem_Base
 {
 	GENERATED_BODY()
 
-	FTBDebugMenuItem_SubCategory() {}
+	FTBDebugMenuItem_SubCategory() = default;
 	FTBDebugMenuItem_SubCategory(const FString& InItemName, const FString& InCategoryName, const int32 InPriority = 100)
 		: FTBDebugMenuItem_Base(InItemName, InCategoryName, InPriority)
 	{}

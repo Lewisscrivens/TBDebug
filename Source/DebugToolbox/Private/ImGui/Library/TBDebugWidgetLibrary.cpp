@@ -177,7 +177,7 @@ void UTBDebugWidgetLibrary::DrawText(const FString& TextString, const FVector2D&
 		DrawList->AddText(ImVec2(TextPosition.X - 1.0f, TextPosition.Y + 1.0f), IM_COL32(0, 0, 0, 128), TextChar);
 	}
 	
-	DrawList->AddText(TextPosition, ImGui::ConvertToImU32(Color), TextChar);
+	DrawList->AddText(TextPosition, ImGui::ToImU32(Color), TextChar);
 }
 
 bool UTBDebugWidgetLibrary::DrawVector(FVector& Vector)
@@ -1330,7 +1330,7 @@ void UTBDebugWidgetLibrary::DrawScreenSpaceBox(const FVector& WorldLocation, con
 	const FVector2D ViewportPos = Viewport->Pos;
 	const FVector2D RectMin = Min + ViewportPos;
 	const FVector2D RectMax = Max + ViewportPos;
-	BackgroundDrawList->AddRect(RectMin, RectMax, ImGui::ConvertToImU32(Color), 0.0f, 0, 1.0f);
+	BackgroundDrawList->AddRect(RectMin, RectMax, ImGui::ToImU32(Color), 0.0f, 0, 1.0f);
 
 	if (!Context.IsEmpty())
 	{
@@ -1513,18 +1513,18 @@ void UTBDebugWidgetLibrary::DrawCheckboxButton(const char* Id, const char* Label
 	ImGui::PushID(Id);
 
 	int32 StyleCount = 0;
-	ImGui::PushStyleColor(ImGuiCol_Button, ImGui::ConvertToImU32(FColor::Transparent));
+	ImGui::PushStyleColor(ImGuiCol_Button, ImGui::ToImU32(FColor::Transparent));
 	StyleCount++;
 			
-	ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImGui::ConvertToImU32(FColor::Transparent));
+	ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImGui::ToImU32(FColor::Transparent));
 	StyleCount++;
 			
-	ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImGui::ConvertToImU32(FColor::Transparent));
+	ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImGui::ToImU32(FColor::Transparent));
 	StyleCount++;
 			
 	if (!bCheckedState)
 	{
-		ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ConvertToImU32(FColor(120,120,120)));
+		ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ToImU32(FColor(120,120,120)));
 		StyleCount++;
 	}
 			

@@ -181,6 +181,10 @@ void UTBDebugComponent_ObjectSelector::SetSelectedObject(UObject* ObjectToSelect
 	{
 		SelectedObject = ObjectToSelect;
 	}
+	else
+	{
+		SelectedObject = nullptr;
+	}
 	
 	bSelectionChanged = true;
 }

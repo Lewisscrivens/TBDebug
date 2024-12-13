@@ -6,7 +6,7 @@
 
 #include <imgui.h>
 
-#include "TBDebugThemes.generated.h"
+#include "TBDebugThemeManager.generated.h"
 
 DECLARE_MULTICAST_DELEGATE(FTBDebugThemeChangedEvent);
 
@@ -19,7 +19,7 @@ struct FTBDebugThemeData
 };
 
 UCLASS(Config = DebugToolbox)
-class DEBUGTOOLBOX_API UTBDebugThemes : public UObject
+class DEBUGTOOLBOX_API UTBDebugThemeManager : public UObject
 {
 	GENERATED_BODY()
 

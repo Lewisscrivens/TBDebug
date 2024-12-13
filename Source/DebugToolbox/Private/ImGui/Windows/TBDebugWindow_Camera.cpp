@@ -6,13 +6,14 @@
 #include <Engine/TextureRenderTarget2D.h>
 
 #include <imgui.h>
-#include <ImGuiContext.h>
 #include <imgui_internal.h>
+#include <ImGuiContext.h>
 
 #include "ImGui/Components/TBDebugComponent_ActorSelector.h"
 #include "ImGui/Library/TBDebugImGuiLibrary.h"
 #include "ImGui/Library/TBDebugWidgetLibrary.h"
 
+static const FString CameraControlWhitelistName = "CameraControl";
 static const TArray<FKey> CameraControlKeys
 {
 	EKeys::W,
@@ -22,9 +23,7 @@ static const TArray<FKey> CameraControlKeys
 	EKeys::LeftControl,
 	EKeys::LeftShift,
 	EKeys::SpaceBar,
-	EKeys::RightMouseButton,
-	EKeys::MouseX,
-	EKeys::MouseY
+	EKeys::RightMouseButton
 };
 
 UTBDebugWindow_Camera::UTBDebugWindow_Camera()
@@ -64,12 +63,17 @@ void UTBDebugWindow_Camera::Initialise()
 	AttachmentSelector = NewObject<UTBDebugComponent_ActorSelector>();
 	AttachmentSelector->SetObjectClassType(AActor::StaticClass());
 	AttachmentSelector->SetShowServerObjects(false);
-	AttachmentSelector->SetSelectedObject(UTBDebugImGuiLibrary::GetLocalPawn());
 	RegisterDebugComponent(AttachmentSelector);
 }
 
 void UTBDebugWindow_Camera::DrawWindowContents()
 {
+	ImGui::FScopedContext ScopedContext;
+	if (!ScopedContext)
+	{
+		return;
+	}
+	
 	if (!ensureMsgf(IsValid(SceneCaptureComponent), TEXT("No scene component?! Cannot draw camera window!")))
 	{
 		return;
@@ -108,15 +112,9 @@ void UTBDebugWindow_Camera::DrawWindowContents()
 		SceneCaptureComponent->UpdateContent();
 		ImGui::Image(RenderTarget, Size);
 	}
-
-	ImGui::FScopedContext ScopedContext;
-	if (!ScopedContext)
-	{
-		return;
-	}
 	
 	// We return early here if the game viewport or current ImGui context window is not focused.
-	if (!UTBDebugImGuiLibrary::IsGameViewportForegroundWindow() && !ScopedContext->IsForegroundWindow())
+	if (!UTBDebugImGuiLibrary::IsGameViewportForegroundWindow() && !ImGui::IsForegroundWindow(ImGui::GetCurrentWindow()))
 	{
 		return;
 	}
@@ -134,16 +132,19 @@ void UTBDebugWindow_Camera::DrawWindowContents()
 		if (ImGui::IsMouseClicked(ImGuiMouseButton_Right))
 		{
 			bCameraFocus = false;
-			ScopedContext->SetInputMode(EImGuiInputMode::AllInput, true);
-			ScopedContext->RemoveBoundKeys(CameraControlKeys);
+
+			// Remove whitelist to stop ignoring all other input when camera focus ends.
+			ScopedContext->RemoveInputWhitelist(CameraControlWhitelistName);
 		}
 	}
 	else if (ImGui::IsItemHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
 	{
 		bCameraFocus = true;
 		SavedCursorPosition = FSlateApplication::Get().GetCursorPos();
-		ScopedContext->SetInputMode(EImGuiInputMode::ConsumeInput, true);
-		ScopedContext->AddBoundKeys(CameraControlKeys);
+
+		// Ignore all other input other than the camera control keys.
+		ScopedContext->AddInputWhitelist(CameraControlWhitelistName, CameraControlKeys);
+		ScopedContext->FlushInput();
 	}
 
 	UpdateAttachment();

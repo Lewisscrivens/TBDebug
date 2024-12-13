@@ -10,7 +10,7 @@
 
 UTBDebugWindow_GameplayTags::UTBDebugWindow_GameplayTags()
 {
-	WindowSettings.WindowTitle = "Gameplay Tags Viewer";
+	WindowSettings.WindowTitle = "Gameplay Tags";
 	WindowSettings.MenuTitle = "Gameplay Tags";
 	WindowSettings.MenuCategory = "Engine";
 	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);

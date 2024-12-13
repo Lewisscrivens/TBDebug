@@ -8,9 +8,6 @@
 
 void UTBDebugMenuBar::Initialize()
 {
-	// Initializes context. Some things won't work if context has never been created previously on first use.
-	const ImGui::FScopedContext ScopedContext;
-
 	// Register default menu commands.
 	FTBDebugMenuItem_Command ExitCommandMenuItem = FTBDebugMenuItem_Command("Exit", "File", "Toolbox.Debug", 0);
 	ExitCommandMenuItem.SetTooltip("Closes the debug toolbar");

@@ -18,6 +18,7 @@ struct FAssetData;
 
 #define BOOL_STRING(Value) Value ? TEXT("True") : TEXT("False")
 
+/// @brief Position of the text in whatever context is being used.
 enum class EImGuiPosition : uint8
 {
 	TopLeft,
@@ -61,9 +62,6 @@ public:
 	
 	/// @brief Draws ImGui text with optional shadow and window location.
 	static void DrawWindowSpaceText(const FString& TextString, const FVector2D& TextPosition, const FColor& Color = FColor::Red, bool bShadow = true);
-
-	/// @brief Draws ImGui text with optional shadow and screen location to a given draw list.
-	static void DrawText(const FString& TextString, const FVector2D& TextPosition, const FColor& Color, bool bShadow, ImDrawList* DrawList);
 
 	/// @brief Draws ImGui representation of an editable FVector.
 	/// @returns True if the FVector has been edited.
@@ -168,6 +166,9 @@ public:
 	static void DrawCheckboxButton(const char* Id, const char* Label, bool bCheckedState, FCheckboxButtonCallback Callback);
 
 private:
+
+	/// @brief Draws ImGui text with optional shadow and screen location to a given draw list.
+	static void DrawText(const FString& TextString, const FVector2D& TextPosition, const FColor& Color, bool bShadow, ImDrawList* DrawList);
 	
 	/// @brief Used by DrawGameplayTagNodeTree to check if a node or its children passes the search filter.
 	/// @note This is not the best way to do this (it's costly and doesn't scale well)

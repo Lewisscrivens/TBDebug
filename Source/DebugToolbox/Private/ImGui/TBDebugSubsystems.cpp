@@ -12,8 +12,8 @@
 #include "TBDebugSettings.h"
 #include "ImGui/TBDebugServerLiaison.h"
 
+#include "ImGui/TBDebugThemeManager.h"
 #include "ImGui/Menu/TBDebugMenuBar.h"
-#include "ImGui/Menu/TBDebugThemes.h"
 #include "ImGui/Library/TBDebugImGuiLibrary.h"
 #include "ImGui/Windows//TBDebugWindow_Base.h"
 
@@ -125,10 +125,11 @@ void UTBDebugSubsystem::Deinitialize()
 
 void UTBDebugSubsystem::OnViewportCreated()
 {
-	const UTBDebugSettings* const DebugSettings = UTBDebugSettings::Get();
-	if (IsValid(DebugSettings))
+	// Initializes ImGui viewport context.
+	const ImGui::FScopedContext ScopedContext;
+	if (!ensureMsgf(ScopedContext.IsValid(), TEXT("ImGui main viewport context could not be created! DebugToolbox will not function!")))
 	{
-		bDrawDebugWindowsAlways = DebugSettings->ShouldDrawDebugWindowsAlways();
+		return;
 	}
 	
 	MenuBar = NewObject<UTBDebugMenuBar>();
@@ -139,16 +140,22 @@ void UTBDebugSubsystem::OnViewportCreated()
 	
 	MenuBar->Initialize();
 
-	Themes = NewObject<UTBDebugThemes>();
-	if (IsValid(Themes))
+	ThemeManager = NewObject<UTBDebugThemeManager>();
+	if (IsValid(ThemeManager))
 	{
-		Themes->InitialiseThemes();
+		ThemeManager->InitialiseThemes();
 	}
 	else
 	{
-		ensureMsgf(IsValid(Themes), TEXT("Failed to create themes!"));
+		ensureMsgf(IsValid(ThemeManager), TEXT("Failed to create themes!"));
 	}
 
+	const UTBDebugSettings* const DebugSettings = UTBDebugSettings::Get();
+	if (IsValid(DebugSettings))
+	{
+		bDrawDebugWindowsAlways = DebugSettings->ShouldDrawDebugWindowsAlways();
+	}
+	
 	bInitialised = true;
 }
 
@@ -271,7 +278,7 @@ bool UTBDebugSubsystem::IsTickable() const
 	{
 		return false;
 	}
-	
+
 	return CurrentWorld->WorldType == EWorldType::PIE || CurrentWorld->WorldType == EWorldType::Game;
 }
 
@@ -290,8 +297,18 @@ UWorld* UTBDebugSubsystem::GetTickableGameObjectWorld() const
 	return GetWorld();
 }
 
+bool UTBDebugSubsystem::IsInitialised() const
+{
+	return bInitialised;
+}
+
 void UTBDebugSubsystem::SetDebugEnabled(bool bEnabled)
 {
+	if (!ensureAlwaysMsgf(bInitialised, TEXT("DebugToolbox failed to initialise! Cannot enable debug mode!")))
+	{
+		return;
+	}
+	
 	if (bDebugEnabled == bEnabled)
 	{
 		return;
@@ -318,7 +335,7 @@ void UTBDebugSubsystem::SetDebugEnabled(bool bEnabled)
 	const ImGui::FScopedContext ScopedContext;
 	if (ScopedContext)
 	{
-		ScopedContext->SetInputMode(bEnabled ? EImGuiInputMode::AllInput : EImGuiInputMode::None, true);
+		ScopedContext->SetInputEnabled(bEnabled);
 	}
 
 	// Set the input context for the local players mouse visibility etc.
@@ -347,6 +364,11 @@ bool UTBDebugSubsystem::ShouldHideDebugger() const
 ATBDebugServerLiaison* UTBDebugSubsystem::GetDebugServerLiaison()
 {
 	return DebugServerLiaison;
+}
+
+UTBDebugThemeManager* UTBDebugSubsystem::GetThemeManager()
+{
+	return ThemeManager;
 }
 
 UTBDebugWindow_Base* UTBDebugSubsystem::CreateWindow(const TSubclassOf<UTBDebugWindow_Base>& DebugWindowClass)
@@ -416,7 +438,16 @@ UTBDebugLocalPlayerSubsystem* UTBDebugLocalPlayerSubsystem::GetMutable()
 
 void UTBDebugLocalPlayerSubsystem::PlayerControllerChanged(APlayerController* NewPlayerController)
 {
-	InitialiseLocalPlayer(NewPlayerController);
+	const UTBDebugSubsystem* DebugSubsystem = UTBDebugSubsystem::Get();
+	if (!ensureAlwaysMsgf(IsValid(DebugSubsystem), TEXT("Debug subsystem should be started by now! Something has gone wrong!")))
+	{
+		return;
+	}
+
+	if (DebugSubsystem->IsInitialised())
+	{
+		InitialiseLocalPlayer(NewPlayerController);
+	}
 }
 
 void UTBDebugLocalPlayerSubsystem::InitialiseLocalPlayer(APlayerController* PlayerController)

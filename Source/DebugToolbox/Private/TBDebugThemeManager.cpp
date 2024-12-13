@@ -1,10 +1,10 @@
 // Copyright Lewis Scrivens. All Rights Reserved.
 
-#include "ImGui/Menu/TBDebugThemes.h"
+#include "ImGui/TBDebugThemeManager.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogTBDebugThemes, Log, All);
 
-void UTBDebugThemes::InitialiseThemes()
+void UTBDebugThemeManager::InitialiseThemes()
 {
 	DefaultTheme = ImGui::GetStyle();
 	LoadConfig();
@@ -15,7 +15,7 @@ void UTBDebugThemes::InitialiseThemes()
 	}
 }
 
-TArray<FString> UTBDebugThemes::GetThemeNames() const
+TArray<FString> UTBDebugThemeManager::GetThemeNames() const
 {
 	TArray<FString> ThemeNames =
 	{
@@ -33,12 +33,12 @@ TArray<FString> UTBDebugThemes::GetThemeNames() const
 	return ThemeNames;
 }
 
-FString UTBDebugThemes::GetActiveThemeName() const
+FString UTBDebugThemeManager::GetActiveThemeName() const
 {
 	return ActiveThemeName;
 }
 
-bool UTBDebugThemes::CreateOrOverwriteTheme(const FString& ThemeName, const ImGuiStyle& Style)
+bool UTBDebugThemeManager::CreateOrOverwriteTheme(const FString& ThemeName, const ImGuiStyle& Style)
 {
 	if (ThemeName.IsEmpty() || ThemeName == "Default" || ThemeName == "Unreal")
 	{
@@ -52,7 +52,7 @@ bool UTBDebugThemes::CreateOrOverwriteTheme(const FString& ThemeName, const ImGu
 	return true;
 }
 
-void UTBDebugThemes::TryDeleteTheme(const FString& ThemeName)
+void UTBDebugThemeManager::TryDeleteTheme(const FString& ThemeName)
 {
 	if (!DebugThemeData.Themes.Contains(ThemeName))
 	{
@@ -70,7 +70,7 @@ void UTBDebugThemes::TryDeleteTheme(const FString& ThemeName)
 	SaveConfig();
 }
 
-void UTBDebugThemes::ApplyTheme(const FString& ThemeName)
+void UTBDebugThemeManager::ApplyTheme(const FString& ThemeName)
 {
 	if (ThemeName == "Default")
 	{
@@ -96,7 +96,7 @@ void UTBDebugThemes::ApplyTheme(const FString& ThemeName)
 	ThemeChangedEvent.Broadcast();
 }
 
-void UTBDebugThemes::ApplyUnrealTheme()
+void UTBDebugThemeManager::ApplyUnrealTheme()
 {
 	ImGuiStyle& ImGuiStyle = ImGui::GetStyle();
 	
