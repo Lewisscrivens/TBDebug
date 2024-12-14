@@ -1,0 +1,150 @@
+// Copyright Lewis Scrivens. All Rights Reserved.
+
+#include "Debug/Menu/TBMenuDataTypes.h"
+
+#include <imgui.h>
+#include <imgui_internal.h>
+
+#include "Debug/TBDebugSubsystems.h"
+#include "Debug/Library/TBDebugImGuiLibrary.h"
+#include "Debug/Windows/TBDebugWindow_Base.h"
+
+bool FTBDebugMenuItem_Base::DrawItem()
+{
+	if (!IsItemActive())
+	{
+		return false;
+	}
+	
+	bool bActivated = false;
+	if (ImGui::Selectable(TCHAR_TO_ANSI(*Name), false))
+	{
+		ExecItem();
+		bActivated = true;
+	}
+
+	DrawTooltip();
+	
+	return bActivated;
+}
+
+void FTBDebugMenuItem_Base::DrawTooltip()
+{
+	if (MenuItemTooltip.IsSet() && ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip))
+	{
+		if (ImGui::BeginTooltipEx(ImGuiTooltipFlags_None, ImGuiWindowFlags_NoFocusOnAppearing))
+		{
+			ImGui::Text(TCHAR_TO_ANSI(*MenuItemTooltip.GetValue()));
+			ImGui::EndTooltip();
+		}
+	}
+}
+
+void FTBDebugMenuItem_Base::SetTooltip(const FString& InTooltip)
+{
+	MenuItemTooltip = InTooltip;
+}
+
+void FTBDebugMenuItem_Command::ExecItem()
+{
+	if (IsValid(GEngine))
+	{
+		UWorld* const CurrentWorld = UTBDebugImGuiLibrary::GetWorld();
+		if (IsValid(CurrentWorld))
+		{
+			GEngine->Exec(CurrentWorld, *Command);
+		}
+	}
+}
+
+void FTBDebugMenuItem_Window::ExecItem()
+{
+	if (!IsValid(DebugWindowClass))
+	{
+		return;
+	}
+	
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
+	check(IsValid(DebugSubsystem));
+
+	DebugSubsystem->CreateWindow(DebugWindowClass);
+}
+
+bool FTBDebugMenuItem_Window::IsItemActive() const
+{
+	const UTBDebugWindow_Base* const DefaultWindow = Cast<UTBDebugWindow_Base>(DebugWindowClass->GetDefaultObject());
+	if (IsValid(DefaultWindow) && DefaultWindow->IsWindowEnabled())
+	{
+		return true;
+	}
+
+	return false;
+}
+
+bool FTBDebugMenuItem_Custom::DrawItem()
+{
+	if (!IsItemActive())
+	{
+		return false;
+	}
+	
+	if (ImGui::BeginMenu(TCHAR_TO_ANSI(*Name)))
+	{
+		CustomDrawFunction();
+		ImGui::EndMenu();
+	}
+	
+	DrawTooltip();
+
+	return true;
+}
+
+void FTBDebugMenuCategory::DrawItems()
+{
+	if (Items.IsEmpty())
+	{
+		return;
+	}
+	
+	for (TPair<FString, FInstancedStruct>& ItemPair : Items)
+	{
+		FTBDebugMenuItem_Base* const Item = ItemPair.Value.GetMutablePtr<FTBDebugMenuItem_Base>();
+		if (!Item)
+		{
+			continue;
+		}
+		
+		Item->DrawItem();
+	}
+}
+
+void FTBDebugMenuCategory::Sort()
+{
+	Items.ValueSort([](const FInstancedStruct& First, const FInstancedStruct& Second)
+	{
+		const FTBDebugMenuItem_Base* const FirstPtr = First.GetPtr<FTBDebugMenuItem_Base>();
+		const FTBDebugMenuItem_Base* const SecondPtr = Second.GetPtr<FTBDebugMenuItem_Base>();
+		if (!FirstPtr || !SecondPtr)
+		{
+			return false;
+		}
+		
+		if (FirstPtr->Priority != SecondPtr->Priority)
+		{
+			return FirstPtr->Priority > SecondPtr->Priority;
+		}
+
+		return FirstPtr->Name < SecondPtr->Name;
+	});
+}
+
+bool FTBDebugMenuItem_SubCategory::DrawItem()
+{
+	if (ImGui::BeginMenu(TCHAR_TO_ANSI(*Name)))
+	{
+		SubMenuCategory.DrawItems();
+		ImGui::EndMenu();
+	}
+
+	return true;
+}
