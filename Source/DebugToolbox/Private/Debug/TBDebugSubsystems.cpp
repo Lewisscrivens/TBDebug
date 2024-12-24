@@ -7,14 +7,16 @@
 #endif
 
 #include <imgui.h>
+#include <imgui_internal.h>
 #include <ImGuiContext.h>
 
-#include "Debug/TBDebugServerLiaison.h"
+#include "Debug/Menu/TBDebugMenuBar.h"
 #include "Debug/TBDebugSettings.h"
 #include "Debug/TBDebugThemeManager.h"
+#include "Debug/TBDebugLayoutManager.h"
+#include "Debug/TBDebugWindowManager.h"
 #include "Debug/Library/TBDebugImGuiLibrary.h"
-#include "Debug/Menu/TBDebugMenuBar.h"
-#include "Debug/Windows/TBDebugWindow_Base.h"
+#include "Debug/TBDebugServerLiaison.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogDebugSubsystem, Log, All);
 
@@ -94,11 +96,11 @@ void UTBDebugSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		UGameInstance* const GameInstance = GetGameInstance();
 		if (IsValid(GameInstance) && IsValid(GameInstance->GetGameViewportClient()))
 		{
-			OnViewportCreated();
+			InitialiseImGuiViewport();
 		}
 		else
 		{
-			UGameViewportClient::OnViewportCreated().AddUObject(this, &UTBDebugSubsystem::OnViewportCreated);
+			UGameViewportClient::OnViewportCreated().AddUObject(this, &UTBDebugSubsystem::InitialiseImGuiViewport);
 		}
 	}
 }
@@ -109,62 +111,51 @@ void UTBDebugSubsystem::Deinitialize()
 	{
 		FWorldDelegates::OnWorldInitializedActors.Remove(OnWorldBeginPlayHandle);
 	}
-	
-	if (!DebugWindows.IsEmpty())
+
+	if (IsValid(WindowManager))
 	{
-		for (UTBDebugWindow_Base* const DebugWindow : DebugWindows)
-		{
-			if (IsValid(DebugWindow))
-			{
-				DebugWindow->Deinitialise();
-			}
-		}
+		WindowManager->Deinitialize();
 	}
 }
 
-void UTBDebugSubsystem::OnViewportCreated()
+void UTBDebugSubsystem::InitialiseImGuiViewport()
 {
+	LoadConfig();
+	
 	// Initializes ImGui viewport context.
 	const ImGui::FScopedContext ScopedContext;
-	if (!ensureMsgf(ScopedContext.IsValid(), TEXT("ImGui main viewport context could not be created! DebugToolbox will not function!")))
+	if (!ensureAlwaysMsgf(ScopedContext.IsValid(), TEXT("ImGui main viewport context could not be created! DebugToolbox will not function!")))
 	{
 		return;
 	}
-	
-	MenuBar = NewObject<UTBDebugMenuBar>();
-	if (!ensureMsgf(IsValid(MenuBar), TEXT("Failed to create menu bar!")))
-	{
-		return;
-	}
+
+	MenuBar = NewObject<UTBDebugMenuBar>(this);
+	checkf(IsValid(MenuBar), TEXT("Failed to create menu bar!"));
 	
 	MenuBar->Initialize();
-
-	ThemeManager = NewObject<UTBDebugThemeManager>();
-	if (IsValid(ThemeManager))
-	{
-		ThemeManager->InitialiseThemes();
-	}
-	else
-	{
-		ensureMsgf(IsValid(ThemeManager), TEXT("Failed to create themes!"));
-	}
-
-	const UTBDebugSettings* const DebugSettings = UTBDebugSettings::Get();
-	if (IsValid(DebugSettings))
-	{
-		bDrawDebugWindowsAlways = DebugSettings->ShouldDrawDebugWindowsAlways();
-	}
+	FTBDebugMenuItem_Custom SettingsMenuItem = FTBDebugMenuItem_Custom("Settings", "File",
+		FTBDebugMenuEvent::CreateUObject(this, &UTBDebugSubsystem::DrawDebugUserSettings));
+	MenuBar->RegisterMenuItem(SettingsMenuItem);
 	
+	ThemeManager = NewObject<UTBDebugThemeManager>(this);
+	checkf(IsValid(ThemeManager), TEXT("Failed to create theme manager!"));
+	ThemeManager->Initialise();
+
+	WindowManager = NewObject<UTBDebugWindowManager>(this);
+	checkf(IsValid(WindowManager), TEXT("Failed to create window manager!"));
+	WindowManager->Initialise();
+	
+	LayoutManager = NewObject<UTBDebugLayoutManager>(this);
+	checkf(IsValid(LayoutManager), TEXT("Failed to create layout manager!"));
+	LayoutManager->Initialise();
+
 	bInitialised = true;
 }
 
 void UTBDebugSubsystem::WorldInitialised(const FActorsInitializedParams& ActorsInitializedParams)
 {
 	UWorld* const World = ActorsInitializedParams.World;
-	if (!IsValid(World))
-	{
-		return;
-	}
+	checkf(IsValid(World), TEXT("Null world was initialised?!"));
 	
 	if (World->GetNetMode() == NM_DedicatedServer || World->GetNetMode() == NM_ListenServer)
 	{
@@ -182,7 +173,17 @@ void UTBDebugSubsystem::Tick(float DeltaTime)
 		return;
 	}
 	
-	if (!ensureMsgf(IsValid(MenuBar), TEXT("Menu bar doesn't exist? Cannot tick debug system!")))
+	if (!ensureAlwaysMsgf(IsValid(MenuBar), TEXT("Menu bar doesn't exist?! Cannot tick debug subsystem!")))
+	{
+		return;
+	}
+
+	if (!ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Window manager doesn't exist?! Cannot tick debug subsystem!")))
+	{
+		return;
+	}
+	
+	if (!ensureAlwaysMsgf(IsValid(LayoutManager), TEXT("Layout manager doesn't exist?! Cannot tick debug subsystem!")))
 	{
 		return;
 	}
@@ -192,6 +193,14 @@ void UTBDebugSubsystem::Tick(float DeltaTime)
 	{
 		return;
 	}
+
+	LayoutManager->UpdateLayout();
+	
+	if (DebugUserSettings.bViewportDockspace)
+    {
+    	ImGui::DockSpaceOverViewport(0, nullptr, ImGuiDockNodeFlags_PassthruCentralNode
+    		| ImGuiDockNodeFlags_NoDockingOverCentralNode);
+    }
 	
 	if (bDebugEnabled)
 	{
@@ -202,61 +211,12 @@ void UTBDebugSubsystem::Tick(float DeltaTime)
 
 		MenuBar->Tick();
 	}
-	else if (!bDrawDebugWindowsAlways)
+	else if (!DebugUserSettings.bAlwaysDrawOpenWindows)
 	{
 		return;
 	}
 
-	for (const FTBDebugWindowRequest& WindowRequest : DebugWindowsPendingAdd)
-	{
-		if (!IsValid(WindowRequest.Window))
-		{
-			continue;
-		}
-		
-		UTBDebugWindow_Base* const Window = CreateWindow(WindowRequest.Window);
-		if (WindowRequest.Callback.IsBound())
-		{
-			WindowRequest.Callback.Execute(Window);
-		}
-	}
-	DebugWindowsPendingAdd.Empty();
-
-	OnPreDebugDraw.Broadcast();
-	
-	if (!DebugWindows.IsEmpty())
-	{
-		for (UTBDebugWindow_Base* const DebugWindow : DebugWindows)
-		{
-			if (!IsValid(DebugWindow))
-			{
-				continue;
-			}
-			
-			DebugWindow->TickWindow();
-			if (!bHideDebugger)
-			{
-				DebugWindow->Draw();
-			}
-		}
-	}
-
-	OnPostDebugDraw.Broadcast();
-
-	if (!DebugWindowsPendingRemoval.IsEmpty())
-	{
-		for (UTBDebugWindow_Base* const DebugWindow : DebugWindowsPendingRemoval)
-		{
-			if (!IsValid(DebugWindow))
-			{
-				continue;
-			}
-
-			DebugWindows.Remove(DebugWindow);
-		}
-
-		DebugWindowsPendingRemoval.Empty();
-	}
+	WindowManager->DrawWindows(bHideDebugger);
 }
 
 bool UTBDebugSubsystem::IsTickable() const
@@ -315,21 +275,7 @@ void UTBDebugSubsystem::SetDebugEnabled(bool bEnabled)
 	
 	bDebugEnabled = bEnabled;
 	OnDebugStateChanged.Broadcast(bEnabled);
-
-	// Call all debug window debug enabled/disabled function.
-	if (!DebugWindows.IsEmpty())
-	{
-		for (UTBDebugWindow_Base* const DebugWindow : DebugWindows)
-		{
-			if (!IsValid(DebugWindow))
-			{
-				continue;
-			}
-			
-			DebugWindow->OnDebugStateChanged(bEnabled);
-		}
-	}
-
+	
 	// Set the input context for ImGui.
 	const ImGui::FScopedContext ScopedContext;
 	if (ScopedContext)
@@ -370,51 +316,61 @@ UTBDebugThemeManager* UTBDebugSubsystem::GetThemeManager()
 	return ThemeManager;
 }
 
-UTBDebugWindow_Base* UTBDebugSubsystem::CreateWindow(const TSubclassOf<UTBDebugWindow_Base>& DebugWindowClass)
+UTBDebugWindowManager* UTBDebugSubsystem::GetWindowManager()
 {
-	if (!IsValid(DebugWindowClass))
-	{
-		UE_LOG(LogDebugSubsystem, Warning, TEXT("Trying to create debug window from invalid subclass! Will not create window!"));
-		return nullptr;
-	}
-
-	if (!(DebugWindowClass->GetClassFlags() | CLASS_Abstract))
-	{
-		UE_LOG(LogDebugSubsystem, Warning, TEXT("Trying to create debug window from abstract subclass %s. Will not create window!"), *DebugWindowClass->GetName());
-		return nullptr;
-	}
-	
-	UTBDebugWindow_Base* const NewDebugWindow = NewObject<UTBDebugWindow_Base>(this, DebugWindowClass);
-	if (!IsValid(NewDebugWindow))
-	{
-		UE_LOG(LogDebugSubsystem, Warning, TEXT("Failed to create debug window from class %s! Will not create window!"), *DebugWindowClass->GetName());
-		return nullptr;
-	}
-	
-	DebugWindows.Add(NewDebugWindow);
-	NewDebugWindow->Initialise();
-	return NewDebugWindow;
+	return WindowManager;
 }
 
-void UTBDebugSubsystem::RequestWindow(const TSubclassOf<UTBDebugWindow_Base>& DebugWindowClass, FTBDebugWindowCallback Callback)
+UTBDebugLayoutManager* UTBDebugSubsystem::GetLayoutManager()
 {
-	FTBDebugWindowRequest Request;
-	Request.Window = DebugWindowClass;
-	Request.Callback = Callback;
-	DebugWindowsPendingAdd.Add(Request);
+	return LayoutManager;
 }
 
-void UTBDebugSubsystem::RemoveWindow(UTBDebugWindow_Base* DebugWindow)
+UTBDebugMenuBar* UTBDebugSubsystem::GetMenuBar()
 {
-	if (!IsValid(DebugWindow))
+	return MenuBar;
+}
+
+const FTBDebugUserSettings& UTBDebugSubsystem::GetDebugUserSettings() const
+{
+	return DebugUserSettings;
+}
+
+void UTBDebugSubsystem::DrawDebugUserSettings()
+{
+	bool bModified = false;
+
+	if (ImGui::BeginTable("##DebugUserSettingsTable", 2, ImGuiTableFlags_SizingFixedSame))
 	{
-		return;
+		ImGui::TableSetupColumn("");
+		ImGui::TableSetupColumn("");
+			
+		ImGui::TableNextRow();
+		ImGui::TableNextColumn();
+
+		ImGui::Text("Enable Viewport Dockspace");
+		ImGui::TableNextColumn();
+		if (ImGui::Checkbox("##bViewportDockspace", &DebugUserSettings.bViewportDockspace))
+		{
+			bModified = true;
+		}
+
+		ImGui::TableNextRow();
+		ImGui::TableNextColumn();
+
+		ImGui::Text("Always Draw Open Windows");
+		ImGui::TableNextColumn();
+		if (ImGui::Checkbox("##bAlwaysDrawOpenWindows", &DebugUserSettings.bAlwaysDrawOpenWindows))
+		{
+			bModified = true;
+		}
+		
+		ImGui::EndTable();
 	}
 	
-	if (DebugWindows.Contains(DebugWindow) && !DebugWindowsPendingRemoval.Contains(DebugWindow))
+	if (bModified)
 	{
-		DebugWindow->Deinitialise();
-		DebugWindowsPendingRemoval.Add(DebugWindow);
+		SaveConfig();
 	}
 }
 
@@ -564,7 +520,7 @@ void UTBDebugLocalPlayerSubsystem::SetDebugInputEnabled(bool bEnabled)
 		return;
 	}
 
-	if (!ensureMsgf(GEngine && GEngine->GameViewport, TEXT("No game viewport!? Cannot enable input!")))
+	if (!ensureAlwaysMsgf(GEngine && GEngine->GameViewport, TEXT("No game viewport!? Cannot enable input!")))
 	{
 		return;
 	}

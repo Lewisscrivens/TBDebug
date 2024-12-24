@@ -9,6 +9,12 @@ class ULocalPlayer;
 class UGameInstance;
 class APlayerController;
 
+class ATBDebugServerLiaison;
+class UTBDebugThemeManager;
+class UTBDebugWindowManager;
+class UTBDebugLayoutManager;
+class UTBDebugMenuBar;
+
 struct FGameplayTagNode;
 
 class DEBUGTOOLBOX_API UTBDebugImGuiLibrary
@@ -36,6 +42,21 @@ public:
 
 	/// @brief Get the pawn using the game viewports world.
 	static APawn* GetLocalPawn();
+	
+	/// @brief Get the debug server liaison actor.
+	static ATBDebugServerLiaison* GetDebugServerLiaison();
+
+	/// @brief Get the debug theme management object.
+	static UTBDebugThemeManager* GetThemeManager();
+
+	/// @brief Get the debug window management object.
+	static UTBDebugWindowManager* GetWindowManager();
+
+	/// @brief Get the debug layout management object.
+	static UTBDebugLayoutManager* GetLayoutManager();
+
+	/// @brief Get the debug menu bar object.
+	static UTBDebugMenuBar* GetMenuBar();
 
 	/// @brief Returns true if the game is being ran as standalone without networking.
 	static bool IsStandalone();

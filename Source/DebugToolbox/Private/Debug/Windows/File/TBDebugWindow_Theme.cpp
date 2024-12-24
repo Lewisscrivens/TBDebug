@@ -6,6 +6,7 @@
 
 #include "Debug/TBDebugSubsystems.h"
 #include "Debug/TBDebugThemeManager.h"
+#include "Debug/Library/TBDebugImGuiLibrary.h"
 
 UTBDebugWindow_Theme::UTBDebugWindow_Theme()
 {
@@ -19,12 +20,6 @@ UTBDebugWindow_Theme::UTBDebugWindow_Theme()
 void UTBDebugWindow_Theme::DrawWindowContents()
 {
 	Super::DrawWindowContents();
-
-	ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
-	SearchFilter.Draw();
-	
-	const FString SearchString = SearchFilter.ToString();
-	const bool bSearchFilterActive = SearchFilter.IsSearchActive();
 	
 	if (ImGui::BeginTabBar("##ThemeTabs"))
 	{
@@ -36,13 +31,15 @@ void UTBDebugWindow_Theme::DrawWindowContents()
 		
 		if (ImGui::BeginTabItem("Sizes"))
 		{
-			DrawSizes(bSearchFilterActive, SearchString);
+			DrawSearchBar();
+			DrawSizes();
 			ImGui::EndTabItem();
 		}
 
 		if (ImGui::BeginTabItem("Colors"))
 		{
-			DrawColors(bSearchFilterActive, SearchString);
+			DrawSearchBar();
+			DrawColors();
 			ImGui::EndTabItem();
 		}
 
@@ -50,15 +47,9 @@ void UTBDebugWindow_Theme::DrawWindowContents()
 	}
 }
 
-void UTBDebugWindow_Theme::Deinitialise()
+void UTBDebugWindow_Theme::OnWindowRemoved()
 {
-	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
-	if (!IsValid(DebugSubsystem))
-	{
-		return;
-	}
-
-	UTBDebugThemeManager* const Themes = DebugSubsystem->GetThemeManager();
+	UTBDebugThemeManager* const Themes = UTBDebugImGuiLibrary::GetThemeManager();
 	if (!IsValid(Themes))
 	{
 		return;
@@ -69,13 +60,7 @@ void UTBDebugWindow_Theme::Deinitialise()
 
 void UTBDebugWindow_Theme::DrawOptions()
 {
-	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
-	if (!IsValid(DebugSubsystem))
-	{
-		return;
-	}
-
-	UTBDebugThemeManager* const Themes = DebugSubsystem->GetThemeManager();
+	UTBDebugThemeManager* const Themes = UTBDebugImGuiLibrary::GetThemeManager();
 	if (!IsValid(Themes))
 	{
 		return;
@@ -128,8 +113,17 @@ void UTBDebugWindow_Theme::DrawOptions()
 	}
 }
 
-void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& SearchString)
+void UTBDebugWindow_Theme::DrawSearchBar()
 {
+	ImGui::SetNextItemSpan();
+	SearchFilter.Draw();
+}
+
+void UTBDebugWindow_Theme::DrawSizes()
+{
+	const FString SearchString = SearchFilter.ToString();
+	const bool bSearchFilterActive = SearchFilter.IsSearchActive();
+	
 	if (ImGui::BeginTable("##SizesTable", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_Resizable))
 	{
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.4f);
@@ -145,7 +139,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*AlphaText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##Alpha", &EditingImGuiStyle.Alpha, 0.0f, 1.0f, "%.2f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -156,7 +150,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*DisabledAlphaText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##DisabledAlpha", &EditingImGuiStyle.DisabledAlpha, 0.0f, 1.0f, "%.2f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -167,7 +161,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*WindowPaddingText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat2("##WindowPadding", (float*)&EditingImGuiStyle.WindowPadding, 0.0f, 20.0f, "%.0f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -178,7 +172,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*WindowRoundingText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##WindowRounding", &EditingImGuiStyle.WindowRounding, 0.0f, 12.0f, "%.0f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -189,7 +183,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*WindowBorderSizeText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##WindowBorderSize", &EditingImGuiStyle.WindowBorderSize, 0.0f, 1.0f, "%.2f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -200,7 +194,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*WindowMinSizeText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat2("##WindowMinSize", (float*)&EditingImGuiStyle.WindowMinSize, 0.0f, 100.0f, "%.0f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -211,7 +205,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*WindowTitleAlignText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat2("##WindowTitleAlign", (float*)&EditingImGuiStyle.WindowTitleAlign, 0.0f, 1.0f, "%.2f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -222,7 +216,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*WindowMenuButtonPositionText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::Combo("##WindowMenuButtonPosition", (int*)&EditingImGuiStyle.WindowMenuButtonPosition, "None\0Left\0Right\0Up\0Down");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -233,7 +227,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*ChildRoundingText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##ChildRounding", &EditingImGuiStyle.ChildRounding, 0.0f, 12.0f, "%.0f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -244,7 +238,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*ChildBorderSizeText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##ChildBorderSize", &EditingImGuiStyle.ChildBorderSize, 0.0f, 1.0f, "%.2f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -255,7 +249,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*PopupRoundingText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##PopupRounding", &EditingImGuiStyle.PopupRounding, 0.0f, 12.0f, "%.0f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -266,7 +260,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*PopupBorderSizeText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##PopupBorderSize", &EditingImGuiStyle.PopupBorderSize, 0.0f, 1.0f, "%.2f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -277,7 +271,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*FramePaddingText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat2("##FramePadding", (float*)&EditingImGuiStyle.FramePadding, 0.0f, 20.0f, "%.0f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -288,7 +282,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*FrameRoundingText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##FrameRounding", &EditingImGuiStyle.FrameRounding, 0.0f, 12.0f, "%.0f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -299,7 +293,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*FrameBorderSizeText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##FrameBorderSize", &EditingImGuiStyle.FrameBorderSize, 0.0f, 1.0f, "%.2f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -310,7 +304,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*ItemSpacingText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat2("##ItemSpacing", (float*)&EditingImGuiStyle.ItemSpacing, 0.0f, 20.0f, "%.0f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -321,7 +315,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*ItemInnerSpacingText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat2("##ItemInnerSpacing", (float*)&EditingImGuiStyle.ItemInnerSpacing, 0.0f, 20.0f, "%.0f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -332,7 +326,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*CellPaddingText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat2("##CellPadding", (float*)&EditingImGuiStyle.CellPadding, 0.0f, 20.0f, "%.0f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -343,7 +337,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*IndentSpacingText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##IndentSpacing", &EditingImGuiStyle.IndentSpacing, 0.0f, 30.0f, "%.0f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -354,7 +348,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*ColumnsMinSpacingText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##ColumnsMinSpacing", &EditingImGuiStyle.ColumnsMinSpacing, 0.0f, 30.0f, "%.0f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -365,7 +359,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*ScrollbarSizeText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##ScrollbarSize", &EditingImGuiStyle.ScrollbarSize, 1.0f, 20.0f, "%.0f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -376,7 +370,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*ScrollbarRoundingText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##ScrollbarRounding", &EditingImGuiStyle.ScrollbarRounding, 0.0f, 12.0f, "%.0f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -387,7 +381,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*GrabMinSizeText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##GrabMinSize", &EditingImGuiStyle.GrabMinSize, 1.0f, 20.0f, "%.0f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -398,7 +392,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*GrabRoundingText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##GrabRounding", &EditingImGuiStyle.GrabRounding, 0.0f, 12.0f, "%.0f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -409,7 +403,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*TabRoundingText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##TabRounding", &EditingImGuiStyle.TabRounding, 0.0f, 12.0f, "%.0f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -420,7 +414,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*TabBorderSizeText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##TabBorderSize", &EditingImGuiStyle.TabBorderSize, 0.0f, 1.0f, "%.2f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -431,7 +425,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*TabMinWidthForCloseButtonText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##TabMinWidthForCloseButton", &EditingImGuiStyle.TabMinWidthForCloseButton, 0.0f, 20.0f, "%.0f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -442,7 +436,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*ColorButtonPositionText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::Combo("##ColorButtonPosition", (int*)&EditingImGuiStyle.ColorButtonPosition, "Left\0Right\0");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -453,7 +447,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*ButtonTextAlignText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat2("##ButtonTextAlign", (float*)&EditingImGuiStyle.ButtonTextAlign, 0.0f, 1.0f, "%.2f");
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
@@ -464,7 +458,7 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 		{
 			ImGui::Text(TCHAR_TO_ANSI(*SelectableTextAlignText));
 			ImGui::TableNextColumn();
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat2("##SelectableTextAlign", (float*)&EditingImGuiStyle.SelectableTextAlign, 0.0f, 1.0f, "%.2f");
 		}
 		
@@ -472,8 +466,11 @@ void UTBDebugWindow_Theme::DrawSizes(bool bSearchFilterActive, const FString& Se
 	}
 }
 
-void UTBDebugWindow_Theme::DrawColors(bool bSearchFilterActive, const FString& SearchString)
+void UTBDebugWindow_Theme::DrawColors()
 {
+	const FString SearchString = SearchFilter.ToString();
+	const bool bSearchFilterActive = SearchFilter.IsSearchActive();
+	
 	if (ImGui::BeginTable("##CameraOptionsTable", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_Resizable))
 	{
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.4f);
@@ -497,7 +494,7 @@ void UTBDebugWindow_Theme::DrawColors(bool bSearchFilterActive, const FString& S
 			ImGui::TableNextColumn();
 		
 			ImGui::PushID(i);
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			ImGui::ColorEdit4("##Color", (float*)&EditingImGuiStyle.Colors[i], ImGuiColorEditFlags_AlphaBar);
 			ImGui::PopID();
 		}

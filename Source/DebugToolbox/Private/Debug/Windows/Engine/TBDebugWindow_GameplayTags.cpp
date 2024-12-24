@@ -22,7 +22,7 @@ void UTBDebugWindow_GameplayTags::DrawWindowContents()
 {
 	if (ImGui::BeginMenuBar())
 	{
-		ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+		ImGui::SetNextItemSpan();
 		SearchFilter.Draw();
 		ImGui::EndMenuBar();
 	}

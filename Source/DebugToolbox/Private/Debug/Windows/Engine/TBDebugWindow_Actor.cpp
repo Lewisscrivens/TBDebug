@@ -16,7 +16,7 @@ UTBDebugWindow_Actor::UTBDebugWindow_Actor()
 	WindowSettings.MenuTooltip = "Actor details panel";
 }
 
-void UTBDebugWindow_Actor::Initialise()
+void UTBDebugWindow_Actor::OnWindowCreated()
 {
 	ActorSelector = NewObject<UTBDebugComponent_ActorSelector>();
 	ActorSelector->SetObjectClassType(AActor::StaticClass());

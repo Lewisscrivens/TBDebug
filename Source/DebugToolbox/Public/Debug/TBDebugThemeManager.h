@@ -24,8 +24,11 @@ class DEBUGTOOLBOX_API UTBDebugThemeManager : public UObject
 	GENERATED_BODY()
 
 public:
-	
-	void InitialiseThemes();
+
+	UTBDebugThemeManager();
+
+	/// @brief Load config data and apply last theme from user-settings.
+	void Initialise();
 	
 	/// @brief Apply a given theme from a theme name.
 	void ApplyTheme(const FString& ThemeName);
@@ -51,7 +54,7 @@ protected:
 
 	/// Saved active theme name from the DebugThemeData.
 	UPROPERTY(Config)
-	FString ActiveThemeName = "Unreal";
+	FString ActiveThemeName;
 	
 	/// Saved themes.
 	UPROPERTY(Config)

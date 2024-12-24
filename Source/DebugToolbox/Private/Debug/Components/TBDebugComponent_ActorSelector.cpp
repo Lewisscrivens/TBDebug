@@ -17,12 +17,16 @@ UTBDebugComponent_ActorSelector::UTBDebugComponent_ActorSelector()
 
 void UTBDebugComponent_ActorSelector::Draw()
 {
-	if (bSelectorEnabled && ImGui::Button("Select"))
+	if (bDrawSelectionButton)
 	{
-		SetSelectionModeEnabled(true);
+		if (ImGui::Button("Select"))
+		{
+			ActivateSelectionMode();
+		}
+		
+		ImGui::SameLine();
 	}
-
-	ImGui::SameLine();
+	
 	Super::Draw();
 }
 
@@ -33,7 +37,7 @@ void UTBDebugComponent_ActorSelector::Tick()
 	ImGuiViewport* Viewport = ImGui::GetMainViewport();
 	if (!IsValid(CurrentWorld) || ImGui::IsMouseClicked(ImGuiMouseButton_Right) || !Viewport)
 	{
-		SetSelectionModeEnabled(false);
+		DeactivateSelectionMode();
 		return;
 	}
 	
@@ -78,17 +82,14 @@ void UTBDebugComponent_ActorSelector::Tick()
 		if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
 		{
 			SetSelectedObject(FoundActor);
-			SetSelectionModeEnabled(false);
+			DeactivateSelectionMode();
 		}
 	}
 }
 
 void UTBDebugComponent_ActorSelector::OnDebugStateChanged(bool bEnabled)
 {
-	if (bSelectorEnabled)
-	{
-		SetSelectionModeEnabled(false);
-	}
+	DeactivateSelectionMode();
 }
 
 void UTBDebugComponent_ActorSelector::SetObjectClassType(const TSubclassOf<UObject>& InObjectClassType)
@@ -119,34 +120,54 @@ void UTBDebugComponent_ActorSelector::SetSelectorEnabled(bool bEnable)
 	bSelectorEnabled = bEnable;
 }
 
+void UTBDebugComponent_ActorSelector::SetDrawSelectionButton(bool bDraw)
+{
+	bDrawSelectionButton = bDraw;
+}
+
 AActor* UTBDebugComponent_ActorSelector::GetSelectedActor() const
 {
 	return GetSelectedObject<AActor>();
 }
 
-void UTBDebugComponent_ActorSelector::SetSelectionModeEnabled(bool bEnabled)
+void UTBDebugComponent_ActorSelector::ToggleSelectionMode()
 {
-	if (bSelecting == bEnabled)
+	if (bSelecting)
+	{
+		DeactivateSelectionMode();
+	}
+	else
+	{
+		ActivateSelectionMode();
+	}
+}
+
+void UTBDebugComponent_ActorSelector::ActivateSelectionMode()
+{
+	if (!bSelectorEnabled || bSelecting)
 	{
 		return;
 	}
-
-	if (bEnabled)
-	{
-		bSelecting = true;
-		SetTickEnabled(true);
+	
+	bSelecting = true;
+	SetTickEnabled(true);
 		
-		UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
-		if (IsValid(DebugSubsystem))
-		{
-			// Edge case fix here in-case we click select from a separate window while not in debug mode.
-			DebugSubsystem->SetDebugEnabled(true); 
-			DebugSubsystem->SetHideDebugger(true);
-		}
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
+	if (IsValid(DebugSubsystem))
+	{
+		// Edge case fix here in-case we click select from a separate window while not in debug mode.
+		DebugSubsystem->SetDebugEnabled(true); 
+		DebugSubsystem->SetHideDebugger(true);
+	}
+}
 
+void UTBDebugComponent_ActorSelector::DeactivateSelectionMode()
+{
+	if (!bSelectorEnabled || !bSelecting)
+	{
 		return;
 	}
-
+	
 	bSelecting = false;
 	SetTickEnabled(false);
 

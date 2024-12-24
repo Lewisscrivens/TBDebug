@@ -226,6 +226,51 @@ void ImGui::TextCopy(const char* InText)
 	}
 }
 
+bool ImGui::CheckboxButton(const char* InText, bool& bChecked)
+{
+	int32 StyleCount = 0;
+	PushStyleColor(ImGuiCol_Button, ToImU32(FColor::Transparent));
+	StyleCount++;
+			
+	PushStyleColor(ImGuiCol_ButtonHovered, ToImU32(FColor::Transparent));
+	StyleCount++;
+			
+	PushStyleColor(ImGuiCol_ButtonActive, ToImU32(FColor::Transparent));
+	StyleCount++;
+
+	if (!bChecked)
+	{
+		PushStyleColor(ImGuiCol_Text, ImGui::ToImU32(FColor(120,120,120)));
+		StyleCount++;
+	}
+
+	const bool bPressed = Button(InText);
+	if (bPressed)
+	{
+		bChecked = !bChecked;
+	}
+	
+	PopStyleColor(StyleCount);
+	return bPressed;
+}
+
+int ImGui::InputTextFilter_UnrealFileSystemTypes(ImGuiInputTextCallbackData* InData)
+{
+	const FString RestrictedChars = FPaths::GetInvalidFileSystemChars();
+	const FString InputChar = FString::Chr(static_cast<TCHAR>(InData->EventChar));
+	if (RestrictedChars.Contains(InputChar) || InputChar == " ")
+	{
+		return 1;
+	}
+
+	return 0;
+}
+
+void ImGui::SetNextItemSpan()
+{
+	SetNextItemWidth(GetContentRegionAvail().x);
+}
+
 FVector2f ImGui::GetScreenSpaceAbsolutePosition()
 {
 	if (const FImGuiViewportData* const MainViewportData = FImGuiViewportData::GetOrCreate(GetMainViewport()))
@@ -255,4 +300,51 @@ bool ImGui::IsForegroundWindow(const ImGuiWindow* InWindow)
 	}
 	
 	return false;
+}
+
+FString ImGui::ConfigDir()
+{
+	return FPaths::GeneratedConfigDir() / FPlatformProperties::PlatformName();
+}
+
+void ImGui::ClearAllWindowSettings()
+{
+	ImGuiContext& g = *GImGui;
+	for (ImGuiStoragePair& WindowData : g.WindowsById.Data)
+	{
+		if (ImGuiWindow* const Window = static_cast<ImGuiWindow*>(WindowData.val_p))
+		{
+			ClearWindowSettings(Window->Name);
+		}
+	}
+	
+	for (ImGuiWindowSettings* settings = g.SettingsWindows.begin(); settings != nullptr; settings = g.SettingsWindows.next_chunk(settings))
+	{
+		if (settings)
+		{
+			settings->WantDelete = true;
+		}
+	}
+}
+
+void ImGui::SaveIniSettings()
+{
+	const FScopedContext ScopedContext;
+	if (!ScopedContext)
+	{
+		return;
+	}
+
+	SaveIniSettingsToDisk(TCHAR_TO_ANSI(*ScopedContext->GetImGuiConfigPath()));
+}
+
+void ImGui::LoadIniSettings()
+{
+	const FScopedContext ScopedContext;
+	if (!ScopedContext)
+	{
+		return;
+	}
+
+	LoadIniSettingsFromDisk(TCHAR_TO_ANSI(*ScopedContext->GetImGuiConfigPath()));
 }

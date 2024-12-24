@@ -29,10 +29,7 @@ bool UTBDebugWindow_Server::IsWindowEnabled() const
 
 void UTBDebugWindow_Server::DrawServerMetrics()
 {
-	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
-	check(IsValid(DebugSubsystem));
-
-	const ATBDebugServerLiaison* const DebugServerLiaison = DebugSubsystem->GetDebugServerLiaison();
+	const ATBDebugServerLiaison* const DebugServerLiaison = UTBDebugImGuiLibrary::GetDebugServerLiaison();
 	if (!IsValid(DebugServerLiaison))
 	{
 		ImGui::Text("Cannot draw metrics, null DebugServerLiaison!");

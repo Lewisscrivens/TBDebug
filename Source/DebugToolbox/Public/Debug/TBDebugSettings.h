@@ -22,10 +22,6 @@ public:
 	UFUNCTION(BlueprintCallable)
 	bool DebugEnabled() const;
 
-	/// @brief Return true if we should always draw ImGui debug windows, even if the debugger isn't focused.
-	UFUNCTION(BlueprintCallable)
-	bool ShouldDrawDebugWindowsAlways() const;
-
 	/// @brief Return the input chord for opening the ImGui menu.
 	UFUNCTION(BlueprintCallable)
 	FKey GetDebugKey() const;
@@ -39,8 +35,4 @@ protected:
 	/// Should the debugging subsystem be created during runtime?
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Debug")
 	bool bDebugEnabled = true;
-	
-	/// Should the ImGui debug windows always be drawn?
-	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Debug")
-	bool bDrawDebugWindowsAlways = true;
 };

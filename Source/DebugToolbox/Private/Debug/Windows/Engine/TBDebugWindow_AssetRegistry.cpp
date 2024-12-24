@@ -16,7 +16,7 @@ UTBDebugWindow_AssetRegistry::UTBDebugWindow_AssetRegistry()
 	WindowSettings.MenuTooltip = "Asset registry list";
 }
 
-void UTBDebugWindow_AssetRegistry::Initialise()
+void UTBDebugWindow_AssetRegistry::OnWindowCreated()
 {	
 	RefreshAssetList();
 }
@@ -45,7 +45,7 @@ void UTBDebugWindow_AssetRegistry::DrawWindowContents()
 		ImGui::Dummy(ImVec2(1.0f, 0.0f));
 		ImGui::SameLine();
 		
-		ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+		ImGui::SetNextItemSpan();
 		SearchFilter.Draw();
 
 		ImGui::EndMenuBar();

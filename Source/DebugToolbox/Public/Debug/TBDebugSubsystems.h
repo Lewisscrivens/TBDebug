@@ -12,31 +12,36 @@ class UWorld;
 class UPlayerInput;
 class APlayerController;
 
-class UTBDebugWindow_Base;
 class UTBDebugMenuBar;
 class UTBDebugThemeManager;
+class UTBDebugLayoutManager;
+class UTBDebugWindowManager;
 
 struct FKey;
 
-DECLARE_MULTICAST_DELEGATE(FTBDebugEvent);
-DECLARE_MULTICAST_DELEGATE_OneParam(FTBDebugStateChangedEvent, bool);
-
-DECLARE_DELEGATE_OneParam(FTBDebugWindowCallback, UTBDebugWindow_Base*);
+DECLARE_MULTICAST_DELEGATE_OneParam(FTBDebugStateChangedEvent, bool /* bState */);
 
 USTRUCT()
-struct FTBDebugWindowRequest
+struct FTBDebugUserSettings
 {
 	GENERATED_BODY()
+
+	/// Should viewport dock-space be enabled?
+	UPROPERTY(Config)
+	bool bViewportDockspace = true;
 	
-	UPROPERTY(Transient)
-	TSubclassOf<UTBDebugWindow_Base> Window = nullptr;
-	
-	FTBDebugWindowCallback Callback;
+	/// Should save window positions when closed and between play sessions?
+	UPROPERTY(Config)
+	bool bSaveWindowPositions = true;
+
+	/// Should always draw open windows, even when the debugger is not active.
+	UPROPERTY(Config)
+	bool bAlwaysDrawOpenWindows = true;
 };
 
 /// @brief Main subsystem for local players to call windows and enable/disable the ImGui driven debug tools.
 /// @note It exists only on both the client and server.
-UCLASS()
+UCLASS(Config = DebugToolbox)
 class DEBUGTOOLBOX_API UTBDebugSubsystem : public UGameInstanceSubsystem, public FTickableGameObject
 {
 	GENERATED_BODY()
@@ -47,7 +52,7 @@ public:
 
 	static const UTBDebugSubsystem* Get();
 	static UTBDebugSubsystem* GetMutable();
-
+	
 	/// Begin USubsystem Override
 	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
@@ -55,7 +60,7 @@ public:
 	/// End USubsystem Override
 
 	/// @brief Ran when the viewport is created and initialised.
-	void OnViewportCreated();
+	void InitialiseImGuiViewport();
 
 	/// @brief Ran on any world when initialised.
 	void WorldInitialised(const FActorsInitializedParams& ActorsInitializedParams);
@@ -88,60 +93,52 @@ public:
 	/// @note Will not exist if in standalone... obviously.
 	ATBDebugServerLiaison* GetDebugServerLiaison();
 
-	/// @brief Returns the debug theme management class.
+	/// @brief Returns the debug theme management object.
 	UTBDebugThemeManager* GetThemeManager();
+
+	/// @brief Returns the debug window management object.
+	UTBDebugWindowManager* GetWindowManager();
 	
-	/// @brief Open an instance of the debug window class.
-	/// @note DO NOT USE THIS WITHIN WINDOW DRAW CODE. (It will error due to modifying the window count during the draw loop)
-	/// Instead use RequestWindow and use the callback to react to the window opening if need-be.
-	UTBDebugWindow_Base* CreateWindow(const TSubclassOf<UTBDebugWindow_Base>& DebugWindowClass);
+	/// @brief Returns the debug layout management object.
+	UTBDebugLayoutManager* GetLayoutManager();
+
+	/// @brief Returns the debug menu bar object.
+	UTBDebugMenuBar* GetMenuBar();
 	
-	/// @brief Will open an instance of the debug window class at the start of the debug tick.
-	void RequestWindow(const TSubclassOf<UTBDebugWindow_Base>& DebugWindowClass, FTBDebugWindowCallback Callback = FTBDebugWindowCallback());
-
-	/// @brief Marks window as pending removal, these are removed at the end of the subsystems tick.
-	void RemoveWindow(UTBDebugWindow_Base* DebugWindow);
-
-	/// Broadcasts on tick right before any ImGui is drawn to the screen.
-	/// @note Only runs when the debugger is enabled/visible.
-	FTBDebugEvent OnPreDebugDraw;
-
-	/// Broadcasts on tick right after all ImGui drawing is completed.
-	/// @note Only runs when the debugger is enabled/visible.
-	FTBDebugEvent OnPostDebugDraw;
+	/// @brief Returns the active user settings.
+	const FTBDebugUserSettings& GetDebugUserSettings() const;
 
 	/// Broadcasts when the debugger is enabled / disabled.
 	FTBDebugStateChangedEvent OnDebugStateChanged;
 	
 protected:
-
-	/// @brief Returns true if the subsystem should tick in the current context.
-	bool CanTick() const;
-
+	
+	/// @brief Draw the DebugUserSettings in the menu bar and handle saving the user config.
+	void DrawDebugUserSettings();
+	
 	UPROPERTY(Transient)
 	TObjectPtr<UTBDebugThemeManager> ThemeManager = nullptr;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UTBDebugWindowManager> WindowManager = nullptr;
+	
+	UPROPERTY(Transient)
+	TObjectPtr<UTBDebugLayoutManager> LayoutManager = nullptr;
 	
 	UPROPERTY(Transient)
 	TObjectPtr<UTBDebugMenuBar> MenuBar = nullptr;
 	
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<UTBDebugWindow_Base>> DebugWindows;
-
-	UPROPERTY(Transient)
-	TArray<TObjectPtr<UTBDebugWindow_Base>> DebugWindowsPendingRemoval;
-
-	UPROPERTY(Transient)
-	TArray<FTBDebugWindowRequest> DebugWindowsPendingAdd;
-
-	UPROPERTY(Transient)
 	TObjectPtr<ATBDebugServerLiaison> DebugServerLiaison = nullptr;
+	
+	UPROPERTY(Config)
+	FTBDebugUserSettings DebugUserSettings = FTBDebugUserSettings();
 
 private:
 
 	bool bInitialised = false;
 	bool bDebugEnabled = false;
 	bool bHideDebugger = false;
-	bool bDrawDebugWindowsAlways = false;
 	
 	FDelegateHandle OnWorldBeginPlayHandle;
 };

@@ -47,11 +47,13 @@ class DEBUGTOOLBOX_API UTBDebugWindow_Base : public UObject
 
 public:
 
-	/// @brief Ran when the window is created.
-	virtual void Initialise() {}
+	void Initialise(float InstanceID);
+	
+	/// @brief Ran when the window is first created.
+	virtual void OnWindowCreated() {}
 
 	/// @brief Ran right before the window is removed.
-	virtual void Deinitialise() {}
+	virtual void OnWindowRemoved() {}
 
 	/// @brief Called from Debug subsystems tick function when DebugMode is enabled.
 	virtual void TickWindow();
@@ -80,15 +82,19 @@ public:
 
 	/// @brief Get the windows settings.
 	const FTBDebugWindowSettings& GetWindowSettings() const;
+
+	/// @breif Close the window next draw frame.
+	void CloseWindow();
+	
+	/// @breif Get the windows unique name ID.
+	FString GetWindowID() const;
 	
 protected:
-
-	/// Unique id for ImGui in case there's multiple instances of this window open.
-	FGuid Guid = FGuid::NewGuid();
-
+	
 	/// List of debug components registered to this window.
 	TArray<UTBDebugComponent_Base*> DebugComponents;
- 
+
+	FString WindowID = "None";
 	FTBDebugWindowSettings WindowSettings = {};
 	bool bWindowOpen = true;
 };

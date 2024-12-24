@@ -18,7 +18,7 @@ UTBDebugWindow_Stat_Framerate::UTBDebugWindow_Stat_Framerate()
 	WindowSettings.MenuTooltip = "Graph showing Client & Server FPS";
 }
 
-void UTBDebugWindow_Stat_Framerate::Initialise()
+void UTBDebugWindow_Stat_Framerate::OnWindowCreated()
 {
 	FPSGraph = NewObject<UTBDebugComponent_Graph>();
 	if (IsValid(FPSGraph))
@@ -59,10 +59,7 @@ void UTBDebugWindow_Stat_Framerate::TickWindow()
 
 		if (FTBDebugPlot_Timeline* const ServerFPSPlot = FPSGraph->GetPlot<FTBDebugPlot_Timeline>("Server FPS"))
 		{
-			UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
-			check(IsValid(DebugSubsystem));
-
-			const ATBDebugServerLiaison* const DebugServerLiaison = DebugSubsystem->GetDebugServerLiaison();
+			const ATBDebugServerLiaison* const DebugServerLiaison = UTBDebugImGuiLibrary::GetDebugServerLiaison();
 			if (IsValid(DebugServerLiaison))
 			{
 				ServerFPSPlot->AddValue(DebugServerLiaison->GetServerFrameRate());

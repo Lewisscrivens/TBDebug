@@ -4,8 +4,15 @@
 
 #include <imgui.h>
 
+#include "imgui_internal.h"
 #include "Debug/TBDebugSubsystems.h"
+#include "Debug/TBDebugWindowManager.h"
 #include "Debug/Components/TBDebugComponent_Base.h"
+
+void UTBDebugWindow_Base::Initialise(float InstanceID)
+{
+	WindowID = WindowSettings.WindowTitle + "##" + FString::FromInt(InstanceID);
+}
 
 void UTBDebugWindow_Base::TickWindow()
 {
@@ -23,11 +30,13 @@ void UTBDebugWindow_Base::TickWindow()
 
 void UTBDebugWindow_Base::Draw()
 {
-	ImGui::SetNextWindowSize(WindowSettings.WindowSize, ImGuiCond_Once);
+	ImGui::SetNextWindowSize(WindowSettings.WindowSize, ImGuiCond_FirstUseEver);
+	
 	if (WindowSettings.WindowLocation.IsSet())
 	{
-		ImGui::SetNextWindowPos(WindowSettings.WindowLocation.GetValue(), ImGuiCond_Once);
+		ImGui::SetNextWindowPos(WindowSettings.WindowLocation.GetValue(), ImGuiCond_FirstUseEver);
 	}
+
 	if (WindowSettings.WindowBackgroundAlpha.IsSet())
 	{
 		ImGui::SetNextWindowBgAlpha(WindowSettings.WindowBackgroundAlpha.GetValue());
@@ -38,10 +47,10 @@ void UTBDebugWindow_Base::Draw()
 	// Window has been closed, remove it from the subsystem.
 	if (!bWindowOpen)
 	{
-		UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
-		if (ensureMsgf(IsValid(DebugSubsystem), TEXT("Cannot remove window, subsystem is null?!")))
+		UTBDebugWindowManager* const WindowManager = GetTypedOuter<UTBDebugWindowManager>();
+		if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot remove window!")))
 		{
-			DebugSubsystem->RemoveWindow(this);
+			WindowManager->RequestCloseWindow(this);
 		}
 	}
 }
@@ -54,7 +63,7 @@ void UTBDebugWindow_Base::DrawWindow()
 		WindowFlags |= ImGuiWindowFlags_MenuBar;
 	}
 	
-	if (ImGui::Begin(TCHAR_TO_ANSI(*(WindowSettings.WindowTitle + "###" + Guid.ToString())), &bWindowOpen, WindowFlags))
+	if (ImGui::Begin(TCHAR_TO_ANSI(*WindowID), &bWindowOpen, WindowFlags))
 	{
 		DrawWindowContents();
 	}
@@ -118,4 +127,14 @@ void UTBDebugWindow_Base::RemoveDebugComponent(UTBDebugComponent_Base* DebugComp
 const FTBDebugWindowSettings& UTBDebugWindow_Base::GetWindowSettings() const
 {
 	return WindowSettings;
+}
+
+void UTBDebugWindow_Base::CloseWindow()
+{
+	bWindowOpen = false;
+}
+
+FString UTBDebugWindow_Base::GetWindowID() const
+{
+	return WindowID;
 }

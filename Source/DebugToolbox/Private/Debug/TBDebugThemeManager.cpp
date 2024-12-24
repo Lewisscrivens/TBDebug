@@ -4,12 +4,20 @@
 
 DEFINE_LOG_CATEGORY_STATIC(LogTBDebugThemes, Log, All);
 
-void UTBDebugThemeManager::InitialiseThemes()
+static const FString DefaultThemeName = "Default";
+static const FString UnrealThemeName = "Unreal";
+
+UTBDebugThemeManager::UTBDebugThemeManager()
+	: ActiveThemeName(UnrealThemeName)
+{
+}
+
+void UTBDebugThemeManager::Initialise()
 {
 	DefaultTheme = ImGui::GetStyle();
 	LoadConfig();
 
-	if (ActiveThemeName != "Default")
+	if (ActiveThemeName != DefaultThemeName)
 	{
 		ApplyTheme(ActiveThemeName);
 	}
@@ -19,8 +27,8 @@ TArray<FString> UTBDebugThemeManager::GetThemeNames() const
 {
 	TArray<FString> ThemeNames =
 	{
-		"Default",
-		"Unreal"
+		DefaultThemeName,
+		UnrealThemeName
 	};
 
 	if (!DebugThemeData.Themes.IsEmpty())
@@ -40,7 +48,7 @@ FString UTBDebugThemeManager::GetActiveThemeName() const
 
 bool UTBDebugThemeManager::CreateOrOverwriteTheme(const FString& ThemeName, const ImGuiStyle& Style)
 {
-	if (ThemeName.IsEmpty() || ThemeName == "Default" || ThemeName == "Unreal")
+	if (ThemeName.IsEmpty() || ThemeName == DefaultThemeName || ThemeName == UnrealThemeName)
 	{
 		UE_LOG(LogTBDebugThemes, Warning, TEXT("Cannot overwrite default themes!"));
 		return false;
@@ -60,7 +68,7 @@ void UTBDebugThemeManager::TryDeleteTheme(const FString& ThemeName)
 		return;
 	}
 	
-	if (ThemeName == "Default" || ThemeName == "Unreal")
+	if (ThemeName == DefaultThemeName || ThemeName == UnrealThemeName)
 	{
 		UE_LOG(LogTBDebugThemes, Warning, TEXT("Cannot delete default themes!"));
 		return;
@@ -72,12 +80,12 @@ void UTBDebugThemeManager::TryDeleteTheme(const FString& ThemeName)
 
 void UTBDebugThemeManager::ApplyTheme(const FString& ThemeName)
 {
-	if (ThemeName == "Default")
+	if (ThemeName == DefaultThemeName)
 	{
 		ImGuiStyle& ImGuiStyle = ImGui::GetStyle();
 		ImGuiStyle = DefaultTheme;
 	}
-	else if (ThemeName == "Unreal")
+	else if (ThemeName ==UnrealThemeName)
 	{
 		ApplyUnrealTheme();
 	}
@@ -106,7 +114,7 @@ void UTBDebugThemeManager::ApplyUnrealTheme()
 	ImGuiStyle.WindowRounding = 0.0f;
 	ImGuiStyle.WindowBorderSize = 1.0f;
 	ImGuiStyle.WindowMinSize = ImVec2(32.0f, 32.0f);
-	ImGuiStyle.WindowTitleAlign = ImVec2(0.0f, 0.5f);
+	ImGuiStyle.WindowTitleAlign = ImVec2(0.5f, 0.5f);
 	ImGuiStyle.WindowMenuButtonPosition = ImGuiDir_Left;
 	ImGuiStyle.ChildRounding = 0.0f;
 	ImGuiStyle.ChildBorderSize = 1.0f;

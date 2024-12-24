@@ -8,6 +8,9 @@
 
 class UTBDebugWindow_Base;
 
+DECLARE_DELEGATE(FTBDebugMenuEvent);
+DECLARE_DELEGATE_RetVal(bool, FTBDebugMenuIsActiveEvent);
+
 USTRUCT()
 struct FTBDebugMenuItem_Base
 {
@@ -100,6 +103,26 @@ struct FTBDebugMenuItem_Window : public FTBDebugMenuItem_Base
 	TSubclassOf<UTBDebugWindow_Base> DebugWindowClass = nullptr;
 };
 
+/// @brief Draw a button with a callback event if pressed.
+USTRUCT()
+struct FTBDebugMenuItem_Button : public FTBDebugMenuItem_Base
+{
+	GENERATED_BODY()
+	
+	FTBDebugMenuItem_Button() = default;
+	FTBDebugMenuItem_Button(const FString& InItemName, const FString& InCategoryName, FTBDebugMenuEvent InCallbackEvent,
+		const int32 InPriority = 100, bool bIsSearchable = false)
+		: FTBDebugMenuItem_Base(InItemName, InCategoryName, InPriority, bIsSearchable)
+		, CallbackEvent(InCallbackEvent)
+	{}
+	
+	/// Begin FTBDebugMenuItem_Base Override
+	virtual void ExecItem() override;
+	/// End FTBDebugMenuItem_Base Override
+
+	FTBDebugMenuEvent CallbackEvent;
+};
+
 /// @brief Allows custom widgets to be registered into the menu bar to be drawn in a pop-out menu.
 USTRUCT()
 struct FTBDebugMenuItem_Custom : public FTBDebugMenuItem_Base
@@ -107,17 +130,20 @@ struct FTBDebugMenuItem_Custom : public FTBDebugMenuItem_Base
 	GENERATED_BODY()
 	
 	FTBDebugMenuItem_Custom() = default;
-	FTBDebugMenuItem_Custom(const FString& InItemName, const FString& InCategoryName, TFunction<void()> InCustomDrawFunction,
-		const int32 InPriority = 100, bool bIsSearchable = false)
+	FTBDebugMenuItem_Custom(const FString& InItemName, const FString& InCategoryName, FTBDebugMenuEvent InCustomDrawEvent,
+		FTBDebugMenuIsActiveEvent InCustomIsActiveEvent = FTBDebugMenuIsActiveEvent(), const int32 InPriority = 100, bool bIsSearchable = false)
 		: FTBDebugMenuItem_Base(InItemName, InCategoryName, InPriority, bIsSearchable)
-		, CustomDrawFunction(InCustomDrawFunction)
+		, DrawEvent(InCustomDrawEvent)
+		, IsActiveEvent(InCustomIsActiveEvent)
 	{}
 	
 	/// Begin FTBDebugMenuItem_Base Override
 	virtual bool DrawItem() override;
+	virtual bool IsItemActive() const override;
 	/// End FTBDebugMenuItem_Base Override
-	
-	TFunction<void()> CustomDrawFunction = TFunction<void()>();
+
+	FTBDebugMenuEvent DrawEvent;
+	FTBDebugMenuIsActiveEvent IsActiveEvent;
 };
 
 USTRUCT()

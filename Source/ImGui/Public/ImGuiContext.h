@@ -95,6 +95,12 @@ public:
 	/// Get active input whitelists.
 	const TMap<FString, FImGuiInputWhitelist>& GetInputWhitelists() const;
 
+	/// Get the ImGui config file path for this context.
+	FString GetImGuiConfigPath() const;
+
+	/// Get the ImGui log file path for this context.
+	FString GetImGuiLogPath() const;
+	
 #if WITH_ENGINE
 	/// Returns the engines game viewport.
 	UGameViewportClient* GetGameViewport() const;

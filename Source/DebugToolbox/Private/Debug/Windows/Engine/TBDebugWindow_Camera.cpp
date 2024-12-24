@@ -33,9 +33,10 @@ UTBDebugWindow_Camera::UTBDebugWindow_Camera()
 	WindowSettings.MenuCategory = "Engine";
 	WindowSettings.WindowSize = FVector2D(500.0f, 500.0f);
 	WindowSettings.MenuTooltip = "Virtual camera view for viewing scene from another perspective";
+	WindowSettings.bEnableMenuBar = true;
 }
 
-void UTBDebugWindow_Camera::Initialise()
+void UTBDebugWindow_Camera::OnWindowCreated()
 {
 	APlayerController* const PlayerController = UTBDebugImGuiLibrary::GetLocalPlayerController();
 	if (!IsValid(PlayerController))
@@ -63,6 +64,7 @@ void UTBDebugWindow_Camera::Initialise()
 	AttachmentSelector = NewObject<UTBDebugComponent_ActorSelector>();
 	AttachmentSelector->SetObjectClassType(AActor::StaticClass());
 	AttachmentSelector->SetShowServerObjects(false);
+	AttachmentSelector->SetDrawSelectionButton(false);
 	RegisterDebugComponent(AttachmentSelector);
 }
 
@@ -102,7 +104,7 @@ void UTBDebugWindow_Camera::DrawWindowContents()
 	
 	// Draw camera settings.
 	const float DeltaTime = CurrentWorld->GetDeltaSeconds();
-	DrawCameraOptions(DeltaTime);
+	DrawCameraMenuBar(DeltaTime);
 	
 	// Draw camera view.
 	ImVec2 Size = ImGui::GetContentRegionAvail();
@@ -164,111 +166,130 @@ void UTBDebugWindow_Camera::ResetCameraTransform()
 	SceneCaptureComponent->SetWorldLocationAndRotation(Location, Rotation);
 }
 
-void UTBDebugWindow_Camera::DrawCameraOptions(float DeltaTime)
+void UTBDebugWindow_Camera::DrawCameraMenuBar(float DeltaTime)
 {
 	ImGui::PushID(GetUniqueID());
-	
-	if (ImGui::TreeNodeEx("Camera Options", ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick))
+
+	if (ImGui::BeginMenuBar())
 	{
-		ImGui::Spacing();
-		
-		if (ImGui::BeginTable("##CameraOptionsTable", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_Resizable))
+		if (ImGui::BeginMenu("Options"))
 		{
-			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.4f);
-			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.6f);
-			
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
-
-			ImGui::Text("Projection Mode:");
-			ImGui::TableNextColumn();
-
-			FMinimalViewInfo ViewInfo;
-			SceneCaptureComponent->GetCameraView(DeltaTime, ViewInfo);
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
-			UTBDebugWidgetLibrary::DrawEnumComboBox(ViewInfo.ProjectionMode);
-
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
-
-			ImGui::Text("FOV:");
-			ImGui::TableNextColumn();
-			
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
-			ImGui::DragFloat("##FOV", &ViewInfo.FOV, 1.0f, 1.0f, 179.0f);
-
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
-
-			ImGui::Text("OrthoWidth:");
-			ImGui::TableNextColumn();
-			
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
-			ImGui::DragFloat("##OrthoWidth", &ViewInfo.OrthoWidth, 1.0f, 1.0f, 10000.0f);
-			SceneCaptureComponent->SetCameraView(ViewInfo);
-
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
-
-			ImGui::Text("Camera Speed:");
-			ImGui::TableNextColumn();
-			
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
-			ImGui::DragFloat("##CameraSpeed", &CameraSpeed, 1.0f, 0.0f, 100000.0f);
-
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
-
-			ImGui::Text("Camera Sensitivity:");
-			ImGui::TableNextColumn();
-			
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
-			ImGui::DragFloat("##CameraSensitivity", &CameraSensitivity, 1.0f, 0.0f, 500.0f);
-
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
-
-			ImGui::Text("Reset Camera View:");
-			ImGui::TableNextColumn();
-			
-			if (ImGui::Button("Reset"))
+			if (ImGui::BeginTable("##CameraOptionsTable", 2, ImGuiTableFlags_SizingFixedSame))
 			{
-				ResetCameraTransform();
-				UpdateAttachmentOffset();
-			}
-
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
-
-			ImGui::Text("Attachment Actor:");
-			ImGui::TableNextColumn();
-			AttachmentSelector->Draw();
+				ImGui::TableSetupColumn("");
+				ImGui::TableSetupColumn("");
 			
-			if (ImGui::TreeNode("Attachment Rules"))
-			{
-				ImGui::Text("Lock Rotation");
-				ImGui::SameLine();
-				if (ImGui::Checkbox("##LockRotation", &bLockRotation))
+				ImGui::TableNextRow();
+				ImGui::TableNextColumn();
+
+				if (ImGui::Selectable("Reset Camera View", false, ImGuiSelectableFlags_SpanAllColumns))
 				{
+					ResetCameraTransform();
 					UpdateAttachmentOffset();
 				}
-		
+				ImGui::Spacing();
+
+				ImGui::TableNextRow();
+				ImGui::TableNextColumn();
+
+				ImGui::Text("Projection Mode:");
+				ImGui::TableNextColumn();
+
+				FMinimalViewInfo ViewInfo;
+				SceneCaptureComponent->GetCameraView(DeltaTime, ViewInfo);
+				ImGui::SetNextItemSpan();
+				UTBDebugWidgetLibrary::DrawEnumComboBox(ViewInfo.ProjectionMode);
+
+				ImGui::TableNextRow();
+				ImGui::TableNextColumn();
+
+				ImGui::Text("FOV:");
+				ImGui::TableNextColumn();
+				
+				ImGui::SetNextItemSpan();
+				ImGui::DragFloat("##FOV", &ViewInfo.FOV, 1.0f, 1.0f, 179.0f);
+
+				ImGui::TableNextRow();
+				ImGui::TableNextColumn();
+
+				ImGui::Text("OrthoWidth:");
+				ImGui::TableNextColumn();
+				
+				ImGui::SetNextItemSpan();
+				ImGui::DragFloat("##OrthoWidth", &ViewInfo.OrthoWidth, 1.0f, 1.0f, 10000.0f);
+				SceneCaptureComponent->SetCameraView(ViewInfo);
+
+				ImGui::TableNextRow();
+				ImGui::TableNextColumn();
+
+				ImGui::Text("Camera Speed:");
+				ImGui::TableNextColumn();
+				
+				ImGui::SetNextItemSpan();
+				ImGui::DragFloat("##CameraSpeed", &CameraSpeed, 1.0f, 0.0f, 100000.0f);
+
+				ImGui::TableNextRow();
+				ImGui::TableNextColumn();
+
+				ImGui::Text("Camera Sensitivity:");
+				ImGui::TableNextColumn();
+				
+				ImGui::SetNextItemSpan();
+				ImGui::DragFloat("##CameraSensitivity", &CameraSensitivity, 1.0f, 0.0f, 500.0f);
+
+				ImGui::EndTable();
+			}
+			
+			ImGui::EndMenu();
+		}
+
+		if (ImGui::BeginMenu("Attachment"))
+		{
+			if (ImGui::BeginTable("##CameraAttachmentTable", 2, ImGuiTableFlags_SizingFixedSame))
+			{
+				ImGui::TableSetupColumn("");
+				ImGui::TableSetupColumn("");
+				
+				ImGui::TableNextRow();
+				ImGui::TableNextColumn();
+				
+				if (ImGui::Selectable("Select Attachment", false, ImGuiSelectableFlags_SpanAllColumns))
+				{
+					AttachmentSelector->ToggleSelectionMode();
+				}
+				ImGui::Spacing();
+				
+				ImGui::TableNextRow();
+				ImGui::TableNextColumn();
+				
+				ImGui::Text("Attachment Actor:");
+				ImGui::TableNextColumn();
+				AttachmentSelector->Draw();
+				
+				ImGui::TableNextRow();
+				ImGui::TableNextColumn();
+				
+				ImGui::Text("Lock Rotation:");
 				if (ImGui::IsItemHovered(ImGuiHoveredFlags_Stationary))
 				{
 					ImGui::SetTooltip("Lock the rotation as-well as the location on attachment. If false we use bAbsoluteRotation for the camera.");
 				}
+				
+				ImGui::TableNextColumn();
+				if (ImGui::Checkbox("##LockRotation", &bLockRotation))
+				{
+					UpdateAttachmentOffset();
+				}
 
-				ImGui::TreePop();
-				ImGui::Spacing();
+				ImGui::EndTable();
 			}
 			
-			ImGui::EndTable();
+			ImGui::EndMenu();
 		}
 		
-		ImGui::TreePop();
+		ImGui::EndMenuBar();
 	}
-
-	ImGui::Separator();
+	
 	ImGui::PopID();
 }
 

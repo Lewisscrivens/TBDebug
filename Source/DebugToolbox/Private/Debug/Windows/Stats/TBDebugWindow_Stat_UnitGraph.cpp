@@ -15,7 +15,7 @@ UTBDebugWindow_Stat_UnitGraph::UTBDebugWindow_Stat_UnitGraph()
 	WindowSettings.MenuTooltip = "Graph showing UnitGraph data";
 }
 
-void UTBDebugWindow_Stat_UnitGraph::Initialise()
+void UTBDebugWindow_Stat_UnitGraph::OnWindowCreated()
 {
 	UnitGraph = NewObject<UTBDebugComponent_Graph>();
 	if (IsValid(UnitGraph))

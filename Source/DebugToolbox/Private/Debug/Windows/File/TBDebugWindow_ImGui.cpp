@@ -7,7 +7,7 @@
 
 UTBDebugWindow_ImGui_Demo::UTBDebugWindow_ImGui_Demo()
 {
-	WindowSettings.MenuTitle = "Demo";
+	WindowSettings.MenuTitle = "ImGui Demo";
 	WindowSettings.MenuCategory = "File.ImGui";
 	WindowSettings.MenuTooltip = "ImGui demo window, showing all ImGui features";
 }
@@ -19,7 +19,7 @@ void UTBDebugWindow_ImGui_Demo::DrawWindow()
 
 UTBDebugWindow_ImGui_PlotDemo::UTBDebugWindow_ImGui_PlotDemo()
 {
-	WindowSettings.MenuTitle = "Plot Demo";
+	WindowSettings.MenuTitle = "ImGui Plot Demo";
 	WindowSettings.MenuCategory = "File.ImGui";
 	WindowSettings.MenuTooltip = "ImGui plots demo window, showing all ImPlot features";
 }
@@ -31,7 +31,7 @@ void UTBDebugWindow_ImGui_PlotDemo::DrawWindow()
 
 UTBDebugWindow_ImGui_DebugLog::UTBDebugWindow_ImGui_DebugLog()
 {
-	WindowSettings.MenuTitle = "Debug Log";
+	WindowSettings.MenuTitle = "ImGui Debug Log";
 	WindowSettings.MenuCategory = "File.ImGui";
 	WindowSettings.MenuTooltip = "Displays a simplified log of important dear ImGui events";
 }
@@ -43,7 +43,7 @@ void UTBDebugWindow_ImGui_DebugLog::DrawWindow()
 
 UTBDebugWindow_ImGui_Metric::UTBDebugWindow_ImGui_Metric()
 {
-	WindowSettings.MenuTitle = "Metric";
+	WindowSettings.MenuTitle = "ImGui Metric";
 	WindowSettings.MenuCategory = "File.ImGui";
 	WindowSettings.MenuTooltip = "Displays ImGui events for windows, draw commands, various internal states, etc.";
 }

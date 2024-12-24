@@ -31,18 +31,28 @@ public:
 	/// @brief Enable/Disable the selection mode.
 	void SetSelectorEnabled(bool bEnable);
 
+	/// @brief Should the selection button be drawn?
+	void SetDrawSelectionButton(bool bDraw);
+	
 	/// @brief Get the selected object cast to an actor.
 	AActor* GetSelectedActor() const;
+
+	/// @brief Toggle between activation/deactivation of the selection mode.
+	void ToggleSelectionMode();
+	
+	/// @brief Activate the selection mode.
+	void ActivateSelectionMode();
+
+	/// @brief Deactivate the selection mode.
+	void DeactivateSelectionMode();
 	
 protected:
-
-	/// @brief Enable/Disable the selection mode when the select button is pressed.
-	void SetSelectionModeEnabled(bool bEnabled);
 
 	/// @breif Returns a list of actors for the selector trace to ignore.
 	virtual TArray<AActor*> GetSelectionIgnoredActors();
 	
 	bool bSelectorEnabled = true;
+	bool bDrawSelectionButton = true;
 
 private:
 

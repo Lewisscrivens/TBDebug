@@ -20,7 +20,7 @@ UTBDebugWindow_Stat_NetGraph::UTBDebugWindow_Stat_NetGraph()
 	WindowSettings.MenuTooltip = "Graph showing detailed network traffic data";
 }
 
-void UTBDebugWindow_Stat_NetGraph::Initialise()
+void UTBDebugWindow_Stat_NetGraph::OnWindowCreated()
 {
 	NetGraph = NewObject<UTBDebugComponent_Graph>();
 	if (IsValid(NetGraph))

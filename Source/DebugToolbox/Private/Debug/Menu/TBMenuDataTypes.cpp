@@ -5,7 +5,7 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 
-#include "Debug/TBDebugSubsystems.h"
+#include "Debug/TBDebugWindowManager.h"
 #include "Debug/Library/TBDebugImGuiLibrary.h"
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
@@ -64,10 +64,11 @@ void FTBDebugMenuItem_Window::ExecItem()
 		return;
 	}
 	
-	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
-	check(IsValid(DebugSubsystem));
-
-	DebugSubsystem->CreateWindow(DebugWindowClass);
+	UTBDebugWindowManager* const WindowManager = UTBDebugImGuiLibrary::GetWindowManager();
+	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot create window!")))
+	{
+		WindowManager->CreateWindow(DebugWindowClass);
+	}
 }
 
 bool FTBDebugMenuItem_Window::IsItemActive() const
@@ -81,22 +82,37 @@ bool FTBDebugMenuItem_Window::IsItemActive() const
 	return false;
 }
 
+void FTBDebugMenuItem_Button::ExecItem()
+{
+	CallbackEvent.ExecuteIfBound();
+}
+
 bool FTBDebugMenuItem_Custom::DrawItem()
 {
-	if (!IsItemActive())
+	if (!IsItemActive() || !DrawEvent.IsBound())
 	{
 		return false;
 	}
 	
 	if (ImGui::BeginMenu(TCHAR_TO_ANSI(*Name)))
 	{
-		CustomDrawFunction();
+		DrawEvent.Execute();
 		ImGui::EndMenu();
 	}
 	
 	DrawTooltip();
 
 	return true;
+}
+
+bool FTBDebugMenuItem_Custom::IsItemActive() const
+{
+	if (!IsActiveEvent.IsBound())
+	{
+		return FTBDebugMenuItem_Base::IsItemActive();
+	}
+	
+	return IsActiveEvent.Execute();
 }
 
 void FTBDebugMenuCategory::DrawItems()

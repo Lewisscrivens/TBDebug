@@ -14,10 +14,9 @@ void UTBDebugComponent_ObjectSelector::Draw()
 		bSelectionChanged = false;
 	}
 	
-	ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
 	if (ImGui::BeginCombo("##Combo", TCHAR_TO_ANSI(*UTBDebugImGuiLibrary::GetObjectNameWithContext(SelectedObject.Get()))))
 	{
-		ImGui::SetNextItemWidth(ImGui::GetColumnWidth());
+		ImGui::SetNextItemSpan();
 		SearchFilter.Draw();
 		ImGui::Separator();
 		DrawObjectList();

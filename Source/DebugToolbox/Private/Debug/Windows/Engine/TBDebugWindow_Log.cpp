@@ -58,7 +58,7 @@ void UTBDebugWindow_Log::DrawWindowContents()
 		ImGui::Dummy(ImVec2(1.0f, 0.0f));
 		ImGui::SameLine();
 		
-		ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+		ImGui::SetNextItemSpan();
 		SearchFilter.Draw();
 
 		ImGui::EndMenuBar();

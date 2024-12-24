@@ -350,20 +350,11 @@ void FImGuiContext::Initialize()
 	IO.BackendFlags |= ImGuiBackendFlags_RendererHasViewports;
 	IO.BackendFlags |= ImGuiBackendFlags_RendererHasVtxOffset;
 
-#if UE_VERSION_OLDER_THAN(5, 5, 0)
-	const int32 PieSessionId = GPlayInEditorID;
-#else
-	const int32 PieSessionId = UE::GetPlayInEditorID();
-#endif
-	
-	// Ensure each PIE session has a uniquely identifiable context
-	const FString ContextName = (PieSessionId > 0 ? FString::Printf(TEXT("ImGui_%d"), PieSessionId) : TEXT("ImGui"));
-
-	const FString IniFilename = FPaths::GeneratedConfigDir() / FPlatformProperties::PlatformName() / ContextName + TEXT(".ini");
+	const FString IniFilename = GetImGuiConfigPath();
 	FPlatformString::Convert(reinterpret_cast<UTF8CHAR*>(IniFilenameUtf8), UE_ARRAY_COUNT(IniFilenameUtf8), *IniFilename, IniFilename.Len() + 1);
 	IO.IniFilename = IniFilenameUtf8;
 
-	const FString LogFilename = FPaths::ProjectLogDir() / ContextName + TEXT(".log");
+	const FString LogFilename = GetImGuiLogPath();
 	FPlatformString::Convert(reinterpret_cast<UTF8CHAR*>(LogFilenameUtf8), UE_ARRAY_COUNT(LogFilenameUtf8), *LogFilename, LogFilename.Len() + 1);
 	IO.LogFilename = LogFilenameUtf8;
 	
@@ -582,6 +573,32 @@ void FImGuiContext::RemoveInputWhitelist(const FString& ContextID)
 const TMap<FString, FImGuiInputWhitelist>& FImGuiContext::GetInputWhitelists() const
 {
 	return InputWhitelists;
+}
+
+FString FImGuiContext::GetImGuiConfigPath() const
+{
+#if UE_VERSION_OLDER_THAN(5, 5, 0)
+	const int32 PieSessionId = GPlayInEditorID;
+#else
+	const int32 PieSessionId = UE::GetPlayInEditorID();
+#endif
+	
+	// Ensure each PIE session has a uniquely identifiable context
+	const FString ContextName = (PieSessionId > 0 ? FString::Printf(TEXT("ImGui_%i"), PieSessionId) : TEXT("ImGui"));
+	return ImGui::ConfigDir() / ContextName + TEXT(".ini");
+}
+
+FString FImGuiContext::GetImGuiLogPath() const
+{
+#if UE_VERSION_OLDER_THAN(5, 5, 0)
+	const int32 PieSessionId = GPlayInEditorID;
+#else
+	const int32 PieSessionId = UE::GetPlayInEditorID();
+#endif
+
+	// Ensure each PIE session has a uniquely identifiable context
+	const FString ContextName = (PieSessionId > 0 ? FString::Printf(TEXT("ImGui_%i"), PieSessionId) : TEXT("ImGui"));
+	return FPaths::ProjectLogDir() / ContextName + TEXT(".log");
 }
 
 FImGuiContext::operator ImGuiContext*() const

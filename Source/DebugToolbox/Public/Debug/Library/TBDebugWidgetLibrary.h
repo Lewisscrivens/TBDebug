@@ -32,8 +32,6 @@ enum class EImGuiPosition : uint8
 	BottomMiddle
 };
 
-using FCheckboxButtonCallback = TDelegate<void(bool bChecked)>;
-
 class DEBUGTOOLBOX_API UTBDebugWidgetLibrary
 {
 	
@@ -158,9 +156,6 @@ public:
 
 	/// @brief Draw an ImGui text element using the given enum value and object.
 	static void DrawEnumText(int64 EnumValue, const UEnum* Enum);
-
-	/// @brief Draw a checkbox type button.
-	static void DrawCheckboxButton(const char* Id, const char* Label, bool bCheckedState, FCheckboxButtonCallback Callback);
 
 private:
 

@@ -21,14 +21,15 @@ public:
 
 	/// Begin UTBDebugWindow Override
 	virtual void DrawWindowContents() override;
-	virtual void Deinitialise() override;
+	virtual void OnWindowRemoved() override;
 	/// End UTBDebugWindow Override
 
 protected:
 	
 	void DrawOptions();
-	void DrawSizes(bool bSearchFilterActive, const FString& SearchString);
-	void DrawColors(bool bSearchFilterActive, const FString& SearchString);
+	void DrawSearchBar();
+	void DrawSizes();
+	void DrawColors();
 
 	FTBDebugSearchBar SearchFilter;
 	char NewThemeName[256] = "";

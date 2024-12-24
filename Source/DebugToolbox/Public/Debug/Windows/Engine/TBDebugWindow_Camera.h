@@ -22,7 +22,7 @@ public:
 	UTBDebugWindow_Camera();
 
 	/// Begin UTBDebugWindow Override
-	virtual void Initialise() override;
+	virtual void OnWindowCreated() override;
 	virtual void DrawWindowContents() override;
 	/// End UTBDebugWindow Override
 
@@ -31,8 +31,8 @@ public:
 
 protected:
 
-	/// @brief Draw the settings bar and contents for the scene capture components settings.
-	void DrawCameraOptions(float DeltaTime);
+	/// @brief Draw the camera menu bar and contents for the scene capture components settings.
+	void DrawCameraMenuBar(float DeltaTime);
 
 	/// @brief Update the attachment state of the camera.
 	void UpdateAttachment();

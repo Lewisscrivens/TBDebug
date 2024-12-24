@@ -19,7 +19,7 @@ UTBDebugWindow_Outliner::UTBDebugWindow_Outliner()
 	WindowSettings.MenuTooltip = "List of all actors in the world";
 }
 
-void UTBDebugWindow_Outliner::Initialise()
+void UTBDebugWindow_Outliner::OnWindowCreated()
 {
 	RefreshOutlinerList();
 }
@@ -30,24 +30,42 @@ void UTBDebugWindow_Outliner::DrawWindowContents()
 	{
 		if (ImGui::BeginMenu("Options"))
 		{
-#if WITH_EDITOR
-			ImGui::Text("WorldType:");
-			ImGui::SameLine();
-
-			ImGui::SetNextItemWidth(120.0f);
-			if (UTBDebugWidgetLibrary::DrawEnumComboBox<ETBDebugWorldOutlinerType>(WorldType))
+			if (ImGui::BeginTable("##OutlinerOptionsTable", 2, ImGuiTableFlags_SizingFixedSame))
 			{
-				RefreshOutlinerList();
-			}
-#endif
-
-			ImGui::Text("Draw Hovered:");
-			ImGui::SameLine();
-			ImGui::Checkbox("##DrawHovered", &bDrawHovered);
+				ImGui::TableSetupColumn("");
+				ImGui::TableSetupColumn("");
 			
-			if (ImGui::MenuItem("Refresh"))
-			{
-				RefreshOutlinerList();
+				ImGui::TableNextRow();
+				ImGui::TableNextColumn();
+
+#if WITH_EDITOR
+				ImGui::Text("WorldType:");
+				ImGui::TableNextColumn();
+
+				ImGui::SetNextItemWidth(120.0f);
+				if (UTBDebugWidgetLibrary::DrawEnumComboBox<ETBDebugWorldOutlinerType>(WorldType))
+				{
+					RefreshOutlinerList();
+				}
+
+				ImGui::TableNextRow();
+				ImGui::TableNextColumn();
+#endif
+				
+				ImGui::Text("Draw Hovered:");
+				ImGui::TableNextColumn();
+				ImGui::Checkbox("##DrawHovered", &bDrawHovered);
+
+				ImGui::TableNextRow();
+				ImGui::TableNextColumn();
+
+				if (ImGui::Selectable("Refresh", false, ImGuiSelectableFlags_SpanAllColumns))
+				{
+					RefreshOutlinerList();
+				}
+				ImGui::TableNextColumn();
+
+				ImGui::EndTable();
 			}
 			
 			ImGui::EndMenu();
@@ -57,7 +75,7 @@ void UTBDebugWindow_Outliner::DrawWindowContents()
 		ImGui::Dummy(ImVec2(1.0f, 0.0f));
 		ImGui::SameLine();
 		
-		ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+		ImGui::SetNextItemSpan();
 		SearchFilter.Draw();
 
 		ImGui::EndMenuBar();
@@ -101,12 +119,12 @@ void UTBDebugWindow_Outliner::DrawOutlinerTab()
 			
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
-			
-			UTBDebugWidgetLibrary::DrawCheckboxButton("",ICON_FA_EYE,
-			!OutlinerEntry.ActorWeak->IsHidden(), FCheckboxButtonCallback::CreateLambda([&OutlinerEntry](bool bChecked)
+
+			bool bNotHidden = !OutlinerEntry.ActorWeak->IsHidden();
+			if (ImGui::CheckboxButton(ICON_FA_EYE, bNotHidden))
 			{
-				OutlinerEntry.ActorWeak->SetActorHiddenInGame(!bChecked);
-			}));
+				OutlinerEntry.ActorWeak->SetActorHiddenInGame(!bNotHidden);
+			}
 
 			ImGui::TableNextColumn();
 			ImGui::TextUnformatted(TCHAR_TO_ANSI(*OutlinerEntry.ItemName));

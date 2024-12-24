@@ -9,7 +9,7 @@
 #include <imgui_internal.h>
 #include <Fonts/FontAwesomeIcons.h>
 
-#include "Debug/TBDebugSubsystems.h"
+#include "Debug/TBDebugWindowManager.h"
 #include "Debug/Library/TBDebugImGuiLibrary.h"
 #include "Debug/Windows/Engine/TBDebugWindow_Actor.h"
 #include "Debug/Windows/Engine/TBDebugWindow_AssetRegistry.h"
@@ -258,7 +258,7 @@ bool UTBDebugWidgetLibrary::DrawTransform(FTransform& Transform)
 				ImGui::TableNextColumn();
 
 				FVector Location = Transform.GetLocation();
-				ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+				ImGui::SetNextItemSpan();
 				if (DrawVector(Location))
 				{
 					Transform.SetLocation(Location);
@@ -276,7 +276,7 @@ bool UTBDebugWidgetLibrary::DrawTransform(FTransform& Transform)
 				ImGui::TableNextColumn();
 
 				FRotator Rotation = Transform.GetRotation().Rotator();
-				ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+				ImGui::SetNextItemSpan();
 				if (DrawRotator(Rotation))
 				{
 					Transform.SetRotation(Rotation.Quaternion());
@@ -294,7 +294,7 @@ bool UTBDebugWidgetLibrary::DrawTransform(FTransform& Transform)
 				ImGui::TableNextColumn();
 
 				FVector Scale = Transform.GetScale3D();
-				ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+				ImGui::SetNextItemSpan();
 				if (DrawVector(Scale))
 				{
 					Transform.SetScale3D(Scale);
@@ -346,7 +346,7 @@ bool UTBDebugWidgetLibrary::DrawGameplayTagContainer(FGameplayTagContainer& TagC
 	if (ImGui::BeginCombo("", TCHAR_TO_ANSI(*TagContainerText), ImGuiComboFlags_HeightLarge))
 	{
 		static FTBDebugSearchBar TagSearchFilter;
-		ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+		ImGui::SetNextItemSpan();
 		TagSearchFilter.Draw();
 		
 		bEdited = DrawGameplayTagNodeTree(RootTagNodes, SelectedTags, true, TagSearchFilter.ToString());
@@ -614,7 +614,7 @@ void UTBDebugWidgetLibrary::DrawClassDetailsPanel(UClass* Class, UObject* Object
 	
 	ImGui::PushID(Class->GetUniqueID());
 	
-	ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+	ImGui::SetNextItemSpan();
 	SearchFilter.Draw();
 	const FString SearchString = SearchFilter.ToString();
 	const bool bIsSearchActive = SearchFilter.IsSearchActive();
@@ -792,7 +792,7 @@ void UTBDebugWidgetLibrary::DrawProperty_Value(FProperty* Property, UClass* Clas
 		ImGui::PopID();
 	};
 
-	ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+	ImGui::SetNextItemSpan();
 	
 	if (FBoolProperty* const BoolProperty = CastField<FBoolProperty>(Property))
 	{
@@ -1378,13 +1378,16 @@ void UTBDebugWidgetLibrary::DrawViewActorButton(AActor* Actor)
 
 void UTBDebugWidgetLibrary::OpenActorInWindow(AActor* Actor)
 {
-	if (IsValid(Actor))
+	if (!IsValid(Actor))
 	{
-		UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
-		ensure(IsValid(DebugSubsystem));
+		return;
+	}
 
-		DebugSubsystem->RequestWindow(UTBDebugWindow_Actor::StaticClass(),
-		FTBDebugWindowCallback::CreateLambda([Actor](UTBDebugWindow_Base* NewWindow)
+	UTBDebugWindowManager* const WindowManager = UTBDebugImGuiLibrary::GetWindowManager();
+	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot open actor window!")))
+	{
+		WindowManager->RequestCreateWindow(UTBDebugWindow_Actor::StaticClass(),
+		FTBDebugWindowRequestEvent::CreateLambda([Actor](UTBDebugWindow_Base* NewWindow)
 		{
 			UTBDebugWindow_Actor* const ActorWindow = Cast<UTBDebugWindow_Actor>(NewWindow);
 			if (IsValid(ActorWindow))
@@ -1397,13 +1400,16 @@ void UTBDebugWidgetLibrary::OpenActorInWindow(AActor* Actor)
 
 void UTBDebugWidgetLibrary::OpenAssetInWindow(const FAssetData& AssetData)
 {
-	if (AssetData.IsValid())
+	if (!AssetData.IsValid())
 	{
-		UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
-		ensure(IsValid(DebugSubsystem));
+		return;
+	}
 
-		DebugSubsystem->RequestWindow(UTBDebugWindow_AssetRegistry::StaticClass(),
-		FTBDebugWindowCallback::CreateLambda([AssetData](UTBDebugWindow_Base* NewWindow)
+	UTBDebugWindowManager* const WindowManager = UTBDebugImGuiLibrary::GetWindowManager();
+	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot open actor window!")))
+	{
+		WindowManager->RequestCreateWindow(UTBDebugWindow_AssetRegistry::StaticClass(),
+		FTBDebugWindowRequestEvent::CreateLambda([AssetData](UTBDebugWindow_Base* NewWindow)
 		{
 			UTBDebugWindow_AssetRegistry* const AssetDataWindow = Cast<UTBDebugWindow_AssetRegistry>(NewWindow);
 			if (IsValid(AssetDataWindow))
@@ -1423,7 +1429,7 @@ bool UTBDebugWidgetLibrary::DrawStringComboBox(FString& StringValue, const TArra
 		bool bSearchFilterActive = false;
 		if (SearchFilter.IsSet())
 		{
-			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+			ImGui::SetNextItemSpan();
 			SearchFilter.GetValue().Draw();
 			SearchString = SearchFilter->ToString();
 			bSearchFilterActive = SearchFilter->IsSearchActive();
@@ -1506,32 +1512,4 @@ void UTBDebugWidgetLibrary::DrawEnumText(int64 EnumValue, const UEnum* Enum)
 	}
 	
 	ImGui::Text(TCHAR_TO_ANSI(*Enum->GetNameStringByValue(EnumValue)));
-}
-
-void UTBDebugWidgetLibrary::DrawCheckboxButton(const char* Id, const char* Label, bool bCheckedState, FCheckboxButtonCallback Callback)
-{
-	ImGui::PushID(Id);
-
-	int32 StyleCount = 0;
-	ImGui::PushStyleColor(ImGuiCol_Button, ImGui::ToImU32(FColor::Transparent));
-	StyleCount++;
-			
-	ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImGui::ToImU32(FColor::Transparent));
-	StyleCount++;
-			
-	ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImGui::ToImU32(FColor::Transparent));
-	StyleCount++;
-			
-	if (!bCheckedState)
-	{
-		ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ToImU32(FColor(120,120,120)));
-		StyleCount++;
-	}
-			
-	if (ImGui::Button(Label) && Callback.IsBound())
-	{
-		Callback.Execute(!bCheckedState);
-	}
-	ImGui::PopStyleColor(StyleCount);
-	ImGui::PopID();
 }

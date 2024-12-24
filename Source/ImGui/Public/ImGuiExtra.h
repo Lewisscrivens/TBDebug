@@ -38,12 +38,33 @@ namespace ImGui
 
 	/// @brief Draws ImGui::Text with copy button at the end.
 	IMGUI_API void TextCopy(const char* InText);
+	
+	/// @brief Draws ImGui::Button with checkbox functionality.
+	IMGUI_API bool CheckboxButton(const char* InText, bool& bCheckedState);
+
+	/// @brief Filters out invalid file system characters for InputText widget types.
+	IMGUI_API int InputTextFilter_UnrealFileSystemTypes(ImGuiInputTextCallbackData* InData);
+	
+	/// @brief Sets the next item width to use the content region available on the x-axis.
+	IMGUI_API void SetNextItemSpan();
 
 	/// @brief Returns the screenspace absolute position from the main ImGui widget assigned to the main viewport.
 	IMGUI_API FVector2f GetScreenSpaceAbsolutePosition();
 	
 	/// @brief Return true if the current active ImGui window is the foreground window. False otherwise.
 	IMGUI_API bool IsForegroundWindow(const ImGuiWindow* InWindow);
+
+	/// @brief Return the Unreal ImGui config directory.
+	IMGUI_API FString ConfigDir();
+
+	/// @brief Clear any and all window settings.
+	IMGUI_API void ClearAllWindowSettings();
+	
+	/// @brief Save the current ImGui ini Settings to the default ConfigDir for the current context.
+	IMGUI_API void SaveIniSettings();
+
+	/// @brief Load the current ImGui ini Settings to the default ConfigDir for the current context.
+	IMGUI_API void LoadIniSettings();
 	
 	/// @brief Copies ImGui array to UE array.
 	template<typename SrcType, typename DstType UE_REQUIRES(std::is_constructible_v<DstType, SrcType>)>

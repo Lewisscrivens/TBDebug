@@ -12,6 +12,8 @@
 #include <Engine/GameViewportClient.h>
 #include <GameplayTagsManager.h>
 
+#include "Debug/TBDebugSubsystems.h"
+
 UGameInstance* UTBDebugImGuiLibrary::GetGameInstance()
 {
 	if (GEngine && IsValid(GEngine->GameViewport))
@@ -85,6 +87,61 @@ APawn* UTBDebugImGuiLibrary::GetLocalPawn()
 	}
 	
 	return PlayerController->GetPawn();
+}
+
+ATBDebugServerLiaison* UTBDebugImGuiLibrary::GetDebugServerLiaison()
+{
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
+	if (!IsValid(DebugSubsystem))
+	{
+		return nullptr;
+	}
+
+	return DebugSubsystem->GetDebugServerLiaison();
+}
+
+UTBDebugThemeManager* UTBDebugImGuiLibrary::GetThemeManager()
+{
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
+	if (!IsValid(DebugSubsystem))
+	{
+		return nullptr;
+	}
+
+	return DebugSubsystem->GetThemeManager();
+}
+
+UTBDebugWindowManager* UTBDebugImGuiLibrary::GetWindowManager()
+{
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
+	if (!IsValid(DebugSubsystem))
+	{
+		return nullptr;
+	}
+
+	return DebugSubsystem->GetWindowManager();
+}
+
+UTBDebugLayoutManager* UTBDebugImGuiLibrary::GetLayoutManager()
+{
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
+	if (!IsValid(DebugSubsystem))
+	{
+		return nullptr;
+	}
+
+	return DebugSubsystem->GetLayoutManager();
+}
+
+UTBDebugMenuBar* UTBDebugImGuiLibrary::GetMenuBar()
+{
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
+	if (!IsValid(DebugSubsystem))
+	{
+		return nullptr;
+	}
+
+	return DebugSubsystem->GetMenuBar();
 }
 
 bool UTBDebugImGuiLibrary::IsStandalone()

@@ -20,26 +20,28 @@ void UTBDebugWindow_Collision::DrawWindowContents()
 {
 	if (ImGui::BeginTabBar("##CollisionTabs"))
 	{
-		if (ImGui::BeginTabItem("Trace"))
+		const bool bTraceTabOpen = ImGui::BeginTabItem("Trace");
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_Stationary))
+		{
+			ImGui::SetTooltip("Traces from active pawns look direction and show's a hit result.");
+		}
+		
+		if (bTraceTabOpen)
 		{
 			DrawInfoTab();
 			ImGui::EndTabItem();
 		}
 
-		if (ImGui::IsItemHovered(ImGuiHoveredFlags_Stationary))
-		{
-			ImGui::SetTooltip("Traces from active pawns look direction and show's a hit result.");
-		}
-
-		if (ImGui::BeginTabItem("Overlap"))
-		{
-			DrawQueryTab();
-			ImGui::EndTabItem();
-		}
-		
+		const bool bOverlapTabOpen = ImGui::BeginTabItem("Overlap");
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_Stationary))
 		{
 			ImGui::SetTooltip("Performs an Overlap query from active pawns location and show's a hit result.");
+		}
+		
+		if (bOverlapTabOpen)
+		{
+			DrawQueryTab();
+			ImGui::EndTabItem();
 		}
 		
 		ImGui::EndTabBar();
@@ -67,10 +69,10 @@ void UTBDebugWindow_Collision::DrawInfoTab()
 
 	if (ImGui::TreeNodeEx("Settings"))
 	{
-		if (ImGui::BeginTable("", 2, ImGuiTableFlags_Resizable))
+		if (ImGui::BeginTable("", 2, ImGuiTableFlags_SizingFixedSame))
 		{
-			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.3f);
-			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.7f);
+			ImGui::TableSetupColumn("");
+			ImGui::TableSetupColumn("");
 
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();

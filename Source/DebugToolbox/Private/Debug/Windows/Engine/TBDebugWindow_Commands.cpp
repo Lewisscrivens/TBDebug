@@ -27,7 +27,7 @@ UTBDebugWindow_Commands::UTBDebugWindow_Commands()
 	WindowSettings.MenuTooltip = "Commands list and visual interface";
 }
 
-void UTBDebugWindow_Commands::Initialise()
+void UTBDebugWindow_Commands::OnWindowCreated()
 {
 	// Collect default commands from user settings.
 	const UConsoleSettings* const ConsoleSettings = GetDefault<UConsoleSettings>();
@@ -201,7 +201,7 @@ void UTBDebugWindow_Commands::DrawWindowContents()
 		ImGui::Dummy(ImVec2(1.0f, 0.0f));
 		ImGui::SameLine();
 		
-		ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+		ImGui::SetNextItemSpan();
 		SearchFilter.Draw();
 
 		ImGui::EndMenuBar();
@@ -296,12 +296,14 @@ void UTBDebugWindow_Commands::DrawCommandList(const FString& SearchString, const
 
 				ImGui::TableNextRow();
 				ImGui::TableNextColumn();
+				
 				const char* CommandKeyChar = TCHAR_TO_ANSI(*CommandKey);
-			
-				UTBDebugWidgetLibrary::DrawCheckboxButton(CommandKeyChar,ICON_FA_STAR,
-				FavouriteCommands.Contains(CommandKey), FCheckboxButtonCallback::CreateLambda([this, &CommandKey, &FavouriteCommandsToRemove](bool bChecked)
+				ImGui::PushID(CommandKeyChar);
+				
+				bool bFavourited = FavouriteCommands.Contains(CommandKey);
+				if (ImGui::CheckboxButton(ICON_FA_STAR, bFavourited))
 				{
-					if (bChecked)
+					if (bFavourited)
 					{
 						FavouriteCommands.Add(CommandKey);
 					}
@@ -311,15 +313,13 @@ void UTBDebugWindow_Commands::DrawCommandList(const FString& SearchString, const
 					}
 
 					SaveConfig();
-				}));
-
-				ImGui::PushID(CommandKeyChar);
-			
+				}
+				
 				ImGui::TableNextColumn();
 				ImGui::TextUnformatted(CommandKeyChar);
 
 				ImGui::TableNextColumn();
-				ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+				ImGui::SetNextItemSpan();
 				ImGui::InputTextWithHint("", "Args...", DebugConsoleCommandData->Args, IM_ARRAYSIZE(DebugConsoleCommandData->Args));
 			
 				ImGui::TableNextColumn();
@@ -414,12 +414,14 @@ void UTBDebugWindow_Commands::DrawVariableList(const FString& SearchString, cons
 
 				ImGui::TableNextRow();
 				ImGui::TableNextColumn();
+				
 				const char* VariableKeyChar = TCHAR_TO_ANSI(*VariableKey);
-
-				UTBDebugWidgetLibrary::DrawCheckboxButton(VariableKeyChar,ICON_FA_STAR,
-				FavouriteVariables.Contains(VariableKey), FCheckboxButtonCallback::CreateLambda([this, &VariableKey, &FavouriteVariablesToRemove](bool bChecked)
+				ImGui::PushID(VariableKeyChar);
+				
+				bool bFavourited = FavouriteVariables.Contains(VariableKey);
+				if (ImGui::CheckboxButton(ICON_FA_STAR, bFavourited))
 				{
-					if (bChecked)
+					if (bFavourited)
 					{
 						FavouriteVariables.Add(VariableKey);
 					}
@@ -429,9 +431,7 @@ void UTBDebugWindow_Commands::DrawVariableList(const FString& SearchString, cons
 					}
 
 					SaveConfig();
-				}));
-				
-				ImGui::PushID(VariableKeyChar);
+				}
 				
 				ImGui::TableNextColumn();
 				ImGui::TextUnformatted(VariableKeyChar);
@@ -441,7 +441,7 @@ void UTBDebugWindow_Commands::DrawVariableList(const FString& SearchString, cons
 				{
 					bool bBool;
 					ConsoleVariable->GetValue(bBool);
-					ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+					ImGui::SetNextItemSpan();
 					if (ImGui::Checkbox("##VariableBool", &bBool))
 					{
 						const FString Command = VariableKey + " " + (bBool ? "true" : "false");
@@ -452,7 +452,7 @@ void UTBDebugWindow_Commands::DrawVariableList(const FString& SearchString, cons
 				{
 					float Float;
 					ConsoleVariable->GetValue(Float);
-					ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+					ImGui::SetNextItemSpan();
 					if (ImGui::InputFloat("##VariableFloat", &Float))
 					{
 						const FString Command = VariableKey + " " + FString::SanitizeFloat(Float);
@@ -463,7 +463,7 @@ void UTBDebugWindow_Commands::DrawVariableList(const FString& SearchString, cons
 				{
 					int32 Int;
 					ConsoleVariable->GetValue(Int);
-					ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+					ImGui::SetNextItemSpan();
 					if (ImGui::InputInt("##VariableInt", &Int))
 					{
 						const FString Command = VariableKey + " " + FString::FromInt(Int);
@@ -479,7 +479,7 @@ void UTBDebugWindow_Commands::DrawVariableList(const FString& SearchString, cons
 					const char* ValueAsChar = TCHAR_TO_ANSI(*String);
 					ImStrncpy(Buffer, ValueAsChar, IM_ARRAYSIZE(Buffer));
 
-					ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+					ImGui::SetNextItemSpan();
 					if (ImGui::InputText("##VariableString", Buffer, IM_ARRAYSIZE(Buffer)))
 					{
 						const FString Command = VariableKey + " " + ANSI_TO_TCHAR(Buffer);
