@@ -42,6 +42,9 @@ namespace ImGui
 	/// @brief Draws ImGui::Button with checkbox functionality.
 	IMGUI_API bool CheckboxButton(const char* InText, bool& bCheckedState);
 
+	/// @brief Draws ImGui::Selectable with checkbox functionality.
+    IMGUI_API bool CheckboxSelectable(const char* InText, bool& bCheckedState);
+
 	/// @brief Filters out invalid file system characters for InputText widget types.
 	IMGUI_API int InputTextFilter_UnrealFileSystemTypes(ImGuiInputTextCallbackData* InData);
 	

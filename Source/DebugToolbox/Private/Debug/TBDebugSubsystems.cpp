@@ -7,7 +7,6 @@
 #endif
 
 #include <imgui.h>
-#include <imgui_internal.h>
 #include <ImGuiContext.h>
 
 #include "Debug/Menu/TBDebugMenuBar.h"
@@ -348,9 +347,14 @@ void UTBDebugSubsystem::DrawDebugUserSettings()
 		ImGui::TableNextRow();
 		ImGui::TableNextColumn();
 
-		ImGui::Text("Enable Viewport Dockspace");
+		ImGui::Text("Enable Dockspace");
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip))
+		{
+			ImGui::SetTooltip("Should viewport dock-space be enabled?");
+		}
+		
 		ImGui::TableNextColumn();
-		if (ImGui::Checkbox("##bViewportDockspace", &DebugUserSettings.bViewportDockspace))
+		if (ImGui::Checkbox("##ViewportDockspaceCheckbox", &DebugUserSettings.bViewportDockspace))
 		{
 			bModified = true;
 		}
@@ -358,9 +362,14 @@ void UTBDebugSubsystem::DrawDebugUserSettings()
 		ImGui::TableNextRow();
 		ImGui::TableNextColumn();
 
-		ImGui::Text("Always Draw Open Windows");
+		ImGui::Text("Always Draw Windows");
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip))
+		{
+			ImGui::SetTooltip("Should always draw open windows,\neven when the debugger is not active.");
+		}
+		
 		ImGui::TableNextColumn();
-		if (ImGui::Checkbox("##bAlwaysDrawOpenWindows", &DebugUserSettings.bAlwaysDrawOpenWindows))
+		if (ImGui::Checkbox("##AlwaysDrawOpenWindows", &DebugUserSettings.bAlwaysDrawOpenWindows))
 		{
 			bModified = true;
 		}

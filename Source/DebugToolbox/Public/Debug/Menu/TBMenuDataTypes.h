@@ -131,10 +131,10 @@ struct FTBDebugMenuItem_Custom : public FTBDebugMenuItem_Base
 	
 	FTBDebugMenuItem_Custom() = default;
 	FTBDebugMenuItem_Custom(const FString& InItemName, const FString& InCategoryName, FTBDebugMenuEvent InCustomDrawEvent,
-		FTBDebugMenuIsActiveEvent InCustomIsActiveEvent = FTBDebugMenuIsActiveEvent(), const int32 InPriority = 100, bool bIsSearchable = false)
+		FTBDebugMenuIsActiveEvent InIsActiveEvent = FTBDebugMenuIsActiveEvent(), const int32 InPriority = 100, bool bIsSearchable = false)
 		: FTBDebugMenuItem_Base(InItemName, InCategoryName, InPriority, bIsSearchable)
 		, DrawEvent(InCustomDrawEvent)
-		, IsActiveEvent(InCustomIsActiveEvent)
+		, IsActiveEvent(InIsActiveEvent)
 	{}
 	
 	/// Begin FTBDebugMenuItem_Base Override

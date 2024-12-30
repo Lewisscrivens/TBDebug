@@ -1480,6 +1480,11 @@ bool UTBDebugWidgetLibrary::DrawEnumComboBox(int64& EnumValue, const UEnum* Enum
 		const int32 Num = bDrawMaxValue ? Enum->NumEnums() : Enum->NumEnums() - 1;
 		for (int32 i = 0; i < Num; ++i)
 		{
+			if (!Enum->IsValidEnumValue(i))
+			{
+				continue;
+			}
+			
 			const FString EnumAsString = Enum->GetNameStringByValue(i);
 			if (ImGui::Selectable(TCHAR_TO_ANSI(*EnumAsString), SelectedValueString == EnumAsString))
 			{

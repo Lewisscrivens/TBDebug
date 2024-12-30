@@ -254,6 +254,23 @@ bool ImGui::CheckboxButton(const char* InText, bool& bChecked)
 	return bPressed;
 }
 
+bool ImGui::CheckboxSelectable(const char* InText, bool& bCheckedState)
+{
+	const bool bPressed = Selectable(InText);
+	if (bPressed)
+	{
+		bCheckedState = !bCheckedState;
+	}
+
+	if (bCheckedState)
+	{
+		SameLine();
+		Text(ICON_FA_CHECK);
+	}
+
+	return bPressed;
+}
+
 int ImGui::InputTextFilter_UnrealFileSystemTypes(ImGuiInputTextCallbackData* InData)
 {
 	const FString RestrictedChars = FPaths::GetInvalidFileSystemChars();

@@ -29,10 +29,6 @@ struct FTBDebugUserSettings
 	/// Should viewport dock-space be enabled?
 	UPROPERTY(Config)
 	bool bViewportDockspace = true;
-	
-	/// Should save window positions when closed and between play sessions?
-	UPROPERTY(Config)
-	bool bSaveWindowPositions = true;
 
 	/// Should always draw open windows, even when the debugger is not active.
 	UPROPERTY(Config)
