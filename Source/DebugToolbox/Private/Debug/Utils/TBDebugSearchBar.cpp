@@ -22,6 +22,7 @@ FString FTBDebugSearchBar::ToString() const
 
 FTBSearchBoxResult FTBDebugSearchBar::Draw(const FTBSearchBoxDropDownParams& DropDownParams)
 {
+	const int32 LastSearchFilterLen = strlen(SearchFilter);
 	const bool bTextCommited = ImGui::InputTextWithHint("##SearchBox", "Search...", SearchFilter,
 		IM_ARRAYSIZE(SearchFilter), ImGuiInputTextFlags_EnterReturnsTrue);
 	
@@ -84,6 +85,12 @@ FTBSearchBoxResult FTBDebugSearchBar::Draw(const FTBSearchBoxDropDownParams& Dro
 				OnSelection();
 				return FilteredDropDownItems[SelectedIndex].ItemIdx;
 			}
+		}
+
+		// Set selection to the first item when typing if no navigation has taken place.
+		if (LastSearchFilterLen != strlen(SearchFilter) && !DropDownSelectedIndex.IsSet())
+		{
+			DropDownSelectedIndex = 0;
 		}
 		
 		for (int32 ItemIdx = 0; ItemIdx < DropdownItemsNum; ++ItemIdx)
