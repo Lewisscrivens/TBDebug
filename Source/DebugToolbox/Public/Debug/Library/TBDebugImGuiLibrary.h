@@ -58,6 +58,9 @@ public:
 	/// @brief Get the debug menu bar object.
 	static UTBDebugMenuBar* GetMenuBar();
 
+	/// @brief Get the ImGui Main Viewport Widget for this session.
+	static TSharedPtr<SWidget> GetMainViewportWidget();
+
 	/// @brief Returns true if the game is being ran as standalone without networking.
 	static bool IsStandalone();
 

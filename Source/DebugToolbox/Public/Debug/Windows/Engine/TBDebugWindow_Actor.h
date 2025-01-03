@@ -4,7 +4,7 @@
 
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
-#include "Debug/Utils/TBDebugSearchBar.h"
+#include "Debug/Widgets/TBDebugSearchBar.h"
 
 #include "TBDebugWindow_Actor.generated.h"
 

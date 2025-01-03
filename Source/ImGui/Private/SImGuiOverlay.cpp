@@ -100,6 +100,7 @@ void SImGuiOverlay::Construct(const FArguments& Args)
 {
 	Context = Args._Context.IsValid() ? Args._Context : FImGuiContext::Create();
 	InputModeUpdated = Context->GetInputStateChangedEvent().AddSP(this, &SImGuiOverlay::OnInputStateChangedEvent);
+	bMainViewport = Args._MainViewport.Get();
 	
 	UpdateVisibility();
 	ForceVolatile(true);
@@ -231,6 +232,11 @@ FReply SImGuiOverlay::OnMouseWheel(const FGeometry& MyGeometry, const FPointerEv
 		return FReply::Unhandled();
 	}
 
+	if (ShouldPassthroughMouseInput())
+	{
+		return FReply::Unhandled();
+	}
+
 	ImGuiIO& IO = ImGui::GetIO();
 	IO.AddMouseWheelEvent(0.0f, Event.GetWheelDelta());
 	
@@ -245,7 +251,7 @@ FReply SImGuiOverlay::OnMouseMove(const FGeometry& MyGeometry, const FPointerEve
 	{
 		return FReply::Unhandled();
 	}
-	
+
 	ImGuiIO& IO = ImGui::GetIO();
 	
 	FVector2f MousePosition = Event.GetScreenSpacePosition();
@@ -256,20 +262,18 @@ FReply SImGuiOverlay::OnMouseMove(const FGeometry& MyGeometry, const FPointerEve
 	}
 
 	IO.AddMousePosEvent(MousePosition.X, MousePosition.Y);
-
-	return FReply::Handled();
+	
+	return ShouldPassthroughMouseInput() ?  FReply::Unhandled() : FReply::Handled();
 }
 
 FReply SImGuiOverlay::OnFocusReceived(const FGeometry& MyGeometry, const FFocusEvent& InFocusEvent)
 {
-	FReply Reply = SLeafWidget::OnFocusReceived(MyGeometry, InFocusEvent);
-
 	ImGui::FScopedContext ScopedContext(Context);
 	
 	ImGuiIO& IO = ImGui::GetIO();
 	IO.AddFocusEvent(true);
 	
-	return Reply;
+	return FReply::Handled();
 }
 
 void SImGuiOverlay::OnFocusLost(const FFocusEvent& InFocusEvent)
@@ -328,7 +332,7 @@ FReply SImGuiOverlay::HandleKeyEvent(const FKeyEvent& Event, bool bKeyDown)
 		return FReply::Handled();
 	}
 	
-	if (!ShouldHandleKeyEvent(Event))
+	if (!ShouldHandleKeyEvent(Event) || ShouldPassthroughKeyboardInput())
 	{
 		return FReply::Unhandled();
 	}
@@ -357,6 +361,11 @@ FReply SImGuiOverlay::HandleMouseButtonEvent(const FPointerEvent& Event, bool bK
 	{
 		return FReply::Handled();
 	}
+
+	if (ShouldPassthroughMouseInput())
+	{
+		return FReply::Unhandled();
+	}
 	
 	ImGuiIO& IO = ImGui::GetIO();
 	
@@ -365,7 +374,7 @@ FReply SImGuiOverlay::HandleMouseButtonEvent(const FPointerEvent& Event, bool bK
 	{
 		IO.AddMouseButtonEvent(MouseButton, bKeyDown);
 	}
-
+	
 	return bKeyDown ? FReply::Handled().CaptureMouse(AsShared()) : FReply::Handled().ReleaseMouseCapture();
 }
 
@@ -436,6 +445,42 @@ bool SImGuiOverlay::ShouldConsumeAndIgnoreKey(const FKey& Key) const
 		{
 			return true;
 		}
+	}
+
+	return false;
+}
+
+bool SImGuiOverlay::ShouldPassthroughKeyboardInput() const
+{
+	if (!bMainViewport)
+	{
+		return false;
+	}
+	
+	ImGui::FScopedContext ScopedContext(Context);
+	ImGuiIO& IO = ImGui::GetIO();
+	
+	if (!IO.WantCaptureKeyboard && Context->CanKeyboardPassthrough())
+	{
+		return true;
+	}
+
+	return false;
+}
+
+bool SImGuiOverlay::ShouldPassthroughMouseInput() const
+{
+	if (!bMainViewport)
+	{
+		return false;
+	}
+	
+	ImGui::FScopedContext ScopedContext(Context);
+	ImGuiIO& IO = ImGui::GetIO();
+	
+	if (!IO.WantCaptureMouse && Context->CanMousePassthrough())
+	{
+		return true;
 	}
 
 	return false;

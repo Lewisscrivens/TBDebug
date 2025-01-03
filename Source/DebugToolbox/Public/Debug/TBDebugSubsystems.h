@@ -33,6 +33,14 @@ struct FTBDebugUserSettings
 	/// Should always draw open windows, even when the debugger is not active.
 	UPROPERTY(Config)
 	bool bAlwaysDrawOpenWindows = true;
+
+	/// Pass keyboard input through the game viewport if ImGui doesn't need it.
+	UPROPERTY(Config)
+	bool bKeyboardPassthrough = false;
+
+	/// Pass mouse input through the game viewport if ImGui doesn't need it.
+	UPROPERTY(Config)
+	bool bMousePassthrough = false;
 };
 
 /// @brief Main subsystem for local players to call windows and enable/disable the ImGui driven debug tools.
@@ -108,6 +116,10 @@ public:
 	FTBDebugStateChangedEvent OnDebugStateChanged;
 	
 protected:
+
+	/// @brief Apply any config changes to the ImGui context.
+	/// @note This should only be done during the ImGui scope.
+	void ApplyConfig();
 	
 	/// @brief Draw the DebugUserSettings in the menu bar and handle saving the user config.
 	void DrawDebugUserSettings();
@@ -135,6 +147,7 @@ private:
 	bool bInitialised = false;
 	bool bDebugEnabled = false;
 	bool bHideDebugger = false;
+	bool bFirstDraw = true;
 	
 	FDelegateHandle OnWorldBeginPlayHandle;
 };

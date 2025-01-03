@@ -144,6 +144,8 @@ void UTBDebugWindow_Camera::DrawWindowContents()
 		bCameraFocus = true;
 		SavedCursorPosition = FSlateApplication::Get().GetCursorPos();
 
+		
+		
 		// Ignore all other input other than the camera control keys.
 		ScopedContext->AddInputWhitelist(CameraControlWhitelistName, CameraControlKeys);
 		ScopedContext->FlushInput();

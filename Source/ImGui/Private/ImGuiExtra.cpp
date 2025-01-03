@@ -303,20 +303,8 @@ FVector2f ImGui::GetScreenSpaceAbsolutePosition()
 
 bool ImGui::IsForegroundWindow(const ImGuiWindow* InWindow)
 {
-	if (!InWindow)
-	{
-		return false;
-	}
-	
-	if (const FImGuiViewportData* const CurrentViewportData = FImGuiViewportData::GetOrCreate(InWindow->Viewport))
-	{
-		if (CurrentViewportData->Window.IsValid())
-		{
-			return CurrentViewportData->Window.Pin()->GetNativeWindow()->IsForegroundWindow();
-		}
-	}
-	
-	return false;
+	ImGuiContext& g = *GImGui;
+	return g.PlatformIO.Platform_GetWindowFocus(InWindow->Viewport);
 }
 
 FString ImGui::ConfigDir()

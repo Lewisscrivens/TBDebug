@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include "Debug/Utils/TBDebugSearchBar.h"
+#include "Debug/Widgets/TBDebugSearchBar.h"
 
 class UWorld;
 class UPlayerInput;

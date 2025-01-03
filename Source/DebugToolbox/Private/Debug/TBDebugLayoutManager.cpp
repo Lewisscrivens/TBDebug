@@ -4,9 +4,10 @@
 
 #include <imgui.h>
 
+#include "Debug/TBDebugMenuBar.h"
 #include "Debug/TBDebugWindowManager.h"
 #include "Debug/Library/TBDebugImGuiLibrary.h"
-#include "Debug/Menu/TBDebugMenuBar.h"
+#include "Debug/Types/TBDebugMenuTypes.h"
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
 void UTBDebugLayoutManager::Initialise()

@@ -5,8 +5,8 @@
 #include <imgui_internal.h>
 
 #include "Debug/TBDebugSubsystems.h"
-#include "Debug/Menu/TBDebugMenuBar.h"
-#include "Debug/Menu/TBMenuDataTypes.h"
+#include "Debug/TBDebugMenuBar.h"
+#include "Debug/Types/TBDebugMenuTypes.h"
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogDebugWindowManager, Log, All);

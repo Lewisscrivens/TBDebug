@@ -68,14 +68,14 @@ uint64 ImFileWrite(const void* Data, uint64 Size, uint64 Count, ImFileHandle Fil
 
 namespace ImGui
 {
-	// Pack ImGui 32-bit colors so they're bit compatible with FColor
+	/// Pack ImGui 32-bit colors so they're bit compatible with FColor
 	inline constexpr uint32 ImCol32RShift = offsetof(FColor, R) * 8;
 	inline constexpr uint32 ImCol32GShift = offsetof(FColor, G) * 8;
 	inline constexpr uint32 ImCol32BShift = offsetof(FColor, B) * 8;
 	inline constexpr uint32 ImCol32AShift = offsetof(FColor, A) * 8;
 	inline constexpr uint32 ImCol32AMask = (0xFF << ImCol32AShift);
 	
-	/// Helper to safely scope ImGui drawing to a specific context; in most cases you should
+	/// @brief Helper to safely scope ImGui drawing to a specific context; in most cases you should
 	/// use the default constructor to switch to the current game, editor, or PIE context:
 	/// @code
 	///	ImGui::FScopedContext ScopedContext;
@@ -94,13 +94,13 @@ namespace ImGui
 		UE_NODISCARD_CTOR explicit FScopedContext(const TSharedPtr<FImGuiContext>& InContext);
 		~FScopedContext();
 
-		/// Returns true if the underlying ImGui context is ready for drawing
+		/// @brief Returns true if the underlying ImGui context is ready for drawing
 		explicit operator bool() const;
 
-		/// Returns true if the managed ImGui context is valid
+		/// @brief Returns true if the managed ImGui context is valid
 		bool IsValid() const;
 
-		/// Access to the managed ImGui context
+		/// @brief Access to the managed ImGui context
 		FImGuiContext* operator->() const;
 
 	private:

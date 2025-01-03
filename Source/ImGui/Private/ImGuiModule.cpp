@@ -45,6 +45,11 @@ FImGuiModule& FImGuiModule::Get()
 	return Module;
 }
 
+TSharedPtr<FImGuiContext> FImGuiModule::FindSessionContext(const int32 PieSessionId)
+{
+	return SessionContexts.FindRef(PieSessionId);
+}
+
 TSharedPtr<FImGuiContext> FImGuiModule::FindOrCreateSessionContext(const int32 PieSessionId)
 {
 	TSharedPtr<FImGuiContext> Context = SessionContexts.FindRef(PieSessionId);

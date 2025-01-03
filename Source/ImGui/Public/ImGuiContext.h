@@ -48,74 +48,89 @@ class IMGUI_API FImGuiContext : public TSharedFromThis<FImGuiContext>
 {
 public:
 	
-	/// Creates a managed ImGui context
+	/// @brief Creates a managed ImGui context
 	static TSharedRef<FImGuiContext> Create();
 
-	/// Returns an existing managed ImGui context
+	/// @brief Returns an existing managed ImGui context
 	static TSharedPtr<FImGuiContext> Get(const ImGuiContext* Context);
 
 	~FImGuiContext();
 
-	/// Begins a new frame
+	/// @brief Begins a new frame
 	void BeginFrame();
 
-	/// Ends the current frame
+	/// @brief Ends the current frame
 	void EndFrame();
 
-	/// Listens for remote connections
+	/// @brief Listens for remote connections
 	bool Listen(int16 Port);
 
-	/// Connects to a remote host
+	/// @brief Connects to a remote host
 	bool Connect(const FString& Host, int16 Port);
 
-	/// Closes all remote connections
+	/// @brief Closes all remote connections
 	void Disconnect();
 
-	/// Set's this context's ImGui input state.
+	/// @brief Set's this context's ImGui input state.
 	/// @param bEnableInput Enable/disable the input.
 	/// @param bFlushInput Flush/Reset all ImGui input states if the input state has changed?
 	void SetInputEnabled(bool bEnableInput, bool bFlushInput = true);
 
-	/// Returns true if input is enabled.
+	/// @brief Returns true if input is enabled.
 	/// @note This does check other flags other than bIsInputEnabled.
 	bool IsInputEnabled() const;
 
-	/// Flush any internally tracked input states for ImGui IO.
+	/// @brief Flush any internally tracked input states for ImGui IO.
 	void FlushInput();
 
-	/// Add new input whitelist.
+	/// @brief Set this context's main viewport to allow input passthrough.
+	void SetInputMousePassthrough(bool bPassthrough);
+
+	/// @brief Set this context's main viewport to allow keyboard passthrough.
+	void SetInputKeyboardPassthrough(bool bPassthrough);
+
+	/// @brief Can the main viewport allow mouse input passthrough to the game viewport.
+	bool CanMousePassthrough() const;
+
+	/// @brief Can the main viewport allow keyboard input passthrough to the game viewport.
+	bool CanKeyboardPassthrough() const;
+
+	/// @brief Add new input whitelist.
 	/// @note Remember to remove it when no longer needed!
 	/// @note Whitelist for keys, if any are registered at-all only input in the whitelists will be processed.
 	/// Everything else will be consumed and ignored.
 	void AddInputWhitelist(const FString& ContextID, const TArray<FKey>& ContextKeys);
 
-	/// Remove new input whitelist.
+	/// @brief Remove new input whitelist.
 	void RemoveInputWhitelist(const FString& ContextID);
 
-	/// Get active input whitelists.
+	/// @brief Get active input whitelists.
 	const TMap<FString, FImGuiInputWhitelist>& GetInputWhitelists() const;
 
-	/// Get the ImGui config file path for this context.
+	/// @brief Get the ImGui config file path for this context.
 	FString GetImGuiConfigPath() const;
 
-	/// Get the ImGui log file path for this context.
+	/// @brief Get the ImGui log file path for this context.
 	FString GetImGuiLogPath() const;
 	
 #if WITH_ENGINE
-	/// Returns the engines game viewport.
+	/// @brief Returns the engines game viewport.
 	UGameViewportClient* GetGameViewport() const;
 	
-	/// Returns local players controller using the cached game viewport.
+	/// @brief Returns local players controller using the cached game viewport.
 	APlayerController* GetPlayerControllerFromViewport() const;
 #endif
+
+	/// @brief Returns this contexts main viewport widget.
+	TSharedPtr<SWidget> GetMainViewportWidget() const;
 	
-	/// Returns delegate called for this context when input is enabled/disabled.
+	/// @brief Returns delegate called for this context when input is enabled/disabled.
 	FImGuiStateChangedEvent& GetInputStateChangedEvent();
 
-	/// Access to the underlying ImGui context
+	/// @brief Access to the underlying ImGui context
 	operator ImGuiContext*() const;
 
-	/// Access to the underlying ImPlot context
+	/// @brief Access to the underlying ImPlot context
 	operator ImPlotContext*() const;
 
 private:
@@ -133,6 +148,9 @@ private:
 	TArray<char> ClipboardBuffer;
 	
 	bool bIsInputEnabled = false;
+	bool bInputMousePassthrough = false;
+	bool bInputKeyboardPassthrough = false;
+	
 	bool bIsRemote = false;
 	bool bSlateThrottleDisabled = false;
 	

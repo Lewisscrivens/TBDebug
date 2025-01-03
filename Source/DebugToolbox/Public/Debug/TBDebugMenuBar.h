@@ -6,8 +6,8 @@
 
 #include <InstancedStruct.h>
 
-#include "Debug/Menu/TBMenuDataTypes.h"
-#include "Debug/Utils/TBDebugSearchBar.h"
+#include "Types/TBDebugMenuTypes.h"
+#include "Widgets/TBDebugSearchBar.h"
 
 #include "TBDebugMenuBar.generated.h"
 

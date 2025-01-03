@@ -99,6 +99,7 @@ static void ImGui_CreateWindow(ImGuiViewport* Viewport)
 			.UseOSWindowBorder(false)
 			[
 				SAssignNew(ViewportData->Overlay, SImGuiOverlay)
+				.MainViewport(false)
 				.Context(FImGuiContext::Get(ImGui::GetCurrentContext()))
 			];
 
@@ -124,7 +125,7 @@ static void ImGui_DestroyWindow(ImGuiViewport* Viewport)
 				Window->RequestDestroyWindow();
 			}
 		}
-
+		
 		Viewport->PlatformUserData = nullptr;
 		delete ViewportData;
 	}
@@ -406,7 +407,7 @@ void FImGuiContext::Initialize()
 	if (FSlateApplication::IsInitialized())
 	{
 		FSlateApplication& SlateApp = FSlateApplication::Get();
-
+		
 		// Enable multi-viewports support for Slate applications
 		IO.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 		
@@ -560,6 +561,26 @@ void FImGuiContext::FlushInput()
 	IO.ClearInputMouse();
 }
 
+void FImGuiContext::SetInputMousePassthrough(bool bPassthrough)
+{
+	bInputMousePassthrough = bPassthrough;
+}
+
+void FImGuiContext::SetInputKeyboardPassthrough(bool bPassthrough)
+{
+	bInputKeyboardPassthrough = bPassthrough;
+}
+
+bool FImGuiContext::CanMousePassthrough() const
+{
+	return bInputMousePassthrough;
+}
+
+bool FImGuiContext::CanKeyboardPassthrough() const
+{
+	return bInputKeyboardPassthrough;
+}
+
 void FImGuiContext::AddInputWhitelist(const FString& ContextID, const TArray<FKey>& ContextKeys)
 {
 	InputWhitelists.Add(ContextID, ContextKeys);
@@ -633,6 +654,19 @@ APlayerController* FImGuiContext::GetPlayerControllerFromViewport() const
 	return CurrentWorld->GetFirstPlayerController();
 }
 #endif
+
+TSharedPtr<SWidget> FImGuiContext::GetMainViewportWidget() const
+{
+	if (const FImGuiViewportData* MainViewportData = FImGuiViewportData::GetOrCreate(ImGui::GetMainViewport()))
+	{
+		if (MainViewportData->Overlay.IsValid())
+		{
+			return MainViewportData->Overlay.Pin();
+		}
+	}
+
+	return nullptr;
+}
 
 FImGuiStateChangedEvent& FImGuiContext::GetInputStateChangedEvent()
 {

@@ -4,7 +4,7 @@
 
 #include <InstancedStruct.h>
 
-#include "TBMenuDataTypes.generated.h"
+#include "TBDebugMenuTypes.generated.h"
 
 class UTBDebugWindow_Base;
 

@@ -59,7 +59,10 @@ class SImGuiOverlay : public SLeafWidget
 {
 public:
 
-	SLATE_BEGIN_ARGS(SImGuiOverlay) {}
+	SLATE_BEGIN_ARGS(SImGuiOverlay)
+		: _MainViewport(true)
+	{}
+		SLATE_ATTRIBUTE(bool, MainViewport)
 		SLATE_ARGUMENT(TSharedPtr<FImGuiContext>, Context);
 	SLATE_END_ARGS()
 
@@ -97,18 +100,28 @@ protected:
 	/// @brief Ran when this overlays context ImGui input is enabled/disabled.
 	void OnInputStateChangedEvent(bool bInputEnabled);
 
+	/// @brief Handle any Key event and pass it through to the ImGui input layer.
 	FReply HandleKeyEvent(const FKeyEvent& Event, bool bKeyDown);
+	
+	/// @brief Handle any Mouse Button event and pass it through to the ImGui input layer.
 	FReply HandleMouseButtonEvent(const FPointerEvent& Event, bool bKeyDown);
 
-	/// Should an input event be handled by ImGui?
+	/// @brief Should an input event be handled by ImGui?
 	bool ShouldHandleKeyEvent(const FKeyEvent& KeyEvent) const;
 
-	/// Should an input event be consumed and ignored?
+	/// @brief Should an input event be consumed and ignored?
 	bool ShouldConsumeAndIgnoreKey(const FKey& Key) const;
+
+	/// @brief Should input from the keyboard be marked unhandled and passed through the widget?
+	bool ShouldPassthroughKeyboardInput() const;
+
+	/// @brief Should input from the mouse be marked unhandled and passed through the widget?
+	bool ShouldPassthroughMouseInput() const;
 	
 private:
 	
 	TSharedPtr<FImGuiContext> Context = nullptr;
 	FImGuiDrawData DrawData;
 	FDelegateHandle InputModeUpdated;
+	bool bMainViewport = false;
 };

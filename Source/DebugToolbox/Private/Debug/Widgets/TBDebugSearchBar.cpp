@@ -1,6 +1,6 @@
 // Copyright Lewis Scrivens. All Rights Reserved.
 
-#include "Debug/Utils/TBDebugSearchBar.h"
+#include "Debug/Widgets/TBDebugSearchBar.h"
 
 #include <imgui.h>
 #include <imgui_internal.h>

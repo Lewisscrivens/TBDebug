@@ -12,6 +12,9 @@
 #include <Engine/GameViewportClient.h>
 #include <GameplayTagsManager.h>
 
+#include <ImGuiModule.h>
+
+#include "ImGuiContext.h"
 #include "Debug/TBDebugSubsystems.h"
 
 UGameInstance* UTBDebugImGuiLibrary::GetGameInstance()
@@ -142,6 +145,20 @@ UTBDebugMenuBar* UTBDebugImGuiLibrary::GetMenuBar()
 	}
 
 	return DebugSubsystem->GetMenuBar();
+}
+
+TSharedPtr<SWidget> UTBDebugImGuiLibrary::GetMainViewportWidget()
+{
+	if (FImGuiModule* const ImGuiModule = FModuleManager::GetModulePtr<FImGuiModule>("ImGui"))
+	{
+		TSharedPtr<FImGuiContext> ImGuiSessionContext = ImGuiModule->FindSessionContext();
+		if (ImGuiSessionContext.IsValid())
+		{
+			return ImGuiSessionContext->GetMainViewportWidget();
+		}
+	}
+
+	return nullptr;
 }
 
 bool UTBDebugImGuiLibrary::IsStandalone()

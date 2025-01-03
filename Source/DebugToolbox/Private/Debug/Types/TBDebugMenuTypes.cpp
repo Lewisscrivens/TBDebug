@@ -1,6 +1,6 @@
 // Copyright Lewis Scrivens. All Rights Reserved.
 
-#include "Debug/Menu/TBMenuDataTypes.h"
+#include "Debug/Types/TBDebugMenuTypes.h"
 
 #include <imgui.h>
 #include <imgui_internal.h>

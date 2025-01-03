@@ -9,13 +9,14 @@
 #include <imgui.h>
 #include <ImGuiContext.h>
 
-#include "Debug/Menu/TBDebugMenuBar.h"
+#include "Debug/TBDebugMenuBar.h"
 #include "Debug/TBDebugSettings.h"
 #include "Debug/TBDebugThemeManager.h"
 #include "Debug/TBDebugLayoutManager.h"
 #include "Debug/TBDebugWindowManager.h"
 #include "Debug/Library/TBDebugImGuiLibrary.h"
 #include "Debug/TBDebugServerLiaison.h"
+#include "Debug/Types/TBDebugInputTypes.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogDebugSubsystem, Log, All);
 
@@ -127,7 +128,7 @@ void UTBDebugSubsystem::InitialiseImGuiViewport()
 	{
 		return;
 	}
-
+	
 	MenuBar = NewObject<UTBDebugMenuBar>(this);
 	checkf(IsValid(MenuBar), TEXT("Failed to create menu bar!"));
 	
@@ -147,7 +148,7 @@ void UTBDebugSubsystem::InitialiseImGuiViewport()
 	LayoutManager = NewObject<UTBDebugLayoutManager>(this);
 	checkf(IsValid(LayoutManager), TEXT("Failed to create layout manager!"));
 	LayoutManager->Initialise();
-
+	
 	bInitialised = true;
 }
 
@@ -191,6 +192,12 @@ void UTBDebugSubsystem::Tick(float DeltaTime)
 	if (!ScopedContext)
 	{
 		return;
+	}
+
+	if (bFirstDraw)
+	{
+		ApplyConfig();
+		bFirstDraw = false;
 	}
 
 	LayoutManager->UpdateLayout();
@@ -335,6 +342,18 @@ const FTBDebugUserSettings& UTBDebugSubsystem::GetDebugUserSettings() const
 	return DebugUserSettings;
 }
 
+void UTBDebugSubsystem::ApplyConfig()
+{
+	const ImGui::FScopedContext ScopedContext;
+	if (!ScopedContext)
+	{
+		return;
+	}
+
+	ScopedContext->SetInputMousePassthrough(DebugUserSettings.bMousePassthrough);
+	ScopedContext->SetInputKeyboardPassthrough(DebugUserSettings.bKeyboardPassthrough);
+}
+
 void UTBDebugSubsystem::DrawDebugUserSettings()
 {
 	bool bModified = false;
@@ -373,13 +392,44 @@ void UTBDebugSubsystem::DrawDebugUserSettings()
 		{
 			bModified = true;
 		}
+
+		ImGui::TableNextRow();
+		ImGui::TableNextColumn();
+
+		ImGui::Text("Keyboard Passthrough");
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip))
+		{
+			ImGui::SetTooltip("Pass keyboard input through the game viewport\nif ImGui doesn't need it.");
+		}
 		
+		ImGui::TableNextColumn();
+		if (ImGui::Checkbox("##KeyboardPassthrough", &DebugUserSettings.bKeyboardPassthrough))
+		{
+			bModified = true;
+		}
+
+		ImGui::TableNextRow();
+		ImGui::TableNextColumn();
+
+		ImGui::Text("Mouse Passthrough");
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip))
+		{
+			ImGui::SetTooltip("Pass mouse input through the game viewport\nif ImGui doesn't need it.");
+		}
+		
+		ImGui::TableNextColumn();
+		if (ImGui::Checkbox("##MousePassthrough", &DebugUserSettings.bMousePassthrough))
+		{
+			bModified = true;
+		}
+
 		ImGui::EndTable();
 	}
 	
 	if (bModified)
 	{
 		SaveConfig();
+		ApplyConfig();
 	}
 }
 
@@ -517,19 +567,8 @@ UPlayerInput* UTBDebugLocalPlayerSubsystem::GetPlayerInput() const
 
 void UTBDebugLocalPlayerSubsystem::SetDebugInputEnabled(bool bEnabled)
 {
-	ULocalPlayer* const LocalPlayer = GetLocalPlayer();
-	if (!ensureMsgf(IsValid(LocalPlayer), TEXT("No local player!? Cannot enable debug input!")))
-	{
-		return;
-	}
-	
-	APlayerController* const PlayerController = LocalPlayer->PlayerController;
-	if (!ensureMsgf(IsValid(PlayerController), TEXT("No local player controller!? Cannot enable input!")))
-	{
-		return;
-	}
-
-	if (!ensureAlwaysMsgf(GEngine && GEngine->GameViewport, TEXT("No game viewport!? Cannot enable input!")))
+	APlayerController* const PlayerController = GetPlayerController();
+	if (!ensureMsgf(IsValid(PlayerController), TEXT("No local player controller!? Cannot modify debug input!")))
 	{
 		return;
 	}
@@ -539,13 +578,12 @@ void UTBDebugLocalPlayerSubsystem::SetDebugInputEnabled(bool bEnabled)
 	{
 		bWasCursorVisible = PlayerController->ShouldShowMouseCursor();
 		PlayerController->SetShowMouseCursor(true);
-		LocalPlayer->GetSlateOperations().ReleaseMouseLock().ReleaseMouseCapture();
+		PlayerController->SetInputMode(FInputModeImGui());
 	}
 	else
 	{
 		PlayerController->SetShowMouseCursor(bWasCursorVisible);
-		LocalPlayer->GetSlateOperations().CaptureMouse(GEngine->GameViewport->GetGameViewportWidget().ToSharedRef());
-		LocalPlayer->GetSlateOperations().LockMouseToWidget(GEngine->GameViewport->GetGameViewportWidget().ToSharedRef());
+		PlayerController->SetInputMode(FInputModeGameOnly());
 		bWasCursorVisible = false;
 	}
 }

@@ -1,6 +1,6 @@
 // Copyright Lewis Scrivens. All Rights Reserved.
 
-#include "Debug/Menu/TBDebugMenuBar.h"
+#include "Debug/TBDebugMenuBar.h"
 
 #include <imgui.h>
 

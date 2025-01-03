@@ -2,6 +2,8 @@
 
 #include "Debug/Windows/Engine/TBDebugWindow_Collision.h"
 
+#include <Engine/OverlapResult.h>
+
 #include <imgui.h>
 
 #include "Debug/Library/TBDebugImGuiLibrary.h"

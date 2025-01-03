@@ -4,7 +4,7 @@
 
 #include "TBDebugComponent_Base.h"
 
-#include "Debug/Utils/TBDebugSearchBar.h"
+#include "Debug/Widgets/TBDebugSearchBar.h"
 
 #include "TBDebugComponent_ObjectSelector.generated.h"
 
