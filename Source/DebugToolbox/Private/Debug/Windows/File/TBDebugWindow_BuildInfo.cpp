@@ -21,36 +21,31 @@ void UTBDebugWindow_BuildInfo::DrawWindowContents()
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.4f);
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.6f);
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 		
 		ImGui::Text("Build Configuration");
 		ImGui::TableNextColumn();
 		ImGui::Text(TCHAR_TO_ANSI(LexToString(FApp::GetBuildConfiguration())));
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 
 		ImGui::Text("Build Target");
 		ImGui::TableNextColumn();
 		ImGui::Text(TCHAR_TO_ANSI(LexToString(FApp::GetBuildTargetType())));
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 
 		ImGui::Text("Build Version");
 		ImGui::TableNextColumn();
 		ImGui::Text(TCHAR_TO_ANSI(FApp::GetBuildVersion()));
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 		
 		ImGui::Text("Build URL");
 		ImGui::TableNextColumn();
 		ImGui::Text(TCHAR_TO_ANSI(FApp::GetBuildURL()));
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 
 		ImGui::Text("Build Date");
 		ImGui::TableNextColumn();

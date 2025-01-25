@@ -4,14 +4,17 @@
 
 #include <imgui.h>
 
-#include "imgui_internal.h"
-#include "Debug/TBDebugSubsystems.h"
 #include "Debug/TBDebugWindowManager.h"
 #include "Debug/Components/TBDebugComponent_Base.h"
 
-void UTBDebugWindow_Base::Initialise(float InstanceID)
+void UTBDebugWindow_Base::Initialise(float InstanceID, const TOptional<FTBDebugWindowSettings> WindowParams)
 {
 	WindowID = WindowSettings.WindowTitle + "##" + FString::FromInt(InstanceID);
+
+	if (WindowParams.IsSet())
+	{
+		WindowSettings = WindowParams.GetValue();
+	}
 }
 
 void UTBDebugWindow_Base::TickWindow()
@@ -62,9 +65,24 @@ void UTBDebugWindow_Base::DrawWindow()
 	{
 		WindowFlags |= ImGuiWindowFlags_MenuBar;
 	}
+
+	if (bWantsFocus)
+	{
+		ImGui::SetNextWindowFocus();
+		bWantsFocus = false;
+	}
 	
 	if (ImGui::Begin(TCHAR_TO_ANSI(*WindowID), &bWindowOpen, WindowFlags))
 	{
+		if (WindowSettings.bEnableMenuBar)
+		{
+			if (ImGui::BeginMenuBar())
+			{
+				DrawMenuBar();
+				ImGui::EndMenuBar();
+			}
+		}
+		
 		DrawWindowContents();
 	}
 
@@ -122,6 +140,11 @@ void UTBDebugWindow_Base::RemoveDebugComponent(UTBDebugComponent_Base* DebugComp
 	{
 		DebugComponents.Remove(DebugComponent);
 	}
+}
+
+void UTBDebugWindow_Base::FocusWindow()
+{
+	bWantsFocus = true;
 }
 
 const FTBDebugWindowSettings& UTBDebugWindow_Base::GetWindowSettings() const

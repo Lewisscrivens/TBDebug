@@ -8,7 +8,7 @@
 
 #include "ImGuiContext.h"
 #include "SImGuiOverlay.h"
-#include "Fonts/FontAwesomeIcons.h"
+#include "Fonts/FontAwesomeHelpers.h"
 
 FColor ImGui::ToFColor(const uint32 Color)
 {
@@ -216,14 +216,27 @@ void ImGui::TextSelectable(const char* InText)
 	PopStyleVar();
 }
 
-void ImGui::TextCopy(const char* InText)
+void ImGui::TextCopy(const char* InText, ...)
 {
-	Text(InText);
+	va_list Args;
+	va_start(Args, InText);
+	TextV(InText, Args);
+	va_end(Args);
+	
 	SameLine();
 	if (Button(ICON_FA_COPY))
 	{
 		FPlatformApplicationMisc::ClipboardCopy(ANSI_TO_TCHAR(InText));
 	}
+}
+
+void ImGui::TextAligned(const char* InText, ...)
+{
+	AlignTextToFramePadding();
+	va_list Args;
+	va_start(Args, InText);
+	TextV(InText, Args);
+	va_end(Args);
 }
 
 bool ImGui::CheckboxButton(const char* InText, bool& bChecked)
@@ -271,6 +284,59 @@ bool ImGui::CheckboxSelectable(const char* InText, bool& bCheckedState)
 	return bPressed;
 }
 
+bool ImGui::FColorEdit(const char* InLabel, FColor& OutColor, ImGuiColorEditFlags InFlags)
+{
+	FLinearColor LinearColor = OutColor;
+	
+	const bool bEdited = ColorEdit4(InLabel, &LinearColor.R, InFlags | ImGuiColorEditFlags_Uint8);
+	if (bEdited)
+	{
+		OutColor = LinearColor.ToFColor(true);
+	}
+	
+	return bEdited;
+}
+
+bool ImGui::FLinearColorEdit(const char* InLabel, FLinearColor& OutColor, ImGuiColorEditFlags InFlags)
+{
+	return ColorEdit4(InLabel, &OutColor.R, InFlags | ImGuiColorEditFlags_Uint8);
+}
+
+bool ImGui::DragDouble(const char* InLabel, double* OutValue, float InSpeed, double InMin, double InMax, const char* InFormat, ImGuiSliderFlags flags)
+{
+	return DragScalar(InLabel, ImGuiDataType_Double, OutValue, InSpeed, &InMin, &InMax, InFormat, flags);
+}
+
+void ImGui::HoveredTooltip(const char* InText, ...)
+{
+	if (IsItemHovered(ImGuiHoveredFlags_ForTooltip))
+	{
+		if (BeginTooltipEx(ImGuiTooltipFlags_OverridePrevious, ImGuiWindowFlags_NoFocusOnAppearing))
+		{
+			va_list Args;
+			va_start(Args, InText);
+			TextV(InText, Args);
+			va_end(Args);
+			EndTooltip();
+		}
+	}
+}
+
+void ImGui::HoveredTooltipEx(ImGuiHoveredFlags Flags, const char* InText, ...)
+{
+	if (IsItemHovered(Flags))
+	{
+		if (BeginTooltipEx(ImGuiTooltipFlags_OverridePrevious, ImGuiWindowFlags_NoFocusOnAppearing))
+		{
+			va_list Args;
+			va_start(Args, InText);
+			TextV(InText, Args);
+			va_end(Args);
+			EndTooltip();
+		}
+	}
+}
+
 int ImGui::InputTextFilter_UnrealFileSystemTypes(ImGuiInputTextCallbackData* InData)
 {
 	const FString RestrictedChars = FPaths::GetInvalidFileSystemChars();
@@ -286,6 +352,20 @@ int ImGui::InputTextFilter_UnrealFileSystemTypes(ImGuiInputTextCallbackData* InD
 void ImGui::SetNextItemSpan()
 {
 	SetNextItemWidth(GetContentRegionAvail().x);
+}
+
+bool ImGui::TableNextRowFirstColumn()
+{
+	ImGuiContext& g = *GImGui;
+	ImGuiTable* CurrentTable = g.CurrentTable;
+	if (!CurrentTable)
+	{
+		return false;
+	}
+	
+	TableNextRow();
+	TableBeginCell(CurrentTable, 0);
+	return true;
 }
 
 FVector2f ImGui::GetScreenSpaceAbsolutePosition()

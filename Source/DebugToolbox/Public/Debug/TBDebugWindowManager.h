@@ -4,14 +4,14 @@
 
 #include <UObject/Object.h>
 
+#include "Debug/Windows/TBDebugWindow_Base.h"
+
 #include "TBDebugWindowManager.generated.h"
 
 DECLARE_MULTICAST_DELEGATE(FTBDebugWindowEvent);
 
 DECLARE_DELEGATE_OneParam(FTBDebugWindowRequestEvent, UTBDebugWindow_Base* /* Window */);
 DECLARE_DELEGATE_OneParam(FTBDebugWindowsRequestEvent, TArray<UTBDebugWindow_Base*> /* Windows */);
-
-class UTBDebugWindow_Base;
 
 USTRUCT()
 struct FTBDebugCreateWindowRequest
@@ -20,6 +20,8 @@ struct FTBDebugCreateWindowRequest
 	
 	UPROPERTY(Transient)
 	TSubclassOf<UTBDebugWindow_Base> WindowClass = nullptr;
+
+	TOptional<FTBDebugWindowSettings> WindowSettings = {};
 	
 	FTBDebugWindowRequestEvent Callback;
 };
@@ -51,10 +53,10 @@ public:
 	/// @brief Open an instance of the debug window class.
 	/// @note DO NOT USE THIS WITHIN WINDOW DRAW CODE. (It will error due to modifying the window count during the draw loop)
 	/// Instead use RequestWindow and use the callback to react to the window opening if need-be.
-	UTBDebugWindow_Base* CreateWindow(const TSubclassOf<UTBDebugWindow_Base>& CreateWindowClass);
+	UTBDebugWindow_Base* TryCreateWindow(const TSubclassOf<UTBDebugWindow_Base>& CreateWindowClass, const TOptional<FTBDebugWindowSettings> WindowParams = {});
 	
 	/// @brief Will open an instance of the debug window class at the start of the debug tick.
-	void RequestCreateWindow(const TSubclassOf<UTBDebugWindow_Base>& CreateWindowClass, FTBDebugWindowRequestEvent Callback = FTBDebugWindowRequestEvent());
+	void RequestCreateWindow(const TSubclassOf<UTBDebugWindow_Base>& CreateWindowClass, const TOptional<FTBDebugWindowSettings> WindowParams = {}, FTBDebugWindowRequestEvent Callback = FTBDebugWindowRequestEvent());
 
 	/// @brief Will open instanced of the debug window classes at the start of debug tick. 
 	void RequestCreateWindows(const TArray<TSubclassOf<UTBDebugWindow_Base>>& CreateWindowClasses, FTBDebugWindowsRequestEvent Callback = FTBDebugWindowsRequestEvent());
@@ -81,6 +83,16 @@ public:
 	/// @brief Return array containing all open window instances.
 	const TArray<UTBDebugWindow_Base*>& GetOpenWindows() const;
 
+	/// @brief Return a debug window of the give class type.
+	/// @note WindowID is the registered ImGui window name, if left blank it will return the first instance of the windows class type if it exists.
+	UTBDebugWindow_Base* FindWindow(const TSubclassOf<UTBDebugWindow_Base>& WindowClass, const FString& WindowID = "");
+
+	/// @brief Return a list of debug windows of the give class type.
+	TArray<UTBDebugWindow_Base*> FindWindows(const TSubclassOf<UTBDebugWindow_Base>& WindowClass);
+
+	/// @brief Return the number of windows that exist of the given class type.
+	int32 NumberOfWindows(const TSubclassOf<UTBDebugWindow_Base>& WindowClass) const;
+	
 	/// Broadcasts on tick right before debug windows are drawn to the screen.
 	/// @note Only runs when the debugger is enabled/visible.
 	FTBDebugWindowEvent OnPreDraw;

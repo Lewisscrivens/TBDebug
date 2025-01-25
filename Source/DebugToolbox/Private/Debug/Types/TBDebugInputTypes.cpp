@@ -2,7 +2,7 @@
 
 #include "Debug/Types/TBDebugInputTypes.h"
 
-#include "Debug/Library/TBDebugImGuiLibrary.h"
+#include "Debug/Library/TBDebugLibrary.h"
 
 #if UE_ENABLE_DEBUG_DRAWING
 const FString& FInputModeImGui::GetDebugDisplayName() const
@@ -14,7 +14,7 @@ const FString& FInputModeImGui::GetDebugDisplayName() const
 
 void FInputModeImGui::ApplyInputMode(FReply& SlateOperations, UGameViewportClient& GameViewportClient) const
 {
-	TSharedPtr<SWidget> ImGuiMainViewportWidget = UTBDebugImGuiLibrary::GetMainViewportWidget();
+	TSharedPtr<SWidget> ImGuiMainViewportWidget = UTBDebugLibrary::GetMainViewportWidget();
 	if (ImGuiMainViewportWidget.IsValid())
 	{
 		SlateOperations.SetUserFocus(ImGuiMainViewportWidget.ToSharedRef());

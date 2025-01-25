@@ -3,9 +3,9 @@
 #include "Debug/Components/TBDebugComponent_Graph.h"
 
 #include <imgui.h>
-#include <Fonts/FontAwesomeIcons.h>
+#include <Fonts/FontAwesomeHelpers.h>
 
-#include "Debug/Library/TBDebugImGuiLibrary.h"
+#include "Debug/Library/TBDebugLibrary.h"
 
 // #TODO Add CSV output/input options for graphs
 
@@ -155,7 +155,7 @@ void FTBDebugPlot_Line::Reset()
 
 void FTBDebugPlot_Timeline::AddValue(float Value)
 {
-	AddPoint(FVector2D(UTBDebugImGuiLibrary::GetWorldTimeSeconds(), Value));
+	AddPoint(FVector2D(UTBDebugLibrary::GetWorldTimeSeconds(), Value));
 }
 
 void FTBDebugPlot_Scatter::DrawPlot()
@@ -177,7 +177,7 @@ void UTBDebugComponent_Graph::Tick()
 	{
 		case ETBDebugTimelineMode::TimelineSeconds:
 		{
-			const float CurrentTimeSeconds = UTBDebugImGuiLibrary::GetWorldTimeSeconds();
+			const float CurrentTimeSeconds = UTBDebugLibrary::GetWorldTimeSeconds();
 			XAxisSettings.AxisOffset = CurrentTimeSeconds > XAxisSettings.AxisMax ? CurrentTimeSeconds - XAxisSettings.AxisMax : 0.0f;
 		}
 		break;
@@ -257,8 +257,7 @@ void UTBDebugComponent_Graph::Draw()
 							continue;
 						}
 
-						ImGui::TableNextRow();
-						ImGui::TableNextColumn();
+						ImGui::TableNextRowFirstColumn();
 
 						FTBDebugPlotBase& PlotBase = PlotPair.Value.GetMutable<FTBDebugPlotBase>();
 						PlotBase.DrawAverageValue();
@@ -284,8 +283,7 @@ void UTBDebugComponent_Graph::Draw()
 							continue;
 						}
 
-						ImGui::TableNextRow();
-						ImGui::TableNextColumn();
+						ImGui::TableNextRowFirstColumn();
 
 						FTBDebugPlotBase& PlotBase = PlotPair.Value.GetMutable<FTBDebugPlotBase>();
 						PlotBase.DrawLatestValue();

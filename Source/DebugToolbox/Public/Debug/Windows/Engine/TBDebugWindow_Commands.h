@@ -32,6 +32,7 @@ public:
 
 	/// Begin UTBDebugWindow Override
 	virtual void OnWindowCreated() override;
+	virtual void DrawMenuBar() override;
 	virtual void DrawWindowContents() override;
 	/// End UTBDebugWindow Override
 

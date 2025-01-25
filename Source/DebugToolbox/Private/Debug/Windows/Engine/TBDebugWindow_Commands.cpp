@@ -11,7 +11,7 @@
 #include <Engine/LevelScriptActor.h>
 #include <Misc/DefaultValueHelper.h>
 
-#include <Fonts/FontAwesomeIcons.h>
+#include <Fonts/FontAwesomeHelpers.h>
 #include <imgui.h>
 #include <imgui_internal.h>
 
@@ -184,29 +184,27 @@ void UTBDebugWindow_Commands::OnWindowCreated()
 	LoadConfig();
 }
 
+void UTBDebugWindow_Commands::DrawMenuBar()
+{
+	if (ImGui::BeginMenu("Options"))
+	{
+		ImGui::Text("ServerExec:");
+		ImGui::SameLine();
+		ImGui::Checkbox("##ServerExecCheckbox", &bServerExec);
+			
+		ImGui::EndMenu();
+	}
+
+	ImGui::SameLine();
+	ImGui::Dummy(ImVec2(1.0f, 0.0f));
+	ImGui::SameLine();
+		
+	ImGui::SetNextItemSpan();
+	SearchFilter.Draw();
+}
+
 void UTBDebugWindow_Commands::DrawWindowContents()
 {
-	if (ImGui::BeginMenuBar())
-	{
-		if (ImGui::BeginMenu("Options"))
-		{
-			ImGui::Text("ServerExec:");
-			ImGui::SameLine();
-			ImGui::Checkbox("##ServerExecCheckbox", &bServerExec);
-			
-			ImGui::EndMenu();
-		}
-
-		ImGui::SameLine();
-		ImGui::Dummy(ImVec2(1.0f, 0.0f));
-		ImGui::SameLine();
-		
-		ImGui::SetNextItemSpan();
-		SearchFilter.Draw();
-
-		ImGui::EndMenuBar();
-	}
-	
 	if (ImGui::BeginTabBar("##Commands"))
 	{
 		const FString SearchString = SearchFilter.ToString();
@@ -294,8 +292,7 @@ void UTBDebugWindow_Commands::DrawCommandList(const FString& SearchString, const
 					continue;
 				}
 
-				ImGui::TableNextRow();
-				ImGui::TableNextColumn();
+				ImGui::TableNextRowFirstColumn();
 				
 				const char* CommandKeyChar = TCHAR_TO_ANSI(*CommandKey);
 				ImGui::PushID(CommandKeyChar);
@@ -331,14 +328,7 @@ void UTBDebugWindow_Commands::DrawCommandList(const FString& SearchString, const
 
 				if (!DebugConsoleCommandData->Tooltip.IsEmpty())
 				{
-					if (ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip))
-					{
-						if (ImGui::BeginTooltipEx(ImGuiTooltipFlags_None, ImGuiWindowFlags_NoFocusOnAppearing))
-						{
-							ImGui::Text(TCHAR_TO_ANSI(*DebugConsoleCommandData->Tooltip));
-							ImGui::EndTooltip();
-						}
-					}
+					ImGui::HoveredTooltip(TCHAR_TO_ANSI(*DebugConsoleCommandData->Tooltip));
 				}
 			
 				ImGui::PopID();
@@ -412,8 +402,7 @@ void UTBDebugWindow_Commands::DrawVariableList(const FString& SearchString, cons
 					continue;
 				}
 
-				ImGui::TableNextRow();
-				ImGui::TableNextColumn();
+				ImGui::TableNextRowFirstColumn();
 				
 				const char* VariableKeyChar = TCHAR_TO_ANSI(*VariableKey);
 				ImGui::PushID(VariableKeyChar);

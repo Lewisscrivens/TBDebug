@@ -5,7 +5,7 @@
 #include <imgui.h>
 
 #include "Debug/TBDebugThemeManager.h"
-#include "Debug/Library/TBDebugImGuiLibrary.h"
+#include "Debug/Library/TBDebugLibrary.h"
 
 UTBDebugWindow_Theme::UTBDebugWindow_Theme()
 {
@@ -48,7 +48,7 @@ void UTBDebugWindow_Theme::DrawWindowContents()
 
 void UTBDebugWindow_Theme::OnWindowRemoved()
 {
-	UTBDebugThemeManager* const Themes = UTBDebugImGuiLibrary::GetThemeManager();
+	UTBDebugThemeManager* const Themes = UTBDebugLibrary::GetThemeManager();
 	if (!IsValid(Themes))
 	{
 		return;
@@ -59,7 +59,7 @@ void UTBDebugWindow_Theme::OnWindowRemoved()
 
 void UTBDebugWindow_Theme::DrawOptions()
 {
-	UTBDebugThemeManager* const Themes = UTBDebugImGuiLibrary::GetThemeManager();
+	UTBDebugThemeManager* const Themes = UTBDebugLibrary::GetThemeManager();
 	if (!IsValid(Themes))
 	{
 		return;
@@ -128,8 +128,7 @@ void UTBDebugWindow_Theme::DrawSizes()
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.4f);
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.6f);
 			
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 
 		ImGuiStyle& EditingImGuiStyle = ImGui::GetStyle();
 		
@@ -140,8 +139,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##Alpha", &EditingImGuiStyle.Alpha, 0.0f, 1.0f, "%.2f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 	
 		const FString DisabledAlphaText = "DisabledAlpha";
@@ -151,8 +150,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##DisabledAlpha", &EditingImGuiStyle.DisabledAlpha, 0.0f, 1.0f, "%.2f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+			
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString WindowPaddingText = "WindowPadding";
@@ -162,8 +161,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat2("##WindowPadding", (float*)&EditingImGuiStyle.WindowPadding, 0.0f, 20.0f, "%.0f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 	
 		const FString WindowRoundingText = "WindowRounding";
@@ -173,8 +172,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##WindowRounding", &EditingImGuiStyle.WindowRounding, 0.0f, 12.0f, "%.0f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 	
 		const FString WindowBorderSizeText = "WindowBorderSize";
@@ -184,8 +183,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##WindowBorderSize", &EditingImGuiStyle.WindowBorderSize, 0.0f, 1.0f, "%.2f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 	
 		const FString WindowMinSizeText = "WindowMinSize";
@@ -195,8 +194,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat2("##WindowMinSize", (float*)&EditingImGuiStyle.WindowMinSize, 0.0f, 100.0f, "%.0f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 
 		const FString WindowTitleAlignText = "WindowTitleAlign";
@@ -206,8 +205,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat2("##WindowTitleAlign", (float*)&EditingImGuiStyle.WindowTitleAlign, 0.0f, 1.0f, "%.2f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 	
 		const FString WindowMenuButtonPositionText = "WindowMenuButtonPosition";
@@ -217,8 +216,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::Combo("##WindowMenuButtonPosition", (int*)&EditingImGuiStyle.WindowMenuButtonPosition, "None\0Left\0Right\0Up\0Down");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 	
 		const FString ChildRoundingText = "ChildRounding";
@@ -228,8 +227,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##ChildRounding", &EditingImGuiStyle.ChildRounding, 0.0f, 12.0f, "%.0f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString ChildBorderSizeText = "ChildBorderSize";
@@ -239,8 +238,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##ChildBorderSize", &EditingImGuiStyle.ChildBorderSize, 0.0f, 1.0f, "%.2f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 	
 		const FString PopupRoundingText = "PopupRounding";
@@ -250,8 +249,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##PopupRounding", &EditingImGuiStyle.PopupRounding, 0.0f, 12.0f, "%.0f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString PopupBorderSizeText = "PopupBorderSize";
@@ -261,8 +260,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##PopupBorderSize", &EditingImGuiStyle.PopupBorderSize, 0.0f, 1.0f, "%.2f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString FramePaddingText = "FramePadding";
@@ -272,8 +271,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat2("##FramePadding", (float*)&EditingImGuiStyle.FramePadding, 0.0f, 20.0f, "%.0f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 	
 		const FString FrameRoundingText = "FrameRounding";
@@ -283,8 +282,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##FrameRounding", &EditingImGuiStyle.FrameRounding, 0.0f, 12.0f, "%.0f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString FrameBorderSizeText = "FrameBorderSize";
@@ -294,8 +293,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##FrameBorderSize", &EditingImGuiStyle.FrameBorderSize, 0.0f, 1.0f, "%.2f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString ItemSpacingText = "ItemSpacing";
@@ -305,8 +304,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat2("##ItemSpacing", (float*)&EditingImGuiStyle.ItemSpacing, 0.0f, 20.0f, "%.0f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString ItemInnerSpacingText = "ItemInnerSpacing";
@@ -316,8 +315,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat2("##ItemInnerSpacing", (float*)&EditingImGuiStyle.ItemInnerSpacing, 0.0f, 20.0f, "%.0f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString CellPaddingText = "CellPadding";
@@ -327,8 +326,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat2("##CellPadding", (float*)&EditingImGuiStyle.CellPadding, 0.0f, 20.0f, "%.0f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString IndentSpacingText = "IndentSpacing";
@@ -338,8 +337,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##IndentSpacing", &EditingImGuiStyle.IndentSpacing, 0.0f, 30.0f, "%.0f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString ColumnsMinSpacingText = "ColumnsMinSpacing";
@@ -349,8 +348,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##ColumnsMinSpacing", &EditingImGuiStyle.ColumnsMinSpacing, 0.0f, 30.0f, "%.0f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString ScrollbarSizeText = "ScrollbarSize";
@@ -360,8 +359,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##ScrollbarSize", &EditingImGuiStyle.ScrollbarSize, 1.0f, 20.0f, "%.0f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString ScrollbarRoundingText = "ScrollbarRounding";
@@ -371,8 +370,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##ScrollbarRounding", &EditingImGuiStyle.ScrollbarRounding, 0.0f, 12.0f, "%.0f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString GrabMinSizeText = "GrabMinSize";
@@ -382,8 +381,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##GrabMinSize", &EditingImGuiStyle.GrabMinSize, 1.0f, 20.0f, "%.0f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString GrabRoundingText = "GrabRounding";
@@ -393,8 +392,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##GrabRounding", &EditingImGuiStyle.GrabRounding, 0.0f, 12.0f, "%.0f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString TabRoundingText = "TabRounding";
@@ -404,8 +403,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##TabRounding", &EditingImGuiStyle.TabRounding, 0.0f, 12.0f, "%.0f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString TabBorderSizeText = "TabBorderSize";
@@ -415,8 +414,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##TabBorderSize", &EditingImGuiStyle.TabBorderSize, 0.0f, 1.0f, "%.2f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString TabMinWidthForCloseButtonText = "TabMinWidthForCloseButton";
@@ -426,8 +425,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat("##TabMinWidthForCloseButton", &EditingImGuiStyle.TabMinWidthForCloseButton, 0.0f, 20.0f, "%.0f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString ColorButtonPositionText = "ColorButtonPosition";
@@ -437,8 +436,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::Combo("##ColorButtonPosition", (int*)&EditingImGuiStyle.ColorButtonPosition, "Left\0Right\0");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString ButtonTextAlignText = "ButtonTextAlign";
@@ -448,8 +447,8 @@ void UTBDebugWindow_Theme::DrawSizes()
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemSpan();
 			ImGui::SliderFloat2("##ButtonTextAlign", (float*)&EditingImGuiStyle.ButtonTextAlign, 0.0f, 1.0f, "%.2f");
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+
+			ImGui::TableNextRowFirstColumn();
 		}
 		
 		const FString SelectableTextAlignText = "SelectableTextAlign";
@@ -486,8 +485,7 @@ void UTBDebugWindow_Theme::DrawColors()
 				continue;
 			}
 
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+			ImGui::TableNextRowFirstColumn();
 
 			ImGui::Text(ColorText);
 			ImGui::TableNextColumn();

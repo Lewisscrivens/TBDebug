@@ -14,6 +14,7 @@ UTBDebugWindow_Actor::UTBDebugWindow_Actor()
 	WindowSettings.MenuCategory = "Engine";
 	WindowSettings.WindowSize = FVector2D(600.0f, 600.0f);
 	WindowSettings.MenuTooltip = "Actor details panel";
+	WindowSettings.bAllowMultipleInstances = true;
 }
 
 void UTBDebugWindow_Actor::OnWindowCreated()

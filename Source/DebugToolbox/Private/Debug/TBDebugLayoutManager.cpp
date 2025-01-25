@@ -6,7 +6,7 @@
 
 #include "Debug/TBDebugMenuBar.h"
 #include "Debug/TBDebugWindowManager.h"
-#include "Debug/Library/TBDebugImGuiLibrary.h"
+#include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Types/TBDebugMenuTypes.h"
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
@@ -14,7 +14,7 @@ void UTBDebugLayoutManager::Initialise()
 {
 	LoadValidateConfig();
 
-	UTBDebugMenuBar* const MenuBar = UTBDebugImGuiLibrary::GetMenuBar();
+	UTBDebugMenuBar* const MenuBar = UTBDebugLibrary::GetMenuBar();
 	if (!ensureMsgf(IsValid(MenuBar), TEXT("No menu bar to register layout options?!")))
 	{
 		return;
@@ -115,7 +115,7 @@ void UTBDebugLayoutManager::UpdateLayout()
 
 void UTBDebugLayoutManager::SaveLayout(const FString& Name)
 {
-	UTBDebugWindowManager* const WindowManager = UTBDebugImGuiLibrary::GetWindowManager();
+	UTBDebugWindowManager* const WindowManager = UTBDebugLibrary::GetWindowManager();
 	if (!ensureMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot save window layout!")))
 	{
 		return;
@@ -142,7 +142,7 @@ void UTBDebugLayoutManager::SaveLayout(const FString& Name)
 
 void UTBDebugLayoutManager::LoadLayout(const FString& Name)
 {
-	UTBDebugWindowManager* const WindowManager = UTBDebugImGuiLibrary::GetWindowManager();
+	UTBDebugWindowManager* const WindowManager = UTBDebugLibrary::GetWindowManager();
 	if (!ensureMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot load window layout!")))
 	{
 		return;
@@ -203,14 +203,7 @@ bool UTBDebugLayoutManager::IsValidLayoutName(const FString& Name) const
 FString UTBDebugLayoutManager::GetLayoutConfigPath(const FString& Name) const
 {
 #if WITH_EDITOR
-	
-#if UE_VERSION_OLDER_THAN(5, 5, 0)
-	const int32 PieSessionId = GPlayInEditorID;
-#else
-	const int32 PieSessionId = UE::GetPlayInEditorID();
-#endif
-	
-	return ImGui::ConfigDir() / FString::Printf(TEXT("ImGui_%i_Layout_%s.ini"), PieSessionId, *Name);
+	return ImGui::ConfigDir() / FString::Printf(TEXT("ImGui_%i_Layout_%s.ini"), UE::GetPlayInEditorID(), *Name);
 #else
 	return ImGui::ConfigDir() / TEXT("ImGui_Layout.ini");
 #endif

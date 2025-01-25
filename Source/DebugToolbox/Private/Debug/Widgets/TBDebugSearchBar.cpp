@@ -111,13 +111,9 @@ FTBSearchBoxResult FTBDebugSearchBar::Draw(const FTBSearchBoxDropDownParams& Dro
 
 			if (ImGui::IsItemHovered())
 			{
-				if (Item.Tooltip.IsSet() && ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip))
+				if (Item.Tooltip.IsSet())
 				{
-					if (ImGui::BeginTooltipEx(ImGuiTooltipFlags_None, ImGuiWindowFlags_NoFocusOnAppearing))
-					{
-						ImGui::Text(TCHAR_TO_ANSI(*Item.Tooltip.GetValue()));
-						ImGui::EndTooltip();
-					}
+					ImGui::HoveredTooltip(TCHAR_TO_ANSI(*Item.Tooltip.GetValue()));
 				}
 				
 				bDropDownMouseHovered = true;

@@ -4,7 +4,7 @@
 
 #include <imgui.h>
 
-#include "Debug/Library/TBDebugImGuiLibrary.h"
+#include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Library/TBDebugWidgetLibrary.h"
 
 UTBDebugWindow_Client::UTBDebugWindow_Client()
@@ -18,7 +18,7 @@ UTBDebugWindow_Client::UTBDebugWindow_Client()
 
 void UTBDebugWindow_Client::DrawWindowContents()
 {
-	APlayerController* const PlayerController = UTBDebugImGuiLibrary::GetLocalPlayerController();
+	APlayerController* const PlayerController = UTBDebugLibrary::GetLocalPlayerController();
 	if (!IsValid(PlayerController))
 	{
 		ImGui::Text("No player controller!");
@@ -37,8 +37,8 @@ void UTBDebugWindow_Client::DrawWindowContents()
 			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.3f);
 			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.7f);
 		
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+			ImGui::TableNextRowFirstColumn();
+
 			ImGui::Text("Player Controller");
 			ImGui::Spacing();
 
@@ -47,16 +47,16 @@ void UTBDebugWindow_Client::DrawWindowContents()
 			ImGui::SameLine();
 			UTBDebugWidgetLibrary::DrawViewActorButton(PlayerController);
 
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+			ImGui::TableNextRowFirstColumn();
+
 			ImGui::Text("Player Name");
 			ImGui::Spacing();
 
 			ImGui::TableNextColumn();
 			ImGui::Text(TCHAR_TO_ANSI(*NetConnection->GetPlayerOnlinePlatformName().ToString()));
 
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+			ImGui::TableNextRowFirstColumn();
+
 			ImGui::Text("Pawn");
 			ImGui::Spacing();
 
@@ -69,32 +69,32 @@ void UTBDebugWindow_Client::DrawWindowContents()
 				UTBDebugWidgetLibrary::DrawViewActorButton(ControlledPawn);
 			}
 
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+			ImGui::TableNextRowFirstColumn();
+
 			ImGui::Text("Net ID");
 			ImGui::Spacing();
 
 			ImGui::TableNextColumn();
 			ImGui::TextSelectable(TCHAR_TO_ANSI(*NetConnection->PlayerId.ToString()));
 			
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+			ImGui::TableNextRowFirstColumn();
+
 			ImGui::Text("Connection State");
 			ImGui::Spacing();
 
 			ImGui::TableNextColumn();
 			ImGui::Text(TCHAR_TO_ANSI(LexToString(NetConnection->GetConnectionState())));
 
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+			ImGui::TableNextRowFirstColumn();
+
 			ImGui::Text("Login State");
 			ImGui::Spacing();
 
 			ImGui::TableNextColumn();
 			ImGui::Text(TCHAR_TO_ANSI(EClientLoginState::ToString(NetConnection->ClientLoginState)));
 
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+			ImGui::TableNextRowFirstColumn();
+
 			ImGui::Text("Remote Address");
 			ImGui::Spacing();
 
@@ -124,5 +124,5 @@ void UTBDebugWindow_Client::DrawWindowContents()
 
 bool UTBDebugWindow_Client::IsWindowEnabled() const
 {
-	return !UTBDebugImGuiLibrary::IsStandalone();
+	return !UTBDebugLibrary::IsStandalone();
 }

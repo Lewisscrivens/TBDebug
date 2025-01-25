@@ -110,7 +110,7 @@ void UTBDebugThemeManager::ApplyUnrealTheme()
 	
 	ImGuiStyle.Alpha = 1.0f;
 	ImGuiStyle.DisabledAlpha = 0.4f;
-	ImGuiStyle.WindowPadding = ImVec2(8.0f, 8.0f);
+	ImGuiStyle.WindowPadding = ImVec2(6.0f, 6.0f);
 	ImGuiStyle.WindowRounding = 0.0f;
 	ImGuiStyle.WindowBorderSize = 1.0f;
 	ImGuiStyle.WindowMinSize = ImVec2(32.0f, 32.0f);
@@ -120,19 +120,19 @@ void UTBDebugThemeManager::ApplyUnrealTheme()
 	ImGuiStyle.ChildBorderSize = 1.0f;
 	ImGuiStyle.PopupRounding = 0.0f;
 	ImGuiStyle.PopupBorderSize = 1.0f;
-	ImGuiStyle.FramePadding = ImVec2(4.0f, 3.0f);
-	ImGuiStyle.FrameRounding = 0.0f;
+	ImGuiStyle.FramePadding = ImVec2(4.0f, 2.0f);
+	ImGuiStyle.FrameRounding = 2.0f;
 	ImGuiStyle.FrameBorderSize = 0.0f;
 	ImGuiStyle.ItemSpacing = ImVec2(8.0f, 4.0f);
 	ImGuiStyle.ItemInnerSpacing = ImVec2(4.0f, 4.0f);
 	ImGuiStyle.CellPadding = ImVec2(4.0f, 2.0f);
 	ImGuiStyle.IndentSpacing = 21.0f;
 	ImGuiStyle.ColumnsMinSpacing = 6.0f;
-	ImGuiStyle.ScrollbarSize = 14.0f;
+	ImGuiStyle.ScrollbarSize = 12.0f;
 	ImGuiStyle.ScrollbarRounding = 9.0f;
 	ImGuiStyle.GrabMinSize = 10.0f;
-	ImGuiStyle.GrabRounding = 0.0f;
-	ImGuiStyle.TabRounding = 4.0f;
+	ImGuiStyle.GrabRounding = 2.0f;
+	ImGuiStyle.TabRounding = 2.0f;
 	ImGuiStyle.TabBorderSize = 0.0f;
 	ImGuiStyle.TabMinWidthForCloseButton = 0.0f;
 	ImGuiStyle.ColorButtonPosition = ImGuiDir_Right;

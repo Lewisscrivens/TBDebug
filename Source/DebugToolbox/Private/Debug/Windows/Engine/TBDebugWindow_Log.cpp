@@ -45,25 +45,23 @@ UTBDebugWindow_Log::UTBDebugWindow_Log()
 	WindowSettings.MenuTooltip = "Engine output log";
 }
 
+void UTBDebugWindow_Log::DrawMenuBar()
+{
+	if (ImGui::MenuItem("Clear"))
+	{
+		ClearLog();
+	}
+
+	ImGui::SameLine();
+	ImGui::Dummy(ImVec2(1.0f, 0.0f));
+	ImGui::SameLine();
+		
+	ImGui::SetNextItemSpan();
+	SearchFilter.Draw();
+}
+
 void UTBDebugWindow_Log::DrawWindowContents()
 {
-	if (ImGui::BeginMenuBar())
-	{
-		if (ImGui::MenuItem("Clear"))
-		{
-			ClearLog();
-		}
-
-		ImGui::SameLine();
-		ImGui::Dummy(ImVec2(1.0f, 0.0f));
-		ImGui::SameLine();
-		
-		ImGui::SetNextItemSpan();
-		SearchFilter.Draw();
-
-		ImGui::EndMenuBar();
-	}
-	
 	TArray<FTBLogEntry> FilteredLogEntries;
 	if (!SearchFilter.IsSearchActive())
 	{

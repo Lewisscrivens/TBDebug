@@ -37,7 +37,11 @@ namespace ImGui
 	IMGUI_API void TextSelectable(const char* InText);
 
 	/// @brief Draws ImGui::Text with copy button at the end.
-	IMGUI_API void TextCopy(const char* InText);
+	IMGUI_API void TextCopy(const char* InText, ...) IM_FMTARGS(1);
+
+	/// @brief Draws ImGui::Text after calling ImGui::AlignTextToFramePadding.
+	/// @note Use this when drawing text in horizontal columns to align it with the adjacent widgets vertically.
+	IMGUI_API void TextAligned(const char* InText, ...) IM_FMTARGS(1);
 	
 	/// @brief Draws ImGui::Button with checkbox functionality.
 	IMGUI_API bool CheckboxButton(const char* InText, bool& bCheckedState);
@@ -45,11 +49,30 @@ namespace ImGui
 	/// @brief Draws ImGui::Selectable with checkbox functionality.
     IMGUI_API bool CheckboxSelectable(const char* InText, bool& bCheckedState);
 
+	/// @brief Draws ImGui::ColorEdit4 but supports a FColor.
+	IMGUI_API bool FColorEdit(const char* InLabel, FColor& OutColor, ImGuiColorEditFlags InFlags = 0);
+
+	/// @brief Draws ImGui::ColorEdit4 but supports a FColor.
+	IMGUI_API bool FLinearColorEdit(const char* InLabel, FLinearColor& OutColor, ImGuiColorEditFlags InFlags = 0);
+
+	/// @brief Draws a drag scalar that accepts doubles.
+	IMGUI_API bool DragDouble(const char* InLabel, double* OutValue, float InSpeed = 1.0f, double InMin = 0.0, double InMax = 0.0, const char* InFormat = "%.3d", ImGuiSliderFlags flags = 0);
+
+	/// @brief Draws a tooltip if the last item was hovered.
+	/// @note This defaults to ImGuiHoveredFlags_ForTooltip use HoveredTooltipEx if you wish to change this.
+	IMGUI_API void HoveredTooltip(const char* InText, ...) IM_FMTARGS(1);
+
+	/// @brief Draws a tooltip if the last item was hovered.
+	IMGUI_API void HoveredTooltipEx(ImGuiHoveredFlags Flags, const char* InText, ...) IM_FMTARGS(1);
+	
 	/// @brief Filters out invalid file system characters for InputText widget types.
 	IMGUI_API int InputTextFilter_UnrealFileSystemTypes(ImGuiInputTextCallbackData* InData);
 	
 	/// @brief Sets the next item width to use the content region available on the x-axis.
 	IMGUI_API void SetNextItemSpan();
+
+	/// @brief Sets the row and column index for the current table to the next row in the first column.
+	IMGUI_API bool TableNextRowFirstColumn();
 
 	/// @brief Returns the screenspace absolute position from the main ImGui widget assigned to the main viewport.
 	IMGUI_API FVector2f GetScreenSpaceAbsolutePosition();

@@ -5,10 +5,18 @@
 #include <Kismet/GameplayStatics.h>
 
 #include <imgui.h>
+#include <ImGuiContext.h>
 
 #include "Debug/TBDebugSubsystems.h"
-#include "Debug/Library/TBDebugImGuiLibrary.h"
+#include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Library/TBDebugWidgetLibrary.h"
+
+static const FString ActorSelectionWhitelistName = "ActorSelection";
+static const TArray<FKey> ActorSelectionKeys
+{
+	EKeys::RightMouseButton,
+	EKeys::LeftMouseButton
+};
 
 UTBDebugComponent_ActorSelector::UTBDebugComponent_ActorSelector()
 {
@@ -32,8 +40,8 @@ void UTBDebugComponent_ActorSelector::Draw()
 
 void UTBDebugComponent_ActorSelector::Tick()
 {
-	const UWorld* const CurrentWorld = UTBDebugImGuiLibrary::GetWorld();
-	const APlayerController* const PlayerController = UTBDebugImGuiLibrary::GetLocalPlayerController();
+	const UWorld* const CurrentWorld = UTBDebugLibrary::GetWorld();
+	const APlayerController* const PlayerController = UTBDebugLibrary::GetLocalPlayerController();
 	ImGuiViewport* Viewport = ImGui::GetMainViewport();
 	if (!IsValid(CurrentWorld) || ImGui::IsMouseClicked(ImGuiMouseButton_Right) || !Viewport)
 	{
@@ -156,8 +164,17 @@ void UTBDebugComponent_ActorSelector::ActivateSelectionMode()
 	if (IsValid(DebugSubsystem))
 	{
 		// Edge case fix here in-case we click select from a separate window while not in debug mode.
-		DebugSubsystem->SetDebugEnabled(true); 
+		DebugSubsystem->SetDebugEnabled(true);
 		DebugSubsystem->SetHideDebugger(true);
+	}
+
+	ImGui::FScopedContext ScopedContext;
+	if (ScopedContext)
+	{
+		// Ignore all other input other than the actor selection keys.
+		ScopedContext->AddInputWhitelist(ActorSelectionWhitelistName, ActorSelectionKeys);
+		ScopedContext->FlushInput();
+		UTBDebugLibrary::FlushPlayerInput();
 	}
 }
 
@@ -176,11 +193,19 @@ void UTBDebugComponent_ActorSelector::DeactivateSelectionMode()
 	{
 		DebugSubsystem->SetHideDebugger(false);
 	}
+
+	ImGui::FScopedContext ScopedContext;
+	if (ScopedContext)
+	{
+		// Remove whitelist to stop ignoring all other input when actor selection ends.
+		ScopedContext->RemoveInputWhitelist(ActorSelectionWhitelistName);
+		ScopedContext->FlushInput();
+	}
 }
 
 TArray<AActor*> UTBDebugComponent_ActorSelector::GetSelectionIgnoredActors()
 {
-	const APlayerController* const LocalPlayerController = UTBDebugImGuiLibrary::GetLocalPlayerController();
+	const APlayerController* const LocalPlayerController = UTBDebugLibrary::GetLocalPlayerController();
 	if (!IsValid(LocalPlayerController))
 	{
 		return {};

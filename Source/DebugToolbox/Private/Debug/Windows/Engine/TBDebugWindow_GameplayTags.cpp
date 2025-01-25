@@ -14,18 +14,15 @@ UTBDebugWindow_GameplayTags::UTBDebugWindow_GameplayTags()
 	WindowSettings.MenuTitle = "Gameplay Tags";
 	WindowSettings.MenuCategory = "Engine";
 	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
-	WindowSettings.bEnableMenuBar = true;
 	WindowSettings.MenuTooltip = "Registered gameplay tags";
 }
 
 void UTBDebugWindow_GameplayTags::DrawWindowContents()
 {
-	if (ImGui::BeginMenuBar())
-	{
-		ImGui::SetNextItemSpan();
-		SearchFilter.Draw();
-		ImGui::EndMenuBar();
-	}
+	ImGui::SetNextItemSpan();
+	SearchFilter.Draw();
+
+	ImGui::Separator();
 	
 	const UGameplayTagsManager& Manager = UGameplayTagsManager::Get();
 	TArray<TSharedPtr<FGameplayTagNode>> AllTagRootNodes;

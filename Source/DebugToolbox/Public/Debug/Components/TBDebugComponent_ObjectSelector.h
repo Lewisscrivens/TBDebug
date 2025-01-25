@@ -71,7 +71,7 @@ public:
 	bool HasSelectionChanged() const;
 
 	/// @brief Get the selected object cast to a given type.
-	template<typename T = UObject, TEMPLATE_REQUIRES(TIsDerivedFrom<T, UObject>::Value)>
+	template <typename T = UObject UE_REQUIRES(TIsDerivedFrom<T, UObject>::Value)>
 	T* GetSelectedObject() const;
 
 protected:
@@ -108,8 +108,8 @@ protected:
 	FTBDebugSearchBar SearchFilter;
 };
 
-template <typename T, typename TEnableIf<TIsDerivedFrom<T, UObject>::Value, int>::type>
-T* UTBDebugComponent_ObjectSelector::GetSelectedObject() const
+template <typename T UE_REQUIRES_DEFINITION(TIsDerivedFrom<T, UObject>::Value)>
+FORCEINLINE T* UTBDebugComponent_ObjectSelector::GetSelectedObject() const
 {
 	return Cast<T>(GetSelectedObject());
 }

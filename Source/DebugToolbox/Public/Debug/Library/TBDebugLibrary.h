@@ -17,7 +17,7 @@ class UTBDebugMenuBar;
 
 struct FGameplayTagNode;
 
-class DEBUGTOOLBOX_API UTBDebugImGuiLibrary
+class DEBUGTOOLBOX_API UTBDebugLibrary
 {
 	
 public:
@@ -61,9 +61,18 @@ public:
 	/// @brief Get the ImGui Main Viewport Widget for this session.
 	static TSharedPtr<SWidget> GetMainViewportWidget();
 
+	/// @brief Focus the main ImGui viewport if possible.
+	static void TryFocusImGuiViewport();
+
+	/// @brief Focus the game viewport if possible.
+	static void TryFocusGameViewport();
+
 	/// @brief Returns true if the game is being ran as standalone without networking.
 	static bool IsStandalone();
 
+	/// @brief Flush the local players input for any pressed keys.
+	static void FlushPlayerInput();
+	
 	/// @breif Returns name of object with its net and owners context.
 	/// @param bWithOwnerContext, Should also include owners/outers name.
 	///
@@ -88,6 +97,9 @@ public:
 
 	/// @brief Returns the current frame rate.
 	static float GetCurrentFrameRate();
+
+	/// @brief Returns true if the given ECollisionChannel is implemented. False if not.
+	static bool IsCollisionChannelValid(const ECollisionChannel Channel);
 
 private:
 

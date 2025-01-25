@@ -1,6 +1,6 @@
 // Copyright Lewis Scrivens. All Rights Reserved.
 
-#include "Debug/Library/TBDebugImGuiLibrary.h"
+#include "Debug/Library/TBDebugLibrary.h"
 
 #if WITH_EDITOR
 #include <UnrealEd.h>
@@ -13,11 +13,11 @@
 #include <GameplayTagsManager.h>
 
 #include <ImGuiModule.h>
+#include <ImGuiContext.h>
 
-#include "ImGuiContext.h"
 #include "Debug/TBDebugSubsystems.h"
 
-UGameInstance* UTBDebugImGuiLibrary::GetGameInstance()
+UGameInstance* UTBDebugLibrary::GetGameInstance()
 {
 	if (GEngine && IsValid(GEngine->GameViewport))
 	{
@@ -27,7 +27,7 @@ UGameInstance* UTBDebugImGuiLibrary::GetGameInstance()
 	return nullptr;
 }
 
-UWorld* UTBDebugImGuiLibrary::GetWorld()
+UWorld* UTBDebugLibrary::GetWorld()
 {
 	if (GEngine)
 	{
@@ -37,7 +37,7 @@ UWorld* UTBDebugImGuiLibrary::GetWorld()
 	return nullptr;
 }
 
-float UTBDebugImGuiLibrary::GetWorldTimeSeconds()
+float UTBDebugLibrary::GetWorldTimeSeconds()
 {
 	const UWorld* const CurrentWorld = GetWorld();
 	if (!IsValid(CurrentWorld))
@@ -48,7 +48,7 @@ float UTBDebugImGuiLibrary::GetWorldTimeSeconds()
 	return CurrentWorld->GetTimeSeconds();
 }
 
-ULocalPlayer* UTBDebugImGuiLibrary::GetLocalPlayer()
+ULocalPlayer* UTBDebugLibrary::GetLocalPlayer()
 {
 	const UWorld* const CurrentWorld = GetWorld();
 	if (!IsValid(CurrentWorld))
@@ -59,7 +59,7 @@ ULocalPlayer* UTBDebugImGuiLibrary::GetLocalPlayer()
 	return CurrentWorld->GetFirstLocalPlayerFromController();
 }
 
-UPlayerInput* UTBDebugImGuiLibrary::GetPlayerInput()
+UPlayerInput* UTBDebugLibrary::GetPlayerInput()
 {
 	APlayerController* const PlayerController = GetLocalPlayerController();
 	if (!IsValid(PlayerController))
@@ -70,7 +70,7 @@ UPlayerInput* UTBDebugImGuiLibrary::GetPlayerInput()
 	return PlayerController->PlayerInput;
 }
 
-APlayerController* UTBDebugImGuiLibrary::GetLocalPlayerController()
+APlayerController* UTBDebugLibrary::GetLocalPlayerController()
 {
 	const UWorld* const CurrentWorld = GetWorld();
 	if (!IsValid(CurrentWorld))
@@ -81,7 +81,7 @@ APlayerController* UTBDebugImGuiLibrary::GetLocalPlayerController()
 	return CurrentWorld->GetFirstPlayerController();
 }
 
-APawn* UTBDebugImGuiLibrary::GetLocalPawn()
+APawn* UTBDebugLibrary::GetLocalPawn()
 {
 	APlayerController* const PlayerController = GetLocalPlayerController();
 	if (!IsValid(PlayerController))
@@ -92,7 +92,7 @@ APawn* UTBDebugImGuiLibrary::GetLocalPawn()
 	return PlayerController->GetPawn();
 }
 
-ATBDebugServerLiaison* UTBDebugImGuiLibrary::GetDebugServerLiaison()
+ATBDebugServerLiaison* UTBDebugLibrary::GetDebugServerLiaison()
 {
 	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
 	if (!IsValid(DebugSubsystem))
@@ -103,7 +103,7 @@ ATBDebugServerLiaison* UTBDebugImGuiLibrary::GetDebugServerLiaison()
 	return DebugSubsystem->GetDebugServerLiaison();
 }
 
-UTBDebugThemeManager* UTBDebugImGuiLibrary::GetThemeManager()
+UTBDebugThemeManager* UTBDebugLibrary::GetThemeManager()
 {
 	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
 	if (!IsValid(DebugSubsystem))
@@ -114,7 +114,7 @@ UTBDebugThemeManager* UTBDebugImGuiLibrary::GetThemeManager()
 	return DebugSubsystem->GetThemeManager();
 }
 
-UTBDebugWindowManager* UTBDebugImGuiLibrary::GetWindowManager()
+UTBDebugWindowManager* UTBDebugLibrary::GetWindowManager()
 {
 	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
 	if (!IsValid(DebugSubsystem))
@@ -125,7 +125,7 @@ UTBDebugWindowManager* UTBDebugImGuiLibrary::GetWindowManager()
 	return DebugSubsystem->GetWindowManager();
 }
 
-UTBDebugLayoutManager* UTBDebugImGuiLibrary::GetLayoutManager()
+UTBDebugLayoutManager* UTBDebugLibrary::GetLayoutManager()
 {
 	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
 	if (!IsValid(DebugSubsystem))
@@ -136,7 +136,7 @@ UTBDebugLayoutManager* UTBDebugImGuiLibrary::GetLayoutManager()
 	return DebugSubsystem->GetLayoutManager();
 }
 
-UTBDebugMenuBar* UTBDebugImGuiLibrary::GetMenuBar()
+UTBDebugMenuBar* UTBDebugLibrary::GetMenuBar()
 {
 	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
 	if (!IsValid(DebugSubsystem))
@@ -147,7 +147,7 @@ UTBDebugMenuBar* UTBDebugImGuiLibrary::GetMenuBar()
 	return DebugSubsystem->GetMenuBar();
 }
 
-TSharedPtr<SWidget> UTBDebugImGuiLibrary::GetMainViewportWidget()
+TSharedPtr<SWidget> UTBDebugLibrary::GetMainViewportWidget()
 {
 	if (FImGuiModule* const ImGuiModule = FModuleManager::GetModulePtr<FImGuiModule>("ImGui"))
 	{
@@ -161,7 +161,33 @@ TSharedPtr<SWidget> UTBDebugImGuiLibrary::GetMainViewportWidget()
 	return nullptr;
 }
 
-bool UTBDebugImGuiLibrary::IsStandalone()
+void UTBDebugLibrary::TryFocusImGuiViewport()
+{
+	if (!FSlateApplication::IsInitialized())
+	{
+		return;
+	}
+
+	TSharedPtr<SWidget> ImGuiMainViewportWidget = GetMainViewportWidget();
+	if (ImGuiMainViewportWidget.IsValid())
+	{
+		FSlateApplication& SlateApp = FSlateApplication::Get();
+		SlateApp.SetUserFocus(0, ImGuiMainViewportWidget.ToSharedRef());
+	}
+}
+
+void UTBDebugLibrary::TryFocusGameViewport()
+{
+	if (!FSlateApplication::IsInitialized())
+	{
+		return;
+	}
+
+	FSlateApplication& SlateApp = FSlateApplication::Get();
+	SlateApp.SetUserFocusToGameViewport(0);
+}
+
+bool UTBDebugLibrary::IsStandalone()
 {
 	APlayerController* const PlayerController = GetLocalPlayerController();
 	if (!IsValid(PlayerController))
@@ -172,7 +198,16 @@ bool UTBDebugImGuiLibrary::IsStandalone()
 	return PlayerController->GetNetMode() == NM_Standalone;
 }
 
-FString UTBDebugImGuiLibrary::GetObjectNameWithContext(const UObject* Object, bool bWithOwnerContext)
+void UTBDebugLibrary::FlushPlayerInput()
+{
+	UPlayerInput* const PlayerInput = GetPlayerInput();
+	if (IsValid(PlayerInput))
+	{
+		PlayerInput->FlushPressedKeys();
+	}
+}
+
+FString UTBDebugLibrary::GetObjectNameWithContext(const UObject* Object, bool bWithOwnerContext)
 {
 	if (!IsValid(Object) || IsStandalone())
 	{
@@ -255,7 +290,7 @@ FString UTBDebugImGuiLibrary::GetObjectNameWithContext(const UObject* Object, bo
 	return PrefixName + ObjectName;
 }
 
-void UTBDebugImGuiLibrary::SortObjectList(TArray<UObject*>& ObjectList)
+void UTBDebugLibrary::SortObjectList(TArray<UObject*>& ObjectList)
 {
 	if (ObjectList.IsEmpty())
 	{
@@ -291,7 +326,7 @@ void UTBDebugImGuiLibrary::SortObjectList(TArray<UObject*>& ObjectList)
 	});
 }
 
-bool UTBDebugImGuiLibrary::IsGameViewportForegroundWindow()
+bool UTBDebugLibrary::IsGameViewportForegroundWindow()
 {
 	if (GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport)
 	{
@@ -301,7 +336,7 @@ bool UTBDebugImGuiLibrary::IsGameViewportForegroundWindow()
 	return false;
 }
 
-TArray<FString> UTBDebugImGuiLibrary::GetAllGameplayTagStrings()
+TArray<FString> UTBDebugLibrary::GetAllGameplayTagStrings()
 {
 	const UGameplayTagsManager& Manager = UGameplayTagsManager::Get();
 	TArray<TSharedPtr<FGameplayTagNode>> AllTagNodes;
@@ -312,12 +347,40 @@ TArray<FString> UTBDebugImGuiLibrary::GetAllGameplayTagStrings()
 	return AllTagStrings;
 }
 
-float UTBDebugImGuiLibrary::GetCurrentFrameRate()
+float UTBDebugLibrary::GetCurrentFrameRate()
 {
 	return 1.0f / FApp::GetDeltaTime();
 }
 
-void UTBDebugImGuiLibrary::GetTagStringRecursive_Internal(const TArray<TSharedPtr<FGameplayTagNode>>& TagNodes, TArray<FString>& OutTagStrings)
+bool UTBDebugLibrary::IsCollisionChannelValid(const ECollisionChannel Channel)
+{
+	const UCollisionProfile* const CollisionProfile = UCollisionProfile::Get();
+	if (!IsValid(CollisionProfile))
+	{
+		return false;
+	}
+	
+	bool bIsValidChannel = false;
+			
+	const EObjectTypeQuery ObjectTypeQuery = CollisionProfile->ConvertToObjectType(Channel);
+	if (ObjectTypeQuery != ObjectTypeQuery_MAX)
+	{
+		bIsValidChannel |= CollisionProfile->ConvertToCollisionChannel(false, ObjectTypeQuery) != ECC_MAX;
+	}
+
+	if (!bIsValidChannel)
+	{
+		const ETraceTypeQuery TraceTypeQuery = CollisionProfile->ConvertToTraceType(Channel);
+		if (TraceTypeQuery != TraceTypeQuery_MAX)
+		{
+			bIsValidChannel |= CollisionProfile->ConvertToCollisionChannel(true, TraceTypeQuery) != ECC_MAX;
+		}
+	}
+
+	return bIsValidChannel;
+}
+
+void UTBDebugLibrary::GetTagStringRecursive_Internal(const TArray<TSharedPtr<FGameplayTagNode>>& TagNodes, TArray<FString>& OutTagStrings)
 {
 	if (TagNodes.IsEmpty())
 	{

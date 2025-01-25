@@ -38,32 +38,32 @@ public:
 	ULocalPlayer* GetSelectedLocalPlayer() const;
 
 	/// @brief Get the selected pawns player controller cast to a given type.
-	template<typename T = APlayerController, TEMPLATE_REQUIRES(TIsDerivedFrom<T, APlayerController>::Value)>
+	template <typename T = APlayerController UE_REQUIRES(TIsDerivedFrom<T, APlayerController>::Value)>
 	T* GetSelectedPlayerController() const;
 
 	/// @brief Get the selected pawns player state cast to a given type.
-	template<typename T = APlayerState, TEMPLATE_REQUIRES(TIsDerivedFrom<T, APlayerState>::Value)>
+	template <typename T = APlayerState UE_REQUIRES(TIsDerivedFrom<T, APlayerState>::Value)>
 	T* GetSelectedPlayerState() const;
 
 	/// @brief Get the selected pawns local player cast to a given type.
-	template<typename T = ULocalPlayer, TEMPLATE_REQUIRES(TIsDerivedFrom<T, ULocalPlayer>::Value)>
+	template <typename T = ULocalPlayer UE_REQUIRES(TIsDerivedFrom<T, ULocalPlayer>::Value)>
 	T* GetSelectedLocalPlayer() const;
 };
 
-template <typename T, typename TEnableIf<TIsDerivedFrom<T, APlayerController>::Value, int>::type>
-T* UTBDebugComponent_PawnSelector::GetSelectedPlayerController() const
+template <typename T UE_REQUIRES_DEFINITION(TIsDerivedFrom<T, APlayerController>::Value)>
+FORCEINLINE T* UTBDebugComponent_PawnSelector::GetSelectedPlayerController() const
 {
 	return Cast<T>(GetSelectedPlayerController());
 }
 
-template <typename T, typename TEnableIf<TIsDerivedFrom<T, APlayerState>::Value, int>::type>
-T* UTBDebugComponent_PawnSelector::GetSelectedPlayerState() const
+template <typename T UE_REQUIRES_DEFINITION(TIsDerivedFrom<T, APlayerState>::Value)>
+FORCEINLINE T* UTBDebugComponent_PawnSelector::GetSelectedPlayerState() const
 {
 	return Cast<T>(GetSelectedPlayerState());
 }
 
-template <typename T, typename TEnableIf<TIsDerivedFrom<T, ULocalPlayer>::Value, int>::type>
-T* UTBDebugComponent_PawnSelector::GetSelectedLocalPlayer() const
+template <typename T UE_REQUIRES_DEFINITION(TIsDerivedFrom<T, ULocalPlayer>::Value)>
+FORCEINLINE T* UTBDebugComponent_PawnSelector::GetSelectedLocalPlayer() const
 {
 	return Cast<T>(GetSelectedLocalPlayer());
 }

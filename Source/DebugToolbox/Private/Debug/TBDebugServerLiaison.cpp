@@ -6,7 +6,7 @@
 #include <Net/Core/PushModel/PushModel.h>
 
 #include "Debug/TBDebugSubsystems.h"
-#include "Debug/Library/TBDebugImGuiLibrary.h"
+#include "Debug/Library/TBDebugLibrary.h"
 
 ATBDebugServerLiaison::ATBDebugServerLiaison()
 {
@@ -47,7 +47,7 @@ void ATBDebugServerLiaison::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	CachedFrameRate = UTBDebugImGuiLibrary::GetCurrentFrameRate();
+	CachedFrameRate = UTBDebugLibrary::GetCurrentFrameRate();
 }
 
 void ATBDebugServerLiaison::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
