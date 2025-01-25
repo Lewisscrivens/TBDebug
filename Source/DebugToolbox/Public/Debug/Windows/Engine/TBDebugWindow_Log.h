@@ -33,6 +33,7 @@ public:
 	UTBDebugWindow_Log();
 	
 	/// Begin UTBDebugWindow Override
+	virtual void DrawMenuBar() override;
 	virtual void DrawWindowContents() override;
 	/// End UTBDebugWindow Override
 

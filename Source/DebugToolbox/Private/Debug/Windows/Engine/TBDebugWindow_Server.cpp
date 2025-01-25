@@ -6,7 +6,7 @@
 
 #include "Debug/TBDebugServerLiaison.h"
 #include "Debug/TBDebugSubsystems.h"
-#include "Debug/Library/TBDebugImGuiLibrary.h"
+#include "Debug/Library/TBDebugLibrary.h"
 
 UTBDebugWindow_Server::UTBDebugWindow_Server()
 {
@@ -24,12 +24,12 @@ void UTBDebugWindow_Server::DrawWindowContents()
 
 bool UTBDebugWindow_Server::IsWindowEnabled() const
 {
-	return !UTBDebugImGuiLibrary::IsStandalone();
+	return !UTBDebugLibrary::IsStandalone();
 }
 
 void UTBDebugWindow_Server::DrawServerMetrics()
 {
-	const ATBDebugServerLiaison* const DebugServerLiaison = UTBDebugImGuiLibrary::GetDebugServerLiaison();
+	const ATBDebugServerLiaison* const DebugServerLiaison = UTBDebugLibrary::GetDebugServerLiaison();
 	if (!IsValid(DebugServerLiaison))
 	{
 		ImGui::Text("Cannot draw metrics, null DebugServerLiaison!");

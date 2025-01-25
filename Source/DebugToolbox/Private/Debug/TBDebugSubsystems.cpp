@@ -14,7 +14,7 @@
 #include "Debug/TBDebugThemeManager.h"
 #include "Debug/TBDebugLayoutManager.h"
 #include "Debug/TBDebugWindowManager.h"
-#include "Debug/Library/TBDebugImGuiLibrary.h"
+#include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/TBDebugServerLiaison.h"
 #include "Debug/Types/TBDebugInputTypes.h"
 
@@ -53,7 +53,7 @@ const UTBDebugSubsystem* UTBDebugSubsystem::Get()
 
 UTBDebugSubsystem* UTBDebugSubsystem::GetMutable()
 {
-	const UGameInstance* const GameInstance = UTBDebugImGuiLibrary::GetGameInstance();
+	const UGameInstance* const GameInstance = UTBDebugLibrary::GetGameInstance();
 	if (!IsValid(GameInstance))
 	{
 		UE_LOG(LogDebugSubsystem, Warning, TEXT("Cannot find a valid game instance! Returning null UTBDebugSubsystem!"));
@@ -363,59 +363,43 @@ void UTBDebugSubsystem::DrawDebugUserSettings()
 		ImGui::TableSetupColumn("");
 		ImGui::TableSetupColumn("");
 			
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
-
-		ImGui::Text("Enable Dockspace");
-		if (ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip))
-		{
-			ImGui::SetTooltip("Should viewport dock-space be enabled?");
-		}
+		ImGui::TableNextRowFirstColumn();
 		
+		ImGui::TextAligned("Enable Dockspace");
+		ImGui::HoveredTooltip("Should viewport dock-space be enabled?");
+
 		ImGui::TableNextColumn();
 		if (ImGui::Checkbox("##ViewportDockspaceCheckbox", &DebugUserSettings.bViewportDockspace))
 		{
 			bModified = true;
 		}
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
-
-		ImGui::Text("Always Draw Windows");
-		if (ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip))
-		{
-			ImGui::SetTooltip("Should always draw open windows,\neven when the debugger is not active.");
-		}
+		ImGui::TableNextRowFirstColumn();
+		
+		ImGui::TextAligned("Always Draw Windows");
+		ImGui::HoveredTooltip("Should always draw open windows,\neven when the debugger is not active.");
 		
 		ImGui::TableNextColumn();
 		if (ImGui::Checkbox("##AlwaysDrawOpenWindows", &DebugUserSettings.bAlwaysDrawOpenWindows))
 		{
 			bModified = true;
 		}
-
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
-
-		ImGui::Text("Keyboard Passthrough");
-		if (ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip))
-		{
-			ImGui::SetTooltip("Pass keyboard input through the game viewport\nif ImGui doesn't need it.");
-		}
+		
+		ImGui::TableNextRowFirstColumn();
+		
+		ImGui::TextAligned("Keyboard Passthrough");
+		ImGui::HoveredTooltip("Pass keyboard input through the game viewport\nif ImGui doesn't need it.");
 		
 		ImGui::TableNextColumn();
 		if (ImGui::Checkbox("##KeyboardPassthrough", &DebugUserSettings.bKeyboardPassthrough))
 		{
 			bModified = true;
 		}
-
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
-
-		ImGui::Text("Mouse Passthrough");
-		if (ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip))
-		{
-			ImGui::SetTooltip("Pass mouse input through the game viewport\nif ImGui doesn't need it.");
-		}
+		
+		ImGui::TableNextRowFirstColumn();
+		
+		ImGui::TextAligned("Mouse Passthrough");
+		ImGui::HoveredTooltip("Pass mouse input through the game viewport\nif ImGui doesn't need it.");
 		
 		ImGui::TableNextColumn();
 		if (ImGui::Checkbox("##MousePassthrough", &DebugUserSettings.bMousePassthrough))
@@ -440,7 +424,7 @@ const UTBDebugLocalPlayerSubsystem* UTBDebugLocalPlayerSubsystem::Get()
 
 UTBDebugLocalPlayerSubsystem* UTBDebugLocalPlayerSubsystem::GetMutable()
 {
-	const ULocalPlayer* const LocalPlayer = UTBDebugImGuiLibrary::GetLocalPlayer();
+	const ULocalPlayer* const LocalPlayer = UTBDebugLibrary::GetLocalPlayer();
 	if (!IsValid(LocalPlayer))
 	{
 		UE_LOG(LogDebugSubsystem, Warning, TEXT("Cannot find a valid game instance! Returning null UTBDebugLocalPlayerSubsystem!"));

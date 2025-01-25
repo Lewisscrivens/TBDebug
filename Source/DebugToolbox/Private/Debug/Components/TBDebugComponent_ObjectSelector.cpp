@@ -4,7 +4,7 @@
 
 #include <imgui.h>
 
-#include "Debug/Library/TBDebugImGuiLibrary.h"
+#include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Library/TBDebugWidgetLibrary.h"
 
 void UTBDebugComponent_ObjectSelector::Draw()
@@ -14,7 +14,7 @@ void UTBDebugComponent_ObjectSelector::Draw()
 		bSelectionChanged = false;
 	}
 	
-	if (ImGui::BeginCombo("##Combo", TCHAR_TO_ANSI(*UTBDebugImGuiLibrary::GetObjectNameWithContext(SelectedObject.Get()))))
+	if (ImGui::BeginCombo("##Combo", TCHAR_TO_ANSI(*UTBDebugLibrary::GetObjectNameWithContext(SelectedObject.Get()))))
 	{
 		ImGui::SetNextItemSpan();
 		SearchFilter.Draw();
@@ -49,7 +49,7 @@ TArray<UObject*> UTBDebugComponent_ObjectSelector::GetObjectList() const
 		return {};
 	}
 
-	const UWorld* const WorldContext = UTBDebugImGuiLibrary::GetWorld();
+	const UWorld* const WorldContext = UTBDebugLibrary::GetWorld();
 	if (!IsValid(WorldContext))
 	{
 		return {};
@@ -98,7 +98,7 @@ TArray<UObject*> UTBDebugComponent_ObjectSelector::GetObjectList() const
 TArray<UObject*> UTBDebugComponent_ObjectSelector::GetSortedObjectList() const
 {
 	TArray<UObject*> ObjectList = GetObjectList();
-	UTBDebugImGuiLibrary::SortObjectList(ObjectList);
+	UTBDebugLibrary::SortObjectList(ObjectList);
 	return ObjectList;
 }
 
@@ -126,7 +126,7 @@ void UTBDebugComponent_ObjectSelector::DrawObjectList()
 	{
 		for (UObject* const Object : ObjectList)
 		{
-			const FString ObjectName = UTBDebugImGuiLibrary::GetObjectNameWithContext(Object);
+			const FString ObjectName = UTBDebugLibrary::GetObjectNameWithContext(Object);
 			if (!ObjectName.Contains(SearchString))
 			{
 				continue;
@@ -138,7 +138,7 @@ void UTBDebugComponent_ObjectSelector::DrawObjectList()
 
 	for (UObject* const Object : FilteredObjectList)
 	{
-		const FString ObjectName = UTBDebugImGuiLibrary::GetObjectNameWithContext(Object);
+		const FString ObjectName = UTBDebugLibrary::GetObjectNameWithContext(Object);
 		if (ImGui::Selectable(TCHAR_TO_ANSI(*ObjectName), false))
 		{
 			SetSelectedObject(Object);

@@ -5,7 +5,7 @@
 #include <EngineUtils.h>
 
 #include <imgui.h>
-#include <Fonts/FontAwesomeIcons.h>
+#include <Fonts/FontAwesomeHelpers.h>
 
 #include "Debug/Library/TBDebugWidgetLibrary.h"
 
@@ -24,67 +24,57 @@ void UTBDebugWindow_Outliner::OnWindowCreated()
 	RefreshOutlinerList();
 }
 
-void UTBDebugWindow_Outliner::DrawWindowContents()
+void UTBDebugWindow_Outliner::DrawMenuBar()
 {
-	if (ImGui::BeginMenuBar())
+	if (ImGui::BeginMenu("Options"))
 	{
-		if (ImGui::BeginMenu("Options"))
+		if (ImGui::BeginTable("##OutlinerOptionsTable", 2, ImGuiTableFlags_SizingFixedSame))
 		{
-			if (ImGui::BeginTable("##OutlinerOptionsTable", 2, ImGuiTableFlags_SizingFixedSame))
-			{
-				ImGui::TableSetupColumn("");
-				ImGui::TableSetupColumn("");
+			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
+			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
 			
-				ImGui::TableNextRow();
-				ImGui::TableNextColumn();
+			ImGui::TableNextRowFirstColumn();
 
 #if WITH_EDITOR
-				ImGui::Text("WorldType:");
-				ImGui::TableNextColumn();
+			ImGui::TextAligned("WorldType:");
+			ImGui::TableNextColumn();
 
-				ImGui::SetNextItemWidth(120.0f);
-				if (UTBDebugWidgetLibrary::DrawEnumComboBox<ETBDebugWorldOutlinerType>(WorldType))
-				{
-					RefreshOutlinerList();
-				}
-
-				ImGui::TableNextRow();
-				ImGui::TableNextColumn();
-#endif
-				
-				ImGui::Text("Draw Hovered:");
-				ImGui::TableNextColumn();
-				ImGui::Checkbox("##DrawHovered", &bDrawHovered);
-
-				ImGui::TableNextRow();
-				ImGui::TableNextColumn();
-
-				if (ImGui::Selectable("Refresh", false, ImGuiSelectableFlags_SpanAllColumns))
-				{
-					RefreshOutlinerList();
-				}
-				ImGui::TableNextColumn();
-
-				ImGui::EndTable();
+			ImGui::SetNextItemWidth(100.0f);
+			if (UTBDebugWidgetLibrary::DrawEnumComboBox(WorldType))
+			{
+				RefreshOutlinerList();
 			}
+
+			ImGui::TableNextRowFirstColumn();
+#endif
 			
-			ImGui::EndMenu();
+			ImGui::TextAligned("Draw Hovered:");
+			ImGui::TableNextColumn();
+			ImGui::Checkbox("##DrawHovered", &bDrawHovered);
+			
+			ImGui::TableNextRowFirstColumn();
+			
+			ImGui::AlignTextToFramePadding();
+			if (ImGui::Selectable("Refresh", false, ImGuiSelectableFlags_SpanAllColumns))
+			{
+				RefreshOutlinerList();
+			}
+
+			ImGui::EndTable();
 		}
-
-		ImGui::SameLine();
-		ImGui::Dummy(ImVec2(1.0f, 0.0f));
-		ImGui::SameLine();
 		
-		ImGui::SetNextItemSpan();
-		SearchFilter.Draw();
-
-		ImGui::EndMenuBar();
+		ImGui::EndMenu();
 	}
-
-	DrawOutlinerTab();
+	
+	ImGui::SameLine();
+	ImGui::Dummy(ImVec2(1.0f, 0.0f));
+	ImGui::SameLine();
+		
+	ImGui::SetNextItemSpan();
+	SearchFilter.Draw();
 }
 
-void UTBDebugWindow_Outliner::DrawOutlinerTab()
+void UTBDebugWindow_Outliner::DrawWindowContents()
 {
 	const FString SearchString = SearchFilter.ToString();
 	const bool bSearchFilterActive = SearchFilter.IsSearchActive();
@@ -114,11 +104,10 @@ void UTBDebugWindow_Outliner::DrawOutlinerTab()
 			{
 				continue;
 			}
-
-			ImGui::PushID(OutlinerEntry.ActorWeak->GetUniqueID());
 			
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+			ImGui::TableNextRowFirstColumn();
+			
+			ImGui::PushID(OutlinerEntry.ActorWeak->GetUniqueID());
 
 			bool bNotHidden = !OutlinerEntry.ActorWeak->IsHidden();
 			if (ImGui::CheckboxButton(ICON_FA_EYE, bNotHidden))

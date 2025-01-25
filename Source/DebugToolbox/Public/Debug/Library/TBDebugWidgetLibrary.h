@@ -131,6 +131,10 @@ public:
 	/// @brief Draw a string combo box.
 	/// @return True if the selection has changed, false if not.
 	static bool DrawStringComboBox(FString& StringValue, const TArray<FString>& Strings, TOptional<FTBDebugSearchBar> SearchFilter = {});
+
+	/// @brief Draw a name combo box.
+	/// @return True if the selection has changed, false if not.
+	static bool DrawNameComboBox(FName& NameValue, const TArray<FName>& Names, TOptional<FTBDebugSearchBar> SearchFilter = {});
 	
 	/// @brief Draw an enum combo box by type.
 	/// @return True if the selection has changed, false if not.
@@ -157,6 +161,12 @@ public:
 	/// @brief Draw an ImGui text element using the given enum value and object.
 	static void DrawEnumText(int64 EnumValue, const UEnum* Enum);
 
+	/// @brief Draws hit result out in a table view.
+	static void DrawHitResult(const FHitResult& HitResult);
+
+	/// @brief Draws overlap result out in a table view.
+	static void DrawOverlapResult(const FOverlapResult& OverlapResult);
+	
 private:
 
 	/// @brief Returns position based off the EImGuiPosition with the given size and position values.

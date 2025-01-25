@@ -6,9 +6,9 @@
 #include <BufferVisualizationData.h>
 
 #include <imgui.h>
-#include <Fonts/FontAwesomeIcons.h>
+#include <Fonts/FontAwesomeHelpers.h>
 
-#include "Debug/Library/TBDebugImGuiLibrary.h"
+#include "Debug/Library/TBDebugLibrary.h"
 
 struct FTBMaterialIteratorWithLambda
 {
@@ -84,8 +84,7 @@ void UTBDebugWindow_Rendering::DrawScalabilityTab()
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 
 		if (ImGui::Selectable("Reset To Defaults", false, ImGuiSelectableFlags_SpanAllColumns))
 		{
@@ -94,8 +93,7 @@ void UTBDebugWindow_Rendering::DrawScalabilityTab()
 		}
 		ImGui::Spacing();
 				
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 		
 		ImGui::Text("Quality Level");
 		ImGui::TableNextColumn();
@@ -116,16 +114,14 @@ void UTBDebugWindow_Rendering::DrawScalabilityTab()
 			ImGui::EndCombo();
 		}
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 
 		ImGui::Text("ResolutionQuality");
 		ImGui::TableNextColumn();
 		ImGui::SetNextItemSpan();
 		bHasChanged |= ImGui::DragFloat("##Res", &ScalabilityQuality.ResolutionQuality, 0.5f, Scalability::MinResolutionScale, Scalability::MaxResolutionScale);
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 		
 		ImGui::Text("ViewDistanceQuality");
 		ImGui::TableNextColumn();
@@ -133,8 +129,7 @@ void UTBDebugWindow_Rendering::DrawScalabilityTab()
 		const int32 MaxViewDistanceQualityLevels = IConsoleManager::Get().FindConsoleVariable(TEXT("sg.ViewDistanceQuality.NumLevels"))->GetInt();
 		bHasChanged |= ImGui::DragInt("##View", &ScalabilityQuality.ViewDistanceQuality, 0.05f, 0, MaxViewDistanceQualityLevels - 1);
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 		
 		ImGui::Text("AntiAliasingQuality");
 		ImGui::TableNextColumn();
@@ -142,8 +137,7 @@ void UTBDebugWindow_Rendering::DrawScalabilityTab()
 		const int32 MaxAntiAliasingQualityLevels = IConsoleManager::Get().FindConsoleVariable(TEXT("sg.AntiAliasingQuality.NumLevels"))->GetInt();
 		bHasChanged |= ImGui::DragInt("##Alias", &ScalabilityQuality.AntiAliasingQuality, 0.05f, 0, MaxAntiAliasingQualityLevels - 1);
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 		
 		ImGui::Text("ShadowQuality");
 		ImGui::TableNextColumn();
@@ -151,8 +145,7 @@ void UTBDebugWindow_Rendering::DrawScalabilityTab()
 		const int32 MaxShadowQualityLevels = IConsoleManager::Get().FindConsoleVariable(TEXT("sg.ShadowQuality.NumLevels"))->GetInt();
 		bHasChanged |= ImGui::DragInt("##Shadow", &ScalabilityQuality.ShadowQuality, 0.05f, 0, MaxShadowQualityLevels - 1);
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 		
 		ImGui::Text("GlobalIlluminationQuality");
 		ImGui::TableNextColumn();
@@ -160,8 +153,7 @@ void UTBDebugWindow_Rendering::DrawScalabilityTab()
 		const int32 MaxGlobalIlluminationQualityLevels = IConsoleManager::Get().FindConsoleVariable(TEXT("sg.GlobalIlluminationQuality.NumLevels"))->GetInt();
 		bHasChanged |= ImGui::DragInt("##GI", &ScalabilityQuality.GlobalIlluminationQuality, 0.05f, 0, MaxGlobalIlluminationQualityLevels - 1);
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 		
 		ImGui::Text("ReflectionQuality");
 		ImGui::TableNextColumn();
@@ -169,8 +161,7 @@ void UTBDebugWindow_Rendering::DrawScalabilityTab()
 		const int32 MaxReflectionQualityLevels = IConsoleManager::Get().FindConsoleVariable(TEXT("sg.ReflectionQuality.NumLevels"))->GetInt();
 		bHasChanged |= ImGui::DragInt("##Refl", &ScalabilityQuality.ReflectionQuality, 0.05f, 0, MaxReflectionQualityLevels - 1);
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 		
 		ImGui::Text("PostProcessQuality");
 		ImGui::TableNextColumn();
@@ -178,8 +169,7 @@ void UTBDebugWindow_Rendering::DrawScalabilityTab()
 		const int32 MaxPostProcessQualityLevels = IConsoleManager::Get().FindConsoleVariable(TEXT("sg.PostProcessQuality.NumLevels"))->GetInt();
 		bHasChanged |= ImGui::DragInt("##PP", &ScalabilityQuality.PostProcessQuality, 0.05f, 0, MaxPostProcessQualityLevels - 1);
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 		
 		ImGui::Text("TextureQuality");
 		ImGui::TableNextColumn();
@@ -187,8 +177,7 @@ void UTBDebugWindow_Rendering::DrawScalabilityTab()
 		const int32 MaxTextureQualityLevels = IConsoleManager::Get().FindConsoleVariable(TEXT("sg.TextureQuality.NumLevels"))->GetInt();
 		bHasChanged |= ImGui::DragInt("##Texture", &ScalabilityQuality.TextureQuality, 0.05f, 0, MaxTextureQualityLevels - 1);
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 		
 		ImGui::Text("EffectsQuality");
 		ImGui::TableNextColumn();
@@ -196,8 +185,7 @@ void UTBDebugWindow_Rendering::DrawScalabilityTab()
 		const int32 MaxEffectsQualityLevels = IConsoleManager::Get().FindConsoleVariable(TEXT("sg.EffectsQuality.NumLevels"))->GetInt();
 		bHasChanged |= ImGui::DragInt("##Effects", &ScalabilityQuality.EffectsQuality, 0.05f, 0, MaxEffectsQualityLevels - 1);
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 		
 		ImGui::Text("FoliageQuality");
 		ImGui::TableNextColumn();
@@ -205,8 +193,7 @@ void UTBDebugWindow_Rendering::DrawScalabilityTab()
 		const int32 MaxFoliageQualityLevels = IConsoleManager::Get().FindConsoleVariable(TEXT("sg.FoliageQuality.NumLevels"))->GetInt();
 		bHasChanged |= ImGui::DragInt("##Foliage", &ScalabilityQuality.FoliageQuality, 0.05f, 0, MaxFoliageQualityLevels - 1);
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 		
 		ImGui::Text("ShadingQuality");
 		ImGui::TableNextColumn();
@@ -214,8 +201,7 @@ void UTBDebugWindow_Rendering::DrawScalabilityTab()
 		const int32 MaxShadingQualityLevels = IConsoleManager::Get().FindConsoleVariable(TEXT("sg.ShadingQuality.NumLevels"))->GetInt();
 		bHasChanged |= ImGui::DragInt("##Shading", &ScalabilityQuality.ShadingQuality, 0.05f, 0, MaxShadingQualityLevels - 1);
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 		
 		ImGui::Text("LandscapeQuality");
 		ImGui::TableNextColumn();
@@ -250,8 +236,7 @@ void UTBDebugWindow_Rendering::DrawViewModeTab()
 	EViewModeIndex CurrentViewMode = static_cast<EViewModeIndex>(GEngine->GameViewport->ViewModeIndex);
 	auto DrawViewModeRow = [this, CurrentViewMode] (const EViewModeIndex ViewMode)
 	{
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 		
 		FString ViewModeDisplayName = StaticEnum<EViewModeIndex>()->GetDisplayNameTextByValue(ViewMode).ToString();
 		if (ViewModeDisplayName.IsEmpty())
@@ -348,8 +333,7 @@ void UTBDebugWindow_Rendering::DrawViewModeTab()
 
 	auto DrawVisualizationModeRow = [this] (const FString& ModeDisplayName, const FString& ModeName, const FString& CurrentModeName)
 	{
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 
 		bool bSelected = false;
 			
@@ -483,7 +467,7 @@ bool UTBDebugWindow_Rendering::SetViewMode(const EViewModeIndex ViewMode)
 
 bool UTBDebugWindow_Rendering::SetBufferVisualizationMode(const FString& BufferModeName)
 {
-	APlayerController* PlayerController = UTBDebugImGuiLibrary::GetLocalPlayerController();
+	APlayerController* PlayerController = UTBDebugLibrary::GetLocalPlayerController();
 	if (IsValid(PlayerController))
 	{
 		const FString BufferCommand = "r.BufferVisualizationTarget " + BufferModeName;

@@ -21,6 +21,26 @@ void UTBDebugWindow_AssetRegistry::OnWindowCreated()
 	RefreshAssetList();
 }
 
+void UTBDebugWindow_AssetRegistry::DrawMenuBar()
+{
+	if (ImGui::BeginMenu("Options"))
+	{
+		if (ImGui::MenuItem("Refresh Asset List"))
+		{
+			RefreshAssetList();
+		}
+			
+		ImGui::EndMenu();
+	}
+
+	ImGui::SameLine();
+	ImGui::Dummy(ImVec2(1.0f, 0.0f));
+	ImGui::SameLine();
+		
+	ImGui::SetNextItemSpan();
+	SearchFilter.Draw();
+}
+
 void UTBDebugWindow_AssetRegistry::DrawWindowContents()
 {
 	ImGui::PushID(GetUniqueID());
@@ -29,28 +49,6 @@ void UTBDebugWindow_AssetRegistry::DrawWindowContents()
 		ImGui::PopID();
 	};
 	
-	if (ImGui::BeginMenuBar())
-	{
-		if (ImGui::BeginMenu("Options"))
-		{
-			if (ImGui::MenuItem("Refresh Asset List"))
-			{
-				RefreshAssetList();
-			}
-			
-			ImGui::EndMenu();
-		}
-
-		ImGui::SameLine();
-		ImGui::Dummy(ImVec2(1.0f, 0.0f));
-		ImGui::SameLine();
-		
-		ImGui::SetNextItemSpan();
-		SearchFilter.Draw();
-
-		ImGui::EndMenuBar();
-	}
-
 	SearchString = SearchFilter.ToString();
 	bSearchFilterActive = SearchFilter.IsSearchActive();
 
@@ -142,8 +140,8 @@ void UTBDebugWindow_AssetRegistry::DrawWindowContents()
 					continue;
 				}
 			
-				ImGui::TableNextRow();
-				ImGui::TableNextColumn();
+				ImGui::TableNextRowFirstColumn();
+				
 				ImGui::PushID(AssetData.AssetID);
 
 				const bool bIsSelected = SelectedAsset.IsSet() ? AssetData.AssetID == SelectedAsset.GetValue().AssetID : false;
@@ -184,29 +182,25 @@ void UTBDebugWindow_AssetRegistry::DrawWindowContents()
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.4f);
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.6f);
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 
 		ImGui::Text("Name");
 		ImGui::TableNextColumn();
 		ImGui::TextSelectable(TCHAR_TO_ANSI(*AssetData.AssetName.ToString()));
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 
 		ImGui::Text("Class Path");
 		ImGui::TableNextColumn();
 		ImGui::TextSelectable(TCHAR_TO_ANSI(*AssetData.AssetClassPath.ToString()));
-
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		
+		ImGui::TableNextRowFirstColumn();
 
 		ImGui::Text("Object Path");
 		ImGui::TableNextColumn();
 		ImGui::TextSelectable(TCHAR_TO_ANSI(*AssetData.GetSoftObjectPath().ToString()));
 
-		ImGui::TableNextRow();
-		ImGui::TableNextColumn();
+		ImGui::TableNextRowFirstColumn();
 
 		if (AssetData.GetPrimaryAssetId().IsValid())
 		{
@@ -214,8 +208,7 @@ void UTBDebugWindow_AssetRegistry::DrawWindowContents()
 			ImGui::TableNextColumn();
 			ImGui::TextSelectable(TCHAR_TO_ANSI(*AssetData.GetPrimaryAssetId().ToString()));
 
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
+			ImGui::TableNextRowFirstColumn();
 		}
 
 		// Try draw memory size of the asset.

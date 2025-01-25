@@ -22,19 +22,11 @@ public:
 	/// @brief Finds an ImGui context for an editor or game session.
 	/// @param PieSessionId Optional target Play-in-Editor instance, defaults to the current instance
 	/// @note If nothing is found, an invalid shared ptr is returned.
-#if UE_VERSION_OLDER_THAN(5, 5, 0)
-	TSharedPtr<FImGuiContext> FindSessionContext(const int32 PieSessionId = GPlayInEditorID);
-#else
 	TSharedPtr<FImGuiContext> FindSessionContext(const int32 PieSessionId = UE::GetPlayInEditorID());
-#endif
 	
 	/// @brief Finds or creates an ImGui context for an editor or game session.
 	/// @param PieSessionId Optional target Play-in-Editor instance, defaults to the current instance
-#if UE_VERSION_OLDER_THAN(5, 5, 0)
-	TSharedPtr<FImGuiContext> FindOrCreateSessionContext(const int32 PieSessionId = GPlayInEditorID);
-#else
 	TSharedPtr<FImGuiContext> FindOrCreateSessionContext(const int32 PieSessionId = UE::GetPlayInEditorID());
-#endif
 
 	/// @brief Creates an ImGui context for a Slate window
 	static TSharedPtr<FImGuiContext> CreateWindowContext(const TSharedRef<SWindow>& Window);

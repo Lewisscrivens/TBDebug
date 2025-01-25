@@ -130,14 +130,8 @@ void FImGuiModule::OnViewportCreated() const
 	{
 		return;
 	}
-
-#if UE_VERSION_OLDER_THAN(5, 5, 0)
-	const int32 PieSessionId = GPlayInEditorID;
-#else
-	const int32 PieSessionId = UE::GetPlayInEditorID();
-#endif
 	
-	const TSharedPtr<FImGuiContext> Context = SessionContexts.FindRef(PieSessionId);
+	const TSharedPtr<FImGuiContext> Context = SessionContexts.FindRef(UE::GetPlayInEditorID());
 	if (!Context.IsValid())
 	{
 		return;

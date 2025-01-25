@@ -36,11 +36,11 @@ struct FTBDebugUserSettings
 
 	/// Pass keyboard input through the game viewport if ImGui doesn't need it.
 	UPROPERTY(Config)
-	bool bKeyboardPassthrough = false;
+	bool bKeyboardPassthrough = true;
 
 	/// Pass mouse input through the game viewport if ImGui doesn't need it.
 	UPROPERTY(Config)
-	bool bMousePassthrough = false;
+	bool bMousePassthrough = true;
 };
 
 /// @brief Main subsystem for local players to call windows and enable/disable the ImGui driven debug tools.

@@ -55,12 +55,11 @@ public:
 
 	/// Begin UTBDebugWindow Override
 	virtual void OnWindowCreated() override;
+	virtual void DrawMenuBar() override;
 	virtual void DrawWindowContents() override;
 	/// End UTBDebugWindow Override
 
 protected:
-
-	void DrawOutlinerTab();
 
 	/// @brief Will clear then populate the outliner entries with the current worlds actors.
 	void RefreshOutlinerList();

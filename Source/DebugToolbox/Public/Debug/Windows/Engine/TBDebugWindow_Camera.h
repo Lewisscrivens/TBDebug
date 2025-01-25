@@ -23,6 +23,7 @@ public:
 
 	/// Begin UTBDebugWindow Override
 	virtual void OnWindowCreated() override;
+	virtual void DrawMenuBar() override;
 	virtual void DrawWindowContents() override;
 	/// End UTBDebugWindow Override
 
@@ -31,9 +32,9 @@ public:
 
 protected:
 
-	/// @brief Draw the camera menu bar and contents for the scene capture components settings.
-	void DrawCameraMenuBar(float DeltaTime);
-
+	/// @brief Called to draw the camera's location and frustum in world.
+	void DrawDebugComponents(float DeltaTime);
+	
 	/// @brief Update the attachment state of the camera.
 	void UpdateAttachment();
 	
@@ -45,10 +46,10 @@ protected:
 	
 	/// @brief Update the offset from the AttachComponent for the camera.
 	void UpdateAttachmentOffset();
-
+	
 	UPROPERTY(Transient)
 	TObjectPtr<USceneCaptureComponent2D> SceneCaptureComponent = nullptr;
-
+	
 	UPROPERTY(Transient)
 	TObjectPtr<UTextureRenderTarget2D> RenderTarget = nullptr;
 
@@ -60,12 +61,14 @@ protected:
 
 private:
 	
-	float FieldOfView = 90.0f;
 	float CameraSensitivity = 20.0f;
 	float CameraSpeed = 500.0f;
 	
 	bool bCameraFocus = false;
 	bool bLockRotation = true;
+
+	bool bDrawCameraLocation = false;
+	bool bDrawFrustem = false;
 
 	FVector RelativeAttachmentLocation = FVector::ZeroVector;
 	FQuat RelativeAttachmentQuat = FQuat::Identity;

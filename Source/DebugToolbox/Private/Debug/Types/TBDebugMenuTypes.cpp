@@ -6,7 +6,7 @@
 #include <imgui_internal.h>
 
 #include "Debug/TBDebugWindowManager.h"
-#include "Debug/Library/TBDebugImGuiLibrary.h"
+#include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
 bool FTBDebugMenuItem_Base::DrawItem()
@@ -30,13 +30,9 @@ bool FTBDebugMenuItem_Base::DrawItem()
 
 void FTBDebugMenuItem_Base::DrawTooltip()
 {
-	if (MenuItemTooltip.IsSet() && ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip))
+	if (MenuItemTooltip.IsSet())
 	{
-		if (ImGui::BeginTooltipEx(ImGuiTooltipFlags_None, ImGuiWindowFlags_NoFocusOnAppearing))
-		{
-			ImGui::Text(TCHAR_TO_ANSI(*MenuItemTooltip.GetValue()));
-			ImGui::EndTooltip();
-		}
+		ImGui::HoveredTooltip(TCHAR_TO_ANSI(*MenuItemTooltip.GetValue()));
 	}
 }
 
@@ -49,7 +45,7 @@ void FTBDebugMenuItem_Command::ExecItem()
 {
 	if (IsValid(GEngine))
 	{
-		UWorld* const CurrentWorld = UTBDebugImGuiLibrary::GetWorld();
+		UWorld* const CurrentWorld = UTBDebugLibrary::GetWorld();
 		if (IsValid(CurrentWorld))
 		{
 			GEngine->Exec(CurrentWorld, *Command);
@@ -64,10 +60,10 @@ void FTBDebugMenuItem_Window::ExecItem()
 		return;
 	}
 	
-	UTBDebugWindowManager* const WindowManager = UTBDebugImGuiLibrary::GetWindowManager();
+	UTBDebugWindowManager* const WindowManager = UTBDebugLibrary::GetWindowManager();
 	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot create window!")))
 	{
-		WindowManager->CreateWindow(DebugWindowClass);
+		WindowManager->TryCreateWindow(DebugWindowClass);
 	}
 }
 

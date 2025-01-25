@@ -5,9 +5,36 @@
 #include <Engine/OverlapResult.h>
 
 #include <imgui.h>
+#include <Fonts/FontAwesomeHelpers.h>
 
-#include "Debug/Library/TBDebugImGuiLibrary.h"
+#include "Debug/Library/TBDebugDrawLibrary.h"
+#include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Library/TBDebugWidgetLibrary.h"
+
+FTBDebugCollisionColorSettings::FTBDebugCollisionColorSettings()
+{
+	constexpr int32 ChannelNum = ECC_GameTraceChannel18 + 1;
+	ChannelColors.Init(FColor::Red, ChannelNum);
+	
+	ChannelColors[ECC_WorldStatic] = FColor::Red;
+	ChannelColors[ECC_WorldDynamic] = FColor::Blue;
+	ChannelColors[ECC_Pawn] = FColor::Green;
+	ChannelColors[ECC_Visibility] = FColor::Magenta;
+	ChannelColors[ECC_Camera] = FColor::Cyan;
+	ChannelColors[ECC_PhysicsBody] = FColor::Orange;
+	ChannelColors[ECC_Vehicle] = FColor::Purple;
+	ChannelColors[ECC_Destructible] = FColor::Emerald;
+}
+
+FColor FTBDebugCollisionColorSettings::FindColor(const ECollisionChannel Channel) const
+{
+	if (!ChannelColors.IsValidIndex(Channel))
+	{
+		return FColor::Red;
+	}
+	
+	return ChannelColors[Channel];
+}
 
 UTBDebugWindow_Collision::UTBDebugWindow_Collision()
 {
@@ -16,33 +43,154 @@ UTBDebugWindow_Collision::UTBDebugWindow_Collision()
 	WindowSettings.MenuCategory = "Engine";
 	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
 	WindowSettings.MenuTooltip = "Collision query tool for debugging collision in-game";
+	WindowSettings.bEnableMenuBar = true;
+}
+
+void UTBDebugWindow_Collision::OnWindowCreated()
+{
+	CachedProfileNames.Add(NAME_None);
+	TArray<TSharedPtr<FName>> ProfileNames;
+	UCollisionProfile::GetProfileNames(ProfileNames);
+	for (const TSharedPtr<FName>& ProfileName : ProfileNames)
+	{
+		if (ProfileName.IsValid())
+		{
+			CachedProfileNames.Add(*ProfileName.Get());;
+		}
+	}
+
+	LoadConfig();
+}
+
+void UTBDebugWindow_Collision::DrawMenuBar()
+{
+	ImGui::PushID(GetUniqueID());
+	ON_SCOPE_EXIT
+	{
+		ImGui::PopID();
+	};
+	
+	// Query options.
+	if (ImGui::BeginMenu("Query"))
+	{
+		if (ImGui::BeginTable("##QueryOptionsTable", 2, ImGuiTableFlags_SizingFixedSame))
+		{
+			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
+			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
+			
+			ImGui::TableNextRowFirstColumn();
+
+			ImGui::TextAligned("Query Type:");
+			ImGui::TableNextColumn();
+
+			ImGui::PushID("##QueryType");
+			ImGui::SetNextItemSpan();
+			UTBDebugWidgetLibrary::DrawEnumComboBox(QueryType);
+			ImGui::PopID();
+
+			ImGui::TableNextRowFirstColumn();
+			
+			ImGui::TextAligned("Query Mode:");
+			ImGui::TableNextColumn();
+
+			ImGui::PushID("##QueryMode");
+			ImGui::SetNextItemSpan();
+			if (UTBDebugWidgetLibrary::DrawEnumComboBox(QueryMode))
+			{
+				UpdateQueryTypes();
+			}
+			ImGui::PopID();
+
+			ImGui::TableNextRowFirstColumn();
+			
+			ImGui::TextAligned("Query Distance:");
+			ImGui::TableNextColumn();
+	
+			ImGui::SetNextItemWidth(100.0f);
+			ImGui::DragFloat("##QueryDistance", &QueryDistance, 2, 10.0f, 1000000.0f);
+
+			ImGui::TableNextRowFirstColumn();
+			
+			if (QueryType == ETBDebugCollisionQueryType::Sweep)
+			{
+				ImGui::TextAligned("Query Radius:");
+				ImGui::TableNextColumn();
+	
+				ImGui::SetNextItemWidth(100.0f);
+				ImGui::DragFloat("##QueryRadius", &QueryRadius, 0.5f, 0.05f, 100.0f);
+
+				ImGui::TableNextRowFirstColumn();
+			}
+
+			ImGui::TextAligned("Query Complex:");
+			ImGui::TableNextColumn();
+			
+			ImGui::Checkbox("##QueryComplex", &bQueryComplex);
+
+			ImGui::EndTable();
+		}
+		
+		ImGui::EndMenu();
+	}
+
+	// Query options.
+	if (ImGui::BeginMenu("Draw"))
+	{
+		if (ImGui::BeginTable("##DrawOptionsTable", 2, ImGuiTableFlags_SizingFixedSame))
+		{
+			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
+			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
+			
+			ImGui::TableNextRowFirstColumn();
+
+			ImGui::TextAligned("Draw Thickness:");
+			ImGui::TableNextColumn();
+
+			ImGui::SetNextItemWidth(100.0f);
+			ImGui::DragFloat("##DrawThickness", &DrawThickness, 1.0f, 0.05f, 20.0f);
+
+			ImGui::TableNextRowFirstColumn();
+
+			ImGui::TextAligned("Draw Actor Names:");
+			ImGui::TableNextColumn();
+			
+			ImGui::Checkbox("##DrawActorNames", &bDrawActorNames);
+
+			ImGui::TableNextRowFirstColumn();
+
+			ImGui::TextAligned("Draw Query:");
+			ImGui::TableNextColumn();
+			
+			ImGui::Checkbox("##DrawQuery", &bDrawQuery);
+
+			ImGui::EndTable();
+		}
+		
+		ImGui::EndMenu();
+	}
 }
 
 void UTBDebugWindow_Collision::DrawWindowContents()
 {
+	ImGui::PushID(GetUniqueID());
+	ON_SCOPE_EXIT
+	{
+		ImGui::PopID();
+	};
+
 	if (ImGui::BeginTabBar("##CollisionTabs"))
 	{
-		const bool bTraceTabOpen = ImGui::BeginTabItem("Trace");
-		if (ImGui::IsItemHovered(ImGuiHoveredFlags_Stationary))
+		if (ImGui::BeginTabItem("Channels"))
 		{
-			ImGui::SetTooltip("Traces from active pawns look direction and show's a hit result.");
-		}
-		
-		if (bTraceTabOpen)
-		{
-			DrawInfoTab();
+			DrawChannelsTab();
 			ImGui::EndTabItem();
 		}
 
-		const bool bOverlapTabOpen = ImGui::BeginTabItem("Overlap");
-		if (ImGui::IsItemHovered(ImGuiHoveredFlags_Stationary))
+		UpdateQueryResult();
+
+		if (ImGui::BeginTabItem("Results"))
 		{
-			ImGui::SetTooltip("Performs an Overlap query from active pawns location and show's a hit result.");
-		}
-		
-		if (bOverlapTabOpen)
-		{
-			DrawQueryTab();
+			DrawResultTab();
 			ImGui::EndTabItem();
 		}
 		
@@ -50,127 +198,117 @@ void UTBDebugWindow_Collision::DrawWindowContents()
 	}
 }
 
-void UTBDebugWindow_Collision::DrawInfoTab()
+void UTBDebugWindow_Collision::DrawChannelsTab()
 {
-	APawn* const LocalPawn = UTBDebugImGuiLibrary::GetLocalPawn();
-	if (!IsValid(LocalPawn))
+	if (CachedProfileNames.IsEmpty())
 	{
+		ImGui::Text("No profiles found!");
 		return;
 	}
-
-	UWorld* const CurrentWorld = LocalPawn->GetWorld();
-    if (!IsValid(CurrentWorld))
-    {
-    	return;
-    }
-
-	const FVector ViewLocation = LocalPawn->GetActorLocation();
-	const FRotator ViewRotation = LocalPawn->GetBaseAimRotation();
-
-	ImGui::PushID(GetUniqueID() + "DrawInfoTab");
-
-	if (ImGui::TreeNodeEx("Settings"))
-	{
-		if (ImGui::BeginTable("", 2, ImGuiTableFlags_SizingFixedSame))
-		{
-			ImGui::TableSetupColumn("");
-			ImGui::TableSetupColumn("");
-
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
-			
-			ImGui::Text("Channel");
-			ImGui::Spacing();
-			ImGui::TableNextColumn();
-			UTBDebugWidgetLibrary::DrawEnumComboBox(TraceChannel);
-			
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
-			
-			ImGui::Text("Distance");
-			ImGui::Spacing();
-			ImGui::TableNextColumn();
-			ImGui::DragFloat("##TraceDistance", &TraceDistance, 1.0f, 1.0f, TNumericLimits<float>::Max());
-
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
-
-			ImGui::Text("Draw Hit Normal");
-			ImGui::Spacing();
-			ImGui::TableNextColumn();
-			ImGui::Checkbox("##bDrawHitNormal", &bDrawHitNormal);
-
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
-
-			ImGui::Text("Trace Complex");
-			ImGui::Spacing();
-			ImGui::TableNextColumn();
-			ImGui::Checkbox("##bTraceComplex", &bTraceComplex);
-
-			ImGui::EndTable();
-		}
-
-		ImGui::TreePop();
-	}
-
+	
+	ImGui::Spacing();
+	ImGui::Text("Profiles:");
 	ImGui::Separator();
-	
-	if (ImGui::TreeNodeEx("Camera", ImGuiTreeNodeFlags_DefaultOpen))
+	ImGui::Spacing();
+
+	ImGui::PushID("##SelectedProfile");
+	if (UTBDebugWidgetLibrary::DrawNameComboBox(SelectedProfile, CachedProfileNames))
 	{
-		if (ImGui::BeginTable("", 2, ImGuiTableFlags_Resizable))
-		{
-			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.3f);
-			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.7f);
-
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
-			
-			ImGui::Text("View Location");
-			ImGui::Spacing();
-			ImGui::TableNextColumn();
-			ImGui::Text(TCHAR_TO_ANSI(*ViewLocation.ToString()));
-			
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
-
-			ImGui::Text("View Rotation");
-			ImGui::Spacing();
-			ImGui::TableNextColumn();
-			ImGui::Text(TCHAR_TO_ANSI(*ViewRotation.ToString()));
-
-			ImGui::EndTable();
-		}
-
-		ImGui::TreePop();
+		UpdateQueryTypes();
 	}
-	
-	const FVector TargetDirection = FRotationMatrix(ViewRotation).GetScaledAxis(EAxis::X).GetSafeNormal();
-	const FVector TraceEnd = ViewLocation + (TargetDirection * TraceDistance);
-
-	FCollisionQueryParams Params;
-	Params.bTraceComplex = bTraceComplex;
-	Params.AddIgnoredActor(LocalPawn);
-	
-	FHitResult HitResult;
-	CurrentWorld->LineTraceSingleByChannel(HitResult, ViewLocation, TraceEnd, TraceChannel, Params);
-	
-	if (bDrawHitNormal && HitResult.bBlockingHit)
-	{
-		DrawDebugDirectionalArrow(CurrentWorld, HitResult.ImpactPoint,
-			HitResult.ImpactPoint + (HitResult.ImpactNormal * 30.0f), 2.0f, FColor::Red, false, -1.0f);
-	}
-
-	ImGui::Separator();
-
-	DrawHitResult(HitResult);
-	
 	ImGui::PopID();
+
+	ImGui::Spacing();
+	ImGui::Text("Object Types:");
+	ImGui::Separator();
+	ImGui::Spacing();
+
+	auto DrawCollisionChannelRow = [this] (const FName ChannelName, const int32 ChannelIndex)
+	{
+		ImGui::TableNextRowFirstColumn();
+
+		const char* ChannelText = TCHAR_TO_ANSI(*ChannelName.ToString());
+		ImGui::PushID(ChannelText);
+
+		bool bIsChannelActive = (QueryTypesBitMask & (1 << ChannelIndex)) != 0;
+		
+		ImGui::AlignTextToFramePadding();
+		if (ImGui::Selectable("", false, ImGuiSelectableFlags_SpanAllColumns | ImGuiSelectableFlags_AllowOverlap))
+		{
+			SelectedProfile = NAME_None;
+
+			if (bIsChannelActive)
+			{
+				QueryTypesBitMask &= ~ECC_TO_BITFIELD(ChannelIndex);
+			}
+			else
+			{
+				QueryTypesBitMask |= ECC_TO_BITFIELD(ChannelIndex);
+			}
+
+			bIsChannelActive = !bIsChannelActive;
+		}
+		
+		ImGui::SameLine();
+
+		if (bIsChannelActive)
+		{
+			ImGui::Text(ICON_FA_EYE);
+		}
+		else
+		{
+			ImGui::TextColored(ImGui::ToImVec4(FColor(120,120,120)), ICON_FA_EYE);
+		}
+		
+		ImGui::TableNextColumn();
+		ImGui::Text(ChannelText);
+		
+		ImGui::TableNextColumn();
+
+		if (ColorSettings.ChannelColors.IsValidIndex(ChannelIndex))
+		{
+			FColor& Color = ColorSettings.ChannelColors[ChannelIndex];
+			if (ImGui::FColorEdit("", Color, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaBar))
+			{
+				SaveConfig();
+			}
+		}
+		else
+		{
+			FColor Color = FColor::Red;
+			ImGui::FColorEdit("", Color, ImGuiColorEditFlags_NoInputs);
+		}
+		ImGui::PopID();
+	};
+	
+	if (ImGui::BeginTable("##GeneralViewModeTable", 3, ImGuiTableFlags_SizingStretchProp))
+	{
+		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 25.0f);
+		ImGui::TableSetupColumn("");
+		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 25.0f);
+
+		const UCollisionProfile* const CollisionProfile = UCollisionProfile::Get();
+		check(CollisionProfile);
+		
+		// Draw collision channels as rows.
+		for (int32 i = 0; i <= (int32)ECC_GameTraceChannel18; ++i)
+		{
+			if (!UTBDebugLibrary::IsCollisionChannelValid(static_cast<ECollisionChannel>(i)))
+			{
+				continue;
+			}
+
+			const FName ChannelName = CollisionProfile->ReturnChannelNameFromContainerIndex(i);
+			DrawCollisionChannelRow(ChannelName, i);
+		}
+
+		ImGui::EndTable();
+	}
 }
 
-void UTBDebugWindow_Collision::DrawQueryTab()
+void UTBDebugWindow_Collision::DrawResultTab()
 {
-	APawn* const LocalPawn = UTBDebugImGuiLibrary::GetLocalPawn();
+	APawn* const LocalPawn = UTBDebugLibrary::GetLocalPawn();
 	if (!IsValid(LocalPawn))
 	{
 		return;
@@ -181,187 +319,207 @@ void UTBDebugWindow_Collision::DrawQueryTab()
 	{
 		return;
 	}
+
+	const FVector ViewLocation = LocalPawn->GetActorLocation();
+	const FRotator ViewRotation = LocalPawn->GetBaseAimRotation();
 	
-	ImGui::PushID(GetUniqueID() + "DrawQueryTab");
-
-	if (ImGui::TreeNodeEx("Settings"))
-	{
-		if (ImGui::BeginTable("", 2, ImGuiTableFlags_Resizable))
-		{
-			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.3f);
-			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.7f);
-
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
-			
-			ImGui::Text("Channel");
-			ImGui::Spacing();
-			ImGui::TableNextColumn();
-			UTBDebugWidgetLibrary::DrawEnumComboBox(QueryChannel);
-			
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
-			
-			ImGui::Text("QueryRadius");
-			ImGui::Spacing();
-			ImGui::TableNextColumn();
-			ImGui::DragFloat("##QueryRadius", &QueryRadius, 1.0f, 1.0f, TNumericLimits<float>::Max());
-
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
-
-			ImGui::Text("Draw Query");
-			ImGui::Spacing();
-			ImGui::TableNextColumn();
-			ImGui::Checkbox("##bDrawQuery", &bDrawQuery);
-
-			ImGui::TableNextRow();
-			ImGui::TableNextColumn();
-
-			ImGui::Text("Draw Overlapped Actor Bounds");
-			ImGui::Spacing();
-			ImGui::TableNextColumn();
-			ImGui::Checkbox("##bDrawOverlappedActorBounds", &bDrawOverlappedActorBounds);
-
-			ImGui::EndTable();
-		}
-
-		ImGui::TreePop();
-	}
-
-	const FVector QueryLocation = LocalPawn->GetActorLocation();
-
-	FCollisionQueryParams Params;
-	Params.bTraceComplex = bTraceComplex;
-	Params.AddIgnoredActor(LocalPawn);
-	
-	TArray<FOverlapResult> OverlapResults;
-	CurrentWorld->OverlapMultiByChannel(OverlapResults, QueryLocation, FQuat::Identity, QueryChannel, FCollisionShape::MakeSphere(QueryRadius), Params);
-	
-	if (bDrawQuery)
-	{
-		const float DebugSphereThickness = 0.5f + QueryRadius / 500.0f;
-		DrawDebugSphere(CurrentWorld, QueryLocation, QueryRadius, 32.0f, FColor::Red, false, -1.0f, 0.0f, DebugSphereThickness);
-	}
-
+	ImGui::Spacing();
+	ImGui::Text("View:");
 	ImGui::Separator();
+	ImGui::Spacing();
 
-	if (ImGui::TreeNodeEx("Overlap Results", ImGuiTreeNodeFlags_DefaultOpen))
+	if (ImGui::BeginTable("##ViewInfoTable", 2, ImGuiTableFlags_Resizable))
 	{
-		if (OverlapResults.IsEmpty())
+		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.3f);
+		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.7f);
+
+		ImGui::TableNextRowFirstColumn();
+			
+		ImGui::Text("Location");
+		ImGui::Spacing();
+		ImGui::TableNextColumn();
+		ImGui::Text(TCHAR_TO_ANSI(*ViewLocation.ToString()));
+			
+		ImGui::TableNextRowFirstColumn();
+
+		ImGui::Text("Rotation");
+		ImGui::Spacing();
+		ImGui::TableNextColumn();
+		ImGui::Text(TCHAR_TO_ANSI(*ViewRotation.ToString()));
+
+		ImGui::EndTable();
+	}
+
+	ImGui::Spacing();
+	ImGui::Text("Results:");
+	ImGui::Separator();
+	ImGui::Spacing();
+
+	if (HitResults.IsEmpty())
+	{
+		ImGui::Text("No Results...");
+		return;
+	}
+
+	for (int32 i = 0; i < HitResults.Num(); i++)
+	{
+		ImGui::PushID(i);
+		if (ImGui::TreeNode(TCHAR_TO_ANSI(*FString::Printf(TEXT("Hit [%i] - %s"), i, *GetNameSafe(HitResults[i].GetActor())))))
 		{
-			ImGui::Text("None");
+			UTBDebugWidgetLibrary::DrawHitResult(HitResults[i]);
+			ImGui::TreePop();
 		}
-		else
+		ImGui::PopID();
+	}
+}
+
+void UTBDebugWindow_Collision::UpdateQueryTypes()
+{
+	QueryTypesBitMask = 0;
+	
+	if (SelectedProfile != NAME_None)
+	{
+		const UCollisionProfile* const CollisionProfile = UCollisionProfile::Get();
+		check(CollisionProfile);
+			
+		FCollisionResponseTemplate ProfileTemplate;
+		if (CollisionProfile->GetProfileTemplate(SelectedProfile, ProfileTemplate) && ProfileTemplate.CollisionEnabled != ECollisionEnabled::NoCollision)
 		{
-			for (const FOverlapResult& OverlapResult : OverlapResults)
+			for (int32 i = 0; i <= (int32)ECC_GameTraceChannel18; ++i)
 			{
-				DrawOverlapResult(OverlapResult);
-				
-				if (bDrawOverlappedActorBounds)
+				const ECollisionResponse ChannelResponse = ProfileTemplate.ResponseToChannels.GetResponse(static_cast<ECollisionChannel>(i));
+
+				bool bAddObjectChannel = false;
+				if (QueryMode == ETBDebugCollisionQueryMode::All)
 				{
-					UTBDebugWidgetLibrary::DrawActorWorldSpaceBox(OverlapResult.GetActor(), FColor::Blue);
+					bAddObjectChannel = true;
+				}
+				else
+				{
+					switch (ChannelResponse)
+					{
+					case ECR_Overlap:
+						bAddObjectChannel |= QueryMode == ETBDebugCollisionQueryMode::Overlaps;
+						break;
+					case ECR_Block:
+						bAddObjectChannel |= QueryMode == ETBDebugCollisionQueryMode::Blocking;
+						break;
+					default: break;
+					}
+				}
+
+				if (bAddObjectChannel)
+				{
+					QueryTypesBitMask |= ECC_TO_BITFIELD(i);
 				}
 			}
 		}
-
-		ImGui::TreePop();
 	}
-	
-	ImGui::PopID();
 }
 
-void UTBDebugWindow_Collision::DrawHitResult(const FHitResult& HitResult)
+void UTBDebugWindow_Collision::UpdateQueryResult()
 {
-	if (ImGui::TreeNodeEx("Hit Result", ImGuiTreeNodeFlags_DefaultOpen))
+	if (QueryTypesBitMask == 0)
 	{
-		if (ImGui::BeginTable("", 2, ImGuiTableFlags_Resizable))
+		return;
+	}
+	
+	UWorld* const CurrentWorld = GetWorld();
+	if (!IsValid(CurrentWorld))
+	{
+		return;
+	}
+
+	const APawn* const Pawn = UTBDebugLibrary::GetLocalPawn();
+	if (!IsValid(Pawn))
+	{
+		return;
+	}
+	
+	HitResults.Empty();
+	
+	const FVector StartLocation = Pawn->GetPawnViewLocation();
+	const FVector Direction = Pawn->GetViewRotation().Vector().GetSafeNormal();
+	const FVector EndLocation = StartLocation + (Direction * QueryDistance);
+
+	FCollisionObjectQueryParams CollisionObjectQueryParams;
+	CollisionObjectQueryParams.ObjectTypesToQuery = QueryTypesBitMask;
+
+	const FName TraceTag = TEXT("UTBDebugWindow_Collision::UpdateQueryResult");
+	FCollisionQueryParams QueryParams = FCollisionQueryParams(TraceTag, SCENE_QUERY_STAT_ONLY(TBDebug), bQueryComplex);
+	QueryParams.AddIgnoredActor(Pawn);
+	
+	bool bHit = false;
+	
+	switch (QueryType)
+	{
+		case ETBDebugCollisionQueryType::Overlap:
 		{
-			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.3f);
-			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.7f);
+			bHit = CurrentWorld->SweepMultiByObjectType(HitResults, StartLocation, StartLocation + FVector(0.1f, 0.1f, 0.1f), FQuat::Identity,
+				CollisionObjectQueryParams, FCollisionShape::MakeSphere(QueryDistance), QueryParams);
 
-			auto DrawResultParam = [] (const char* Label, const FString& Value)
+			if (bDrawQuery)
 			{
-				ImGui::TableNextRow();
-				ImGui::TableNextColumn();
+				UTBDebugDrawLibrary::DrawWireSphere(CurrentWorld, StartLocation, FQuat::Identity, QueryDistance,
+					{ .Color = bHit ? FColor::Green : FColor::Red });
+			}
+		}
+		break;
+		case ETBDebugCollisionQueryType::Trace:
+		{
+			FHitResult LineTraceHitResult = FHitResult(1.0f);
+			bHit = CurrentWorld->LineTraceSingleByObjectType(LineTraceHitResult, StartLocation, EndLocation, CollisionObjectQueryParams, QueryParams);
+			HitResults.Add(LineTraceHitResult);
+
+			if (bDrawQuery)
+			{
+				UTBDebugDrawLibrary::DrawLineTrace(CurrentWorld, LineTraceHitResult, { .bDrawTrace = false });
+			}
+		}
+		break;
+		case ETBDebugCollisionQueryType::Sweep:
+		{
+			FCollisionShape SweepShape = FCollisionShape::MakeSphere(QueryRadius);
+			FHitResult SweepHitResult = FHitResult(1.0f);
+			bHit = CurrentWorld->SweepSingleByObjectType(SweepHitResult, StartLocation, EndLocation, FQuat::Identity,
+				CollisionObjectQueryParams, SweepShape, QueryParams);
 				
-				ImGui::Text(Label);
-				ImGui::Spacing();
-				ImGui::TableNextColumn();
-				ImGui::Text(TCHAR_TO_ANSI(*Value));
-			};
+			if (bDrawQuery)
+			{
+				UTBDebugDrawLibrary::DrawSweepTrace(CurrentWorld, SweepHitResult, SweepShape, FQuat::Identity, { .bDrawTrace = false });
+			}
+		}
+		break;
+	}
 
-			DrawResultParam("bBlockingHit", BOOL_STRING(HitResult.bBlockingHit));
-			DrawResultParam("bStartPenetrating", BOOL_STRING(HitResult.bStartPenetrating));
-			DrawResultParam("Time", FString::SanitizeFloat(HitResult.Time));
-			DrawResultParam("Location", HitResult.Location.ToString());
-			DrawResultParam("ImpactPoint", HitResult.ImpactPoint.ToString());
-			DrawResultParam("Normal", HitResult.Normal.ToString());
-			DrawResultParam("ImpactNormal", HitResult.ImpactNormal.ToString());
-			DrawResultParam("TraceStart", HitResult.TraceStart.ToString());
-			DrawResultParam("TraceEnd", HitResult.TraceEnd.ToString());
-			DrawResultParam("PenetrationDepth", FString::SanitizeFloat(HitResult.PenetrationDepth));
-			DrawResultParam("Item", FString::FromInt(HitResult.Item));
-			DrawResultParam("PhysMaterial", HitResult.PhysMaterial.IsValid() ? HitResult.PhysMaterial->GetName() : TEXT("None"));
+	if (!bHit)
+	{
+		return;
+	}
 
-			AActor* const HitActor = HitResult.HitObjectHandle.GetCachedActor();
-			DrawResultParam("Actor", IsValid(HitActor) ? HitActor->GetName() : TEXT("None"));
+	for (const FHitResult& HitResult : HitResults)
+	{
+		const UPrimitiveComponent* const HitPrimitiveComponent = HitResult.GetComponent();
+		if (!IsValid(HitPrimitiveComponent))
+		{
+			continue;
+		}
+		
+		const ECollisionChannel CollisionObjectType = HitPrimitiveComponent->GetCollisionObjectType();
+		const FColor DebugColor = ColorSettings.FindColor(CollisionObjectType);
+
+		FTBDebugDrawParams DebugDrawParams;
+		DebugDrawParams.Color = DebugColor;
+		DebugDrawParams.Thickness = DrawThickness;
+		UTBDebugDrawLibrary::DrawPrimitiveComponent(CurrentWorld, HitPrimitiveComponent, DebugDrawParams);
+
+		if (bDrawActorNames)
+		{
+			const AActor* const HitActor = HitResult.GetActor();
 			if (IsValid(HitActor))
 			{
-				ImGui::SameLine();
-				UTBDebugWidgetLibrary::DrawViewActorButton(HitActor);
+				UTBDebugDrawLibrary::DrawText(CurrentWorld, HitActor->GetActorLocation(), GetNameSafe(HitActor), DebugColor);
 			}
-
-			DrawResultParam("Component", HitResult.Component.IsValid() ? HitResult.Component->GetName() : TEXT("None"));
-			DrawResultParam("BoneName", HitResult.BoneName.IsValid() ? HitResult.BoneName.ToString() : TEXT("None"));
-			DrawResultParam("FaceIndex", FString::FromInt(HitResult.FaceIndex));
-
-			ImGui::EndTable();
 		}
-
-		ImGui::TreePop();
-	}
-}
-
-void UTBDebugWindow_Collision::DrawOverlapResult(const FOverlapResult& OverlapResult)
-{
-	AActor* const OverlappedActor = OverlapResult.GetActor();
-	const FString OverlappedActorName = IsValid(OverlappedActor) ? OverlappedActor->GetName() : TEXT("None");
-	const char* OverlapResultText = TCHAR_TO_ANSI(*("Overlap Result (" + OverlappedActorName + ")"));
-	
-	if (ImGui::TreeNodeEx(OverlapResultText, ImGuiTreeNodeFlags_DefaultOpen))
-	{
-		if (ImGui::BeginTable("", 2, ImGuiTableFlags_Resizable))
-		{
-			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.3f);
-			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.7f);
-
-			auto DrawResultParam = [] (const char* Label, const FString& Value)
-			{
-				ImGui::TableNextRow();
-				ImGui::TableNextColumn();
-				
-				ImGui::Text(Label);
-				ImGui::Spacing();
-				ImGui::TableNextColumn();
-				ImGui::Text(TCHAR_TO_ANSI(*Value));
-			};
-			
-			DrawResultParam("bBlockingHit", BOOL_STRING(OverlapResult.bBlockingHit));
-			
-			DrawResultParam("Actor", OverlappedActorName);
-			if (IsValid(OverlappedActor))
-			{
-				ImGui::SameLine();
-				UTBDebugWidgetLibrary::DrawViewActorButton(OverlappedActor);
-			}
-			
-			DrawResultParam("Component", OverlapResult.Component.IsValid() ? OverlapResult.Component->GetName() : TEXT("None"));
-			DrawResultParam("ItemIndex", FString::FromInt(OverlapResult.ItemIndex));
-
-			ImGui::EndTable();
-		}
-
-		ImGui::TreePop();
 	}
 }

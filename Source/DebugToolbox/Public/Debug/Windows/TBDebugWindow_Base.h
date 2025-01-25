@@ -38,6 +38,9 @@ struct FTBDebugWindowSettings
 
 	/// Can the window render a menu bar?
 	bool bEnableMenuBar = false;
+
+	/// Can there be multiple instances of this window?
+	bool bAllowMultipleInstances = false;
 };
 
 UCLASS(Abstract)
@@ -47,7 +50,7 @@ class DEBUGTOOLBOX_API UTBDebugWindow_Base : public UObject
 
 public:
 
-	void Initialise(float InstanceID);
+	void Initialise(float InstanceID, const TOptional<FTBDebugWindowSettings> WindowParams = {});
 	
 	/// @brief Ran when the window is first created.
 	virtual void OnWindowCreated() {}
@@ -68,6 +71,11 @@ public:
 	/// @brief Draws the windows contents, by default it is advised to override this completely.
 	virtual void DrawWindowContents();
 
+	/// @brief Draws the windows menu bar.
+	/// @note You don't need to call BeginMenu and EndMenu!
+	/// @note This will not be called unless the window settings have bEnableMenuBar set to true!
+	virtual void DrawMenuBar() {}
+
 	/// @brief Called when the debugger is enabled / disabled.
 	virtual void OnDebugStateChanged(bool bEnabled);
 
@@ -80,21 +88,27 @@ public:
 	/// @brief Remove and unregister a debug component of type UTBDebugComponent_Base.
 	void RemoveDebugComponent(UTBDebugComponent_Base* DebugComponent);
 
+	/// @brief Queue this window to be focussed next ImGui draw frame.
+	void FocusWindow();
+	
 	/// @brief Get the windows settings.
 	const FTBDebugWindowSettings& GetWindowSettings() const;
 
 	/// @breif Close the window next draw frame.
 	void CloseWindow();
 	
-	/// @breif Get the windows unique name ID.
+	/// @breif Get the windows unique name ID assigned to the ImGui window.
 	FString GetWindowID() const;
 	
 protected:
 	
 	/// List of debug components registered to this window.
 	TArray<UTBDebugComponent_Base*> DebugComponents;
-
+	
 	FString WindowID = "None";
+	
 	FTBDebugWindowSettings WindowSettings = {};
+	
 	bool bWindowOpen = true;
+	bool bWantsFocus = false;
 };

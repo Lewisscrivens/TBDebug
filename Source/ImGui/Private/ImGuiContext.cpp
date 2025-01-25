@@ -25,8 +25,8 @@ THIRD_PARTY_INCLUDES_END
 
 #include "SImGuiOverlay.h"
 
-#include "Fonts/FontAwesomeIcons.h"
-#include "Fonts/fa-solid-900.h"
+#include "Fonts/FontAwesome.h"
+#include "Fonts/FontAwesomeHelpers.h"
 
 FImGuiViewportData* FImGuiViewportData::GetOrCreate(ImGuiViewport* Viewport)
 {
@@ -387,10 +387,9 @@ void FImGuiContext::Initialize()
 		IO.Fonts->AddFontFromFileTTF(TCHAR_TO_UTF8(*FontPath), 16);
 	}
 
-	// Add Awesome font.
+	// Add FA Solid font.
 	ImFontConfig AwesomeFontConfig = ImFontConfig();
 	static constexpr ImWchar IconRanges[] = { ICON_MIN_FA, ICON_MAX_FA, 0 };
-	const FString FontPath2 = FPaths::EngineContentDir() / TEXT("Slate/Fonts/fa-solid-900.ttf");
 
 	// Prevent data from being cleared on ImGui shutdown since it doesn't own the data.
 	AwesomeFontConfig.FontDataOwnedByAtlas = false;
@@ -475,12 +474,7 @@ bool FImGuiContext::Listen(int16 Port)
 	TAnsiStringBuilder<128> ClientName;
 	ClientName << FApp::GetProjectName();
 
-#if UE_VERSION_OLDER_THAN(5, 5, 0)
-	const int32 PieSessionId = GPlayInEditorID;
-#else
 	const int32 PieSessionId = UE::GetPlayInEditorID();
-#endif
-	
 	if (PieSessionId > 0)
 	{
 		ClientName << " (" << PieSessionId << ")";
@@ -499,12 +493,7 @@ bool FImGuiContext::Connect(const FString& Host, int16 Port)
 	TAnsiStringBuilder<128> ClientName;
 	ClientName << FApp::GetProjectName();
 	
-#if UE_VERSION_OLDER_THAN(5, 5, 0)
-	const int32 PieSessionId = GPlayInEditorID;
-#else
 	const int32 PieSessionId = UE::GetPlayInEditorID();
-#endif
-	
 	if (PieSessionId > 0)
 	{
 		ClientName << " (" << PieSessionId << ")";
@@ -598,26 +587,16 @@ const TMap<FString, FImGuiInputWhitelist>& FImGuiContext::GetInputWhitelists() c
 
 FString FImGuiContext::GetImGuiConfigPath() const
 {
-#if UE_VERSION_OLDER_THAN(5, 5, 0)
-	const int32 PieSessionId = GPlayInEditorID;
-#else
-	const int32 PieSessionId = UE::GetPlayInEditorID();
-#endif
-	
 	// Ensure each PIE session has a uniquely identifiable context
+	const int32 PieSessionId = UE::GetPlayInEditorID();
 	const FString ContextName = (PieSessionId > 0 ? FString::Printf(TEXT("ImGui_%i"), PieSessionId) : TEXT("ImGui"));
 	return ImGui::ConfigDir() / ContextName + TEXT(".ini");
 }
 
 FString FImGuiContext::GetImGuiLogPath() const
 {
-#if UE_VERSION_OLDER_THAN(5, 5, 0)
-	const int32 PieSessionId = GPlayInEditorID;
-#else
-	const int32 PieSessionId = UE::GetPlayInEditorID();
-#endif
-
 	// Ensure each PIE session has a uniquely identifiable context
+	const int32 PieSessionId = UE::GetPlayInEditorID();
 	const FString ContextName = (PieSessionId > 0 ? FString::Printf(TEXT("ImGui_%i"), PieSessionId) : TEXT("ImGui"));
 	return FPaths::ProjectLogDir() / ContextName + TEXT(".log");
 }

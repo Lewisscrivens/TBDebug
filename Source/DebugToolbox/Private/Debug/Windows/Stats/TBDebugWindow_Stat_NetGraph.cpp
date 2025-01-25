@@ -7,7 +7,7 @@
 #include <implot.h>
 
 #include "Debug/Components/TBDebugComponent_Graph.h"
-#include "Debug/Library/TBDebugImGuiLibrary.h"
+#include "Debug/Library/TBDebugLibrary.h"
 
 // #TODO Fix issues with net graph values not showing correctly on the graph.
 
@@ -59,7 +59,7 @@ void UTBDebugWindow_Stat_NetGraph::TickWindow()
 		return;
 	}
 
-	APlayerController* const PlayerController = UTBDebugImGuiLibrary::GetLocalPlayerController();
+	APlayerController* const PlayerController = UTBDebugLibrary::GetLocalPlayerController();
 	if (!IsValid(PlayerController))
 	{
 		return;
@@ -123,5 +123,5 @@ void UTBDebugWindow_Stat_NetGraph::DrawWindowContents()
 
 bool UTBDebugWindow_Stat_NetGraph::IsWindowEnabled() const
 {
-	return !UTBDebugImGuiLibrary::IsStandalone();
+	return !UTBDebugLibrary::IsStandalone();
 }

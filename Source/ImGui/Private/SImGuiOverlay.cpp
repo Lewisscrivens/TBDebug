@@ -16,7 +16,7 @@ FImGuiDrawCmd::FImGuiDrawCmd(ImDrawCmd Source)
 	ElemCount = Source.ElemCount;
 
 #if WITH_ENGINE
-	Texture = Source.GetTexID();
+	Texture = IsValid(Source.GetTexID()) ? Source.GetTexID() : nullptr;
 	if (Texture.IsValid() && Texture->GetResource())
 	{
 		Texture->AddToRoot();
@@ -452,14 +452,13 @@ bool SImGuiOverlay::ShouldConsumeAndIgnoreKey(const FKey& Key) const
 
 bool SImGuiOverlay::ShouldPassthroughKeyboardInput() const
 {
-	if (!bMainViewport)
+	ImGui::FScopedContext ScopedContext(Context);
+	if (!bMainViewport || !ScopedContext->GetInputWhitelists().IsEmpty())
 	{
 		return false;
 	}
 	
-	ImGui::FScopedContext ScopedContext(Context);
 	ImGuiIO& IO = ImGui::GetIO();
-	
 	if (!IO.WantCaptureKeyboard && Context->CanKeyboardPassthrough())
 	{
 		return true;
@@ -470,14 +469,13 @@ bool SImGuiOverlay::ShouldPassthroughKeyboardInput() const
 
 bool SImGuiOverlay::ShouldPassthroughMouseInput() const
 {
-	if (!bMainViewport)
+	ImGui::FScopedContext ScopedContext(Context);
+	if (!bMainViewport || !ScopedContext->GetInputWhitelists().IsEmpty())
 	{
 		return false;
 	}
 	
-	ImGui::FScopedContext ScopedContext(Context);
 	ImGuiIO& IO = ImGui::GetIO();
-	
 	if (!IO.WantCaptureMouse && Context->CanMousePassthrough())
 	{
 		return true;

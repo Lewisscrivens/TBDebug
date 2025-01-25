@@ -7,10 +7,10 @@
 
 #include <imgui.h>
 #include <imgui_internal.h>
-#include <Fonts/FontAwesomeIcons.h>
+#include <Fonts/FontAwesomeHelpers.h>
 
 #include "Debug/TBDebugWindowManager.h"
-#include "Debug/Library/TBDebugImGuiLibrary.h"
+#include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Windows/Engine/TBDebugWindow_Actor.h"
 #include "Debug/Windows/Engine/TBDebugWindow_AssetRegistry.h"
 
@@ -249,8 +249,7 @@ bool UTBDebugWidgetLibrary::DrawTransform(FTransform& Transform)
 				ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.4f);
 				ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.6f);
 				
-				ImGui::TableNextRow();
-				ImGui::TableNextColumn();
+				ImGui::TableNextRowFirstColumn();
 
 				ImGui::PushID("TransformLocation");
 
@@ -267,8 +266,7 @@ bool UTBDebugWidgetLibrary::DrawTransform(FTransform& Transform)
 
 				ImGui::PopID();
 
-				ImGui::TableNextRow();
-				ImGui::TableNextColumn();
+				ImGui::TableNextRowFirstColumn();
 
 				ImGui::PushID("TransformRotation");
 				
@@ -284,9 +282,8 @@ bool UTBDebugWidgetLibrary::DrawTransform(FTransform& Transform)
 				}
 
 				ImGui::PopID();
-
-				ImGui::TableNextRow();
-				ImGui::TableNextColumn();
+				
+				ImGui::TableNextRowFirstColumn();
 
 				ImGui::PushID("TransformScale");
 
@@ -318,7 +315,7 @@ bool UTBDebugWidgetLibrary::DrawTransform(FTransform& Transform)
 bool UTBDebugWidgetLibrary::DrawGameplayTag(FGameplayTag& Tag)
 {
 	FString CurrentTag = Tag.ToString();
-	const TArray<FString> TagStrings = UTBDebugImGuiLibrary::GetAllGameplayTagStrings();
+	const TArray<FString> TagStrings = UTBDebugLibrary::GetAllGameplayTagStrings();
 	static FTBDebugSearchBar TagSearchFilter; 
 	if (DrawStringComboBox(CurrentTag, TagStrings, TagSearchFilter))
 	{
@@ -363,7 +360,7 @@ bool UTBDebugWidgetLibrary::DrawGameplayTagContainer(FGameplayTagContainer& TagC
 
 		ImGui::EndCombo();
 	}
-
+	
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip))
 	{
 		if (ImGui::BeginTooltipEx(ImGuiTooltipFlags_None, ImGuiWindowFlags_NoFocusOnAppearing))
@@ -411,10 +408,7 @@ bool UTBDebugWidgetLibrary::DrawGameplayTagNodeTree(const TArray<TSharedPtr<FGam
 			}
 
 			const bool bNodeOpen = ImGui::TreeNodeEx("##TagNode", NodeFlags);
-			if (ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip))
-			{
-				ImGui::SetTooltip(TCHAR_TO_ANSI(*TagFullString));
-			}
+			ImGui::HoveredTooltip(TCHAR_TO_ANSI(*TagFullString));
 
 			if (ImGui::BeginPopupContextItem("##GameplayTagContextMenu"))
 			{
@@ -675,13 +669,11 @@ void UTBDebugWidgetLibrary::DrawClassDetailsPanel(UClass* Class, UObject* Object
 
 				if (IsValid(TransformComponent))
 				{
-					ImGui::TableNextRow();
-					ImGui::TableNextColumn();
+					ImGui::TableNextRowFirstColumn();
 					
 					if (ImGui::TreeNodeEx("Transform", CategoryNodeFlags | ImGuiTreeNodeFlags_DefaultOpen))
 					{
-						ImGui::TableNextRow();
-						ImGui::TableNextColumn();
+						ImGui::TableNextRowFirstColumn();
 						
 						// 0 == World, 1 == Relative
 						static bool bTransformWorldSpace = true;
@@ -710,8 +702,7 @@ void UTBDebugWidgetLibrary::DrawClassDetailsPanel(UClass* Class, UObject* Object
 							bTransformWorldSpace ? TransformComponent->SetWorldTransform(Transform) : TransformComponent->SetRelativeTransform(Transform);
 						}
 
-						ImGui::TableNextRow();
-						ImGui::TableNextColumn();
+						ImGui::TableNextRowFirstColumn();
 
 						ImGui::Text("Mobility");
 						ImGui::Spacing();
@@ -737,8 +728,7 @@ void UTBDebugWidgetLibrary::DrawClassDetailsPanel(UClass* Class, UObject* Object
 					NodeFlags |= ImGuiTreeNodeFlags_DefaultOpen;
 				}
 
-				ImGui::TableNextRow();
-				ImGui::TableNextColumn();
+				ImGui::TableNextRowFirstColumn();
 				
 				const bool bCategoryOpen = ImGui::TreeNodeEx(TCHAR_TO_ANSI(*Category), NodeFlags);
 
@@ -757,8 +747,8 @@ void UTBDebugWidgetLibrary::DrawClassDetailsPanel(UClass* Class, UObject* Object
 								continue;
 							}
 
-							ImGui::TableNextRow();
-							ImGui::TableNextColumn();
+							ImGui::TableNextRowFirstColumn();
+							
 							ImGui::Text(TCHAR_TO_ANSI(*Property->GetName()));
 							ImGui::Spacing();
 
@@ -1018,11 +1008,7 @@ void UTBDebugWidgetLibrary::DrawProperty_Value(FProperty* Property, UClass* Clas
 			const FString ObjectString = ObjectInProperty && IsValid(ObjectInProperty) ? ObjectInProperty->GetName() : FString("None");
 			char* ObjectText = TCHAR_TO_ANSI(*ObjectString);
 			ImGui::InputText("", ObjectText, IM_ARRAYSIZE(ObjectText), ImGuiInputTextFlags_ReadOnly);
-			if (ImGui::IsItemHovered(ImGuiHoveredFlags_Stationary))
-			{
-				ImGui::SetTooltip("Object properties are read-only.");
-			}
-
+			ImGui::HoveredTooltip("Object properties are read-only.");
 			return;
 		}
 	}
@@ -1183,8 +1169,7 @@ void UTBDebugWidgetLibrary::DrawProperty_Value(FProperty* Property, UClass* Clas
 								continue;
 							}
 							
-							ImGui::TableNextRow();
-							ImGui::TableNextColumn();
+							ImGui::TableNextRowFirstColumn();
 								
 							ImGui::Text(TCHAR_TO_ANSI(*InnerStructProperty->GetName()));
 							ImGui::Spacing();
@@ -1253,7 +1238,7 @@ void UTBDebugWidgetLibrary::DrawActorHierarchyPanel_SceneComponentNode(USceneCom
 
 FVector2D UTBDebugWidgetLibrary::GetScreenPositionFromWorldLocation(const FVector& WorldLocation)
 {
-	const APlayerController* const PlayerController = UTBDebugImGuiLibrary::GetLocalPlayerController();
+	const APlayerController* const PlayerController = UTBDebugLibrary::GetLocalPlayerController();
 	if (!IsValid(PlayerController))
 	{
 		return FVector2D(-1.0f);
@@ -1383,10 +1368,10 @@ void UTBDebugWidgetLibrary::OpenActorInWindow(AActor* Actor)
 		return;
 	}
 
-	UTBDebugWindowManager* const WindowManager = UTBDebugImGuiLibrary::GetWindowManager();
+	UTBDebugWindowManager* const WindowManager = UTBDebugLibrary::GetWindowManager();
 	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot open actor window!")))
 	{
-		WindowManager->RequestCreateWindow(UTBDebugWindow_Actor::StaticClass(),
+		WindowManager->RequestCreateWindow(UTBDebugWindow_Actor::StaticClass(), {},
 		FTBDebugWindowRequestEvent::CreateLambda([Actor](UTBDebugWindow_Base* NewWindow)
 		{
 			UTBDebugWindow_Actor* const ActorWindow = Cast<UTBDebugWindow_Actor>(NewWindow);
@@ -1405,10 +1390,10 @@ void UTBDebugWidgetLibrary::OpenAssetInWindow(const FAssetData& AssetData)
 		return;
 	}
 
-	UTBDebugWindowManager* const WindowManager = UTBDebugImGuiLibrary::GetWindowManager();
+	UTBDebugWindowManager* const WindowManager = UTBDebugLibrary::GetWindowManager();
 	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot open actor window!")))
 	{
-		WindowManager->RequestCreateWindow(UTBDebugWindow_AssetRegistry::StaticClass(),
+		WindowManager->RequestCreateWindow(UTBDebugWindow_AssetRegistry::StaticClass(), {},
 		FTBDebugWindowRequestEvent::CreateLambda([AssetData](UTBDebugWindow_Base* NewWindow)
 		{
 			UTBDebugWindow_AssetRegistry* const AssetDataWindow = Cast<UTBDebugWindow_AssetRegistry>(NewWindow);
@@ -1465,6 +1450,29 @@ bool UTBDebugWidgetLibrary::DrawStringComboBox(FString& StringValue, const TArra
 	return bSelectionChanged;
 }
 
+bool UTBDebugWidgetLibrary::DrawNameComboBox(FName& NameValue, const TArray<FName>& Names, TOptional<FTBDebugSearchBar> SearchFilter)
+{
+	TArray<FString> Strings;
+	for (const FName Name : Names)
+	{
+		Strings.Add(Name.ToString());
+	}
+
+	if (!Strings.IsEmpty())
+	{
+		FString ValueAsString = NameValue.ToString();
+		const bool bSelectionChanged = DrawStringComboBox(ValueAsString, Strings, SearchFilter);
+		if (bSelectionChanged)
+		{
+			NameValue = FName(ValueAsString);
+		}
+
+		return bSelectionChanged;
+	}
+
+	return false;
+}
+
 bool UTBDebugWidgetLibrary::DrawEnumComboBox(int64& EnumValue, const UEnum* Enum, bool bDrawMaxValue)
 {
 	if (!IsValid(Enum))
@@ -1517,4 +1525,84 @@ void UTBDebugWidgetLibrary::DrawEnumText(int64 EnumValue, const UEnum* Enum)
 	}
 	
 	ImGui::Text(TCHAR_TO_ANSI(*Enum->GetNameStringByValue(EnumValue)));
+}
+
+void UTBDebugWidgetLibrary::DrawHitResult(const FHitResult& HitResult)
+{
+	if (ImGui::BeginTable("", 2, ImGuiTableFlags_Resizable))
+	{
+		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.3f);
+		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.7f);
+
+		auto DrawResultParam = [] (const char* Label, const FString& Value)
+		{
+			ImGui::TableNextRowFirstColumn();
+				
+			ImGui::Text(Label);
+			ImGui::Spacing();
+			ImGui::TableNextColumn();
+			ImGui::Text(TCHAR_TO_ANSI(*Value));
+		};
+
+		DrawResultParam("bBlockingHit", BOOL_STRING(HitResult.bBlockingHit));
+		DrawResultParam("bStartPenetrating", BOOL_STRING(HitResult.bStartPenetrating));
+		DrawResultParam("Time", FString::SanitizeFloat(HitResult.Time));
+		DrawResultParam("Location", HitResult.Location.ToString());
+		DrawResultParam("ImpactPoint", HitResult.ImpactPoint.ToString());
+		DrawResultParam("Normal", HitResult.Normal.ToString());
+		DrawResultParam("ImpactNormal", HitResult.ImpactNormal.ToString());
+		DrawResultParam("TraceStart", HitResult.TraceStart.ToString());
+		DrawResultParam("TraceEnd", HitResult.TraceEnd.ToString());
+		DrawResultParam("PenetrationDepth", FString::SanitizeFloat(HitResult.PenetrationDepth));
+		DrawResultParam("Item", FString::FromInt(HitResult.Item));
+		DrawResultParam("PhysMaterial", HitResult.PhysMaterial.IsValid() ? HitResult.PhysMaterial->GetName() : TEXT("None"));
+
+		AActor* const HitActor = HitResult.HitObjectHandle.GetCachedActor();
+		DrawResultParam("Actor", GetNameSafe(HitActor));
+		if (IsValid(HitActor))
+		{
+			ImGui::SameLine();
+			DrawViewActorButton(HitActor);
+		}
+
+		DrawResultParam("Component", HitResult.Component.IsValid() ? HitResult.Component->GetName() : TEXT("None"));
+		DrawResultParam("BoneName", HitResult.BoneName.IsValid() ? HitResult.BoneName.ToString() : TEXT("None"));
+		DrawResultParam("FaceIndex", FString::FromInt(HitResult.FaceIndex));
+
+		ImGui::EndTable();
+	}
+}
+
+void UTBDebugWidgetLibrary::DrawOverlapResult(const FOverlapResult& OverlapResult)
+{
+	if (ImGui::BeginTable("", 2, ImGuiTableFlags_Resizable))
+	{
+		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.3f);
+		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.7f);
+
+		auto DrawResultParam = [] (const char* Label, const FString& Value)
+		{
+			ImGui::TableNextRowFirstColumn();
+				
+			ImGui::Text(Label);
+			ImGui::Spacing();
+			ImGui::TableNextColumn();
+			ImGui::Text(TCHAR_TO_ANSI(*Value));
+		};
+
+		AActor* const OverlappedActor = OverlapResult.GetActor();
+		
+		DrawResultParam("bBlockingHit", BOOL_STRING(OverlapResult.bBlockingHit));
+		DrawResultParam("Actor", GetNameSafe(OverlappedActor));
+		if (IsValid(OverlappedActor))
+		{
+			ImGui::SameLine();
+			DrawViewActorButton(OverlappedActor);
+		}
+			
+		DrawResultParam("Component", OverlapResult.Component.IsValid() ? OverlapResult.Component->GetName() : TEXT("None"));
+		DrawResultParam("ItemIndex", FString::FromInt(OverlapResult.ItemIndex));
+
+		ImGui::EndTable();
+	}
 }

@@ -246,11 +246,11 @@ public:
 	void UpdateAxisBoundsNextFrame(const ETBDebugPlotAxis Axis);
 
 	/// @brief Add a new plot to the graph.
-	template<typename T, TEMPLATE_REQUIRES(TIsDerivedFrom<T, FTBDebugPlotBase>::Value)>
+	template <typename T UE_REQUIRES(TIsDerivedFrom<T, FTBDebugPlotBase>::Value)>
 	void AddPlot(const T& PlotData);
 
 	/// @brief Add a new plot to the graph.
-	template<typename T = FTBDebugPlotBase, TEMPLATE_REQUIRES(TIsDerivedFrom<T, FTBDebugPlotBase>::Value)>
+	template <typename T UE_REQUIRES(TIsDerivedFrom<T, FTBDebugPlotBase>::Value)>
 	T* GetPlot(const FString& PlotName);
 	
 	/// @brief Add a tag/text to the graph.
@@ -299,8 +299,8 @@ protected:
 	FTBPlotAxisSettings YAxisSettings = FTBPlotAxisSettings("Y Axis");
 };
 
-template <typename T, typename TEnableIf<TIsDerivedFrom<T, FTBDebugPlotBase>::Value, int>::type>
-void UTBDebugComponent_Graph::AddPlot(const T& PlotData)
+template <typename T UE_REQUIRES_DEFINITION(TIsDerivedFrom<T, FTBDebugPlotBase>::Value)>
+FORCEINLINE void UTBDebugComponent_Graph::AddPlot(const T& PlotData)
 {
 	const FInstancedStruct InstancedPlot = FInstancedStruct::Make<T>(PlotData);
 	const FTBDebugPlotBase& PlotBase = InstancedPlot.Get<FTBDebugPlotBase>();
@@ -312,8 +312,8 @@ void UTBDebugComponent_Graph::AddPlot(const T& PlotData)
 	PlotsMap.Add(PlotBase.GetPlotName(), InstancedPlot);
 }
 
-template <typename T, typename TEnableIf<TIsDerivedFrom<T, FTBDebugPlotBase>::Value, int>::type>
-T* UTBDebugComponent_Graph::GetPlot(const FString& PlotName)
+template <typename T UE_REQUIRES_DEFINITION(TIsDerivedFrom<T, FTBDebugPlotBase>::Value)>
+FORCEINLINE T* UTBDebugComponent_Graph::GetPlot(const FString& PlotName)
 {
 	if (!PlotsMap.Contains(PlotName))
 	{

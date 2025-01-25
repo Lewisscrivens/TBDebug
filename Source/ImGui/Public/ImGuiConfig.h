@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include <Misc/AssertionMacros.h>
-#include <Misc/EngineVersionComparison.h>
 
 #include <Math/Color.h>
 #include <Math/IntPoint.h>
@@ -86,11 +85,7 @@ namespace ImGui
 	/// @endcode
 	struct IMGUI_API FScopedContext
 	{
-#if UE_VERSION_OLDER_THAN(5, 5, 0)
-		UE_NODISCARD_CTOR explicit FScopedContext(const int32 PieSessionId = GPlayInEditorID);
-#else
 		UE_NODISCARD_CTOR explicit FScopedContext(const int32 PieSessionId = UE::GetPlayInEditorID());
-#endif
 		UE_NODISCARD_CTOR explicit FScopedContext(const TSharedPtr<FImGuiContext>& InContext);
 		~FScopedContext();
 
