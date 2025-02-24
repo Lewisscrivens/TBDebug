@@ -59,7 +59,7 @@ void UTBDebugWindow_Stat_NetGraph::TickWindow()
 		return;
 	}
 
-	APlayerController* const PlayerController = UTBDebugLibrary::GetLocalPlayerController();
+	APlayerController* const PlayerController = FTBDebugLibrary::GetLocalPlayerController();
 	if (!IsValid(PlayerController))
 	{
 		return;
@@ -123,5 +123,5 @@ void UTBDebugWindow_Stat_NetGraph::DrawWindowContents()
 
 bool UTBDebugWindow_Stat_NetGraph::IsWindowEnabled() const
 {
-	return !UTBDebugLibrary::IsStandalone();
+	return !FTBDebugLibrary::IsStandalone();
 }

@@ -3,7 +3,10 @@
 #pragma once
 
 #include <Subsystems/GameInstanceSubsystem.h>
+
 #include <Tickable.h>
+
+#include "Widgets/TBDebugUserSettings.h"
 
 #include "TBDebugSubsystems.generated.h"
 
@@ -20,28 +23,6 @@ class UTBDebugWindowManager;
 struct FKey;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FTBDebugStateChangedEvent, bool /* bState */);
-
-USTRUCT()
-struct FTBDebugUserSettings
-{
-	GENERATED_BODY()
-
-	/// Should viewport dock-space be enabled?
-	UPROPERTY(Config)
-	bool bViewportDockspace = true;
-
-	/// Should always draw open windows, even when the debugger is not active.
-	UPROPERTY(Config)
-	bool bAlwaysDrawOpenWindows = true;
-
-	/// Pass keyboard input through the game viewport if ImGui doesn't need it.
-	UPROPERTY(Config)
-	bool bKeyboardPassthrough = true;
-
-	/// Pass mouse input through the game viewport if ImGui doesn't need it.
-	UPROPERTY(Config)
-	bool bMousePassthrough = true;
-};
 
 /// @brief Main subsystem for local players to call windows and enable/disable the ImGui driven debug tools.
 /// @note It exists only on both the client and server.
@@ -68,6 +49,12 @@ public:
 
 	/// @brief Ran on any world when initialised.
 	void WorldInitialised(const FActorsInitializedParams& ActorsInitializedParams);
+
+	/// @brief Ran whenever a player controller is spawned on a server instance of this subsystem.
+	void Server_HandlePlayerSpawned(APlayerController* Controller);
+
+	/// @brief Ran whenever a player controller is removed on a server instance of this subsystem.
+	void Server_HandlePlayerRemoved(APlayerController* Controller);
 	
 	/// Begin FTickableGameObject Override
 	virtual void Tick(float DeltaTime) override;
@@ -93,10 +80,10 @@ public:
 	/// @brief Is the debugger enabled but hidden?
 	bool ShouldHideDebugger() const;
 
-	/// @brief Get the server liaison actor.
+	/// @brief Get the server liaison actor for a given controller.
 	/// @note Will not exist if in standalone... obviously.
-	ATBDebugServerLiaison* GetDebugServerLiaison();
-
+	ATBDebugServerLiaison* GetDebugServerLiaison(const APlayerController* InPlayerController);
+	
 	/// @brief Returns the debug theme management object.
 	UTBDebugThemeManager* GetThemeManager();
 
@@ -119,10 +106,7 @@ protected:
 
 	/// @brief Apply any config changes to the ImGui context.
 	/// @note This should only be done during the ImGui scope.
-	void ApplyConfig();
-	
-	/// @brief Draw the DebugUserSettings in the menu bar and handle saving the user config.
-	void DrawDebugUserSettings();
+	void ApplyUserSettings();
 	
 	UPROPERTY(Transient)
 	TObjectPtr<UTBDebugThemeManager> ThemeManager = nullptr;
@@ -135,9 +119,9 @@ protected:
 	
 	UPROPERTY(Transient)
 	TObjectPtr<UTBDebugMenuBar> MenuBar = nullptr;
-	
+
 	UPROPERTY(Transient)
-	TObjectPtr<ATBDebugServerLiaison> DebugServerLiaison = nullptr;
+	TMap<TObjectPtr<APlayerController>, TObjectPtr<ATBDebugServerLiaison>> DebugServerLiaisons;
 	
 	UPROPERTY(Config)
 	FTBDebugUserSettings DebugUserSettings = FTBDebugUserSettings();
@@ -164,9 +148,13 @@ public:
 	static const UTBDebugLocalPlayerSubsystem* Get();
 	static UTBDebugLocalPlayerSubsystem* GetMutable();
 
-	/// Begin ULocalPlayerSubsystem
+	/// Begin USubsystem Override
+	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
+	/// End USubsystem Override
+	
+	/// Begin ULocalPlayerSubsystem Override
 	virtual void PlayerControllerChanged(APlayerController* NewPlayerController) override;
-	/// End ULocalPlayerSubsystem
+	/// End ULocalPlayerSubsystem Override
 
 	/// @brief Add a command binding to a given key.
 	void AddCommandBinding(const FString& Command, const FKey& Key);

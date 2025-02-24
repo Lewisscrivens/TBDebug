@@ -85,7 +85,7 @@ void UTBDebugWindow_Collision::DrawMenuBar()
 
 			ImGui::PushID("##QueryType");
 			ImGui::SetNextItemSpan();
-			UTBDebugWidgetLibrary::DrawEnumComboBox(QueryType);
+			FTBDebugWidgetLibrary::DrawEnumComboBox(QueryType);
 			ImGui::PopID();
 
 			ImGui::TableNextRowFirstColumn();
@@ -95,7 +95,7 @@ void UTBDebugWindow_Collision::DrawMenuBar()
 
 			ImGui::PushID("##QueryMode");
 			ImGui::SetNextItemSpan();
-			if (UTBDebugWidgetLibrary::DrawEnumComboBox(QueryMode))
+			if (FTBDebugWidgetLibrary::DrawEnumComboBox(QueryMode))
 			{
 				UpdateQueryTypes();
 			}
@@ -212,7 +212,7 @@ void UTBDebugWindow_Collision::DrawChannelsTab()
 	ImGui::Spacing();
 
 	ImGui::PushID("##SelectedProfile");
-	if (UTBDebugWidgetLibrary::DrawNameComboBox(SelectedProfile, CachedProfileNames))
+	if (FTBDebugWidgetLibrary::DrawNameComboBox(SelectedProfile, CachedProfileNames))
 	{
 		UpdateQueryTypes();
 	}
@@ -293,7 +293,7 @@ void UTBDebugWindow_Collision::DrawChannelsTab()
 		// Draw collision channels as rows.
 		for (int32 i = 0; i <= (int32)ECC_GameTraceChannel18; ++i)
 		{
-			if (!UTBDebugLibrary::IsCollisionChannelValid(static_cast<ECollisionChannel>(i)))
+			if (!FTBDebugLibrary::IsCollisionChannelValid(static_cast<ECollisionChannel>(i)))
 			{
 				continue;
 			}
@@ -308,7 +308,7 @@ void UTBDebugWindow_Collision::DrawChannelsTab()
 
 void UTBDebugWindow_Collision::DrawResultTab()
 {
-	APawn* const LocalPawn = UTBDebugLibrary::GetLocalPawn();
+	APawn* const LocalPawn = FTBDebugLibrary::GetLocalPawn();
 	if (!IsValid(LocalPawn))
 	{
 		return;
@@ -366,7 +366,7 @@ void UTBDebugWindow_Collision::DrawResultTab()
 		ImGui::PushID(i);
 		if (ImGui::TreeNode(TCHAR_TO_ANSI(*FString::Printf(TEXT("Hit [%i] - %s"), i, *GetNameSafe(HitResults[i].GetActor())))))
 		{
-			UTBDebugWidgetLibrary::DrawHitResult(HitResults[i]);
+			FTBDebugWidgetLibrary::DrawHitResult(HitResults[i]);
 			ImGui::TreePop();
 		}
 		ImGui::PopID();
@@ -430,7 +430,7 @@ void UTBDebugWindow_Collision::UpdateQueryResult()
 		return;
 	}
 
-	const APawn* const Pawn = UTBDebugLibrary::GetLocalPawn();
+	const APawn* const Pawn = FTBDebugLibrary::GetLocalPawn();
 	if (!IsValid(Pawn))
 	{
 		return;
@@ -460,7 +460,7 @@ void UTBDebugWindow_Collision::UpdateQueryResult()
 
 			if (bDrawQuery)
 			{
-				UTBDebugDrawLibrary::DrawWireSphere(CurrentWorld, StartLocation, FQuat::Identity, QueryDistance,
+				FTBDebugDrawLibrary::DrawWireSphere(CurrentWorld, StartLocation, FQuat::Identity, QueryDistance, 24.0f,
 					{ .Color = bHit ? FColor::Green : FColor::Red });
 			}
 		}
@@ -473,7 +473,7 @@ void UTBDebugWindow_Collision::UpdateQueryResult()
 
 			if (bDrawQuery)
 			{
-				UTBDebugDrawLibrary::DrawLineTrace(CurrentWorld, LineTraceHitResult, { .bDrawTrace = false });
+				FTBDebugDrawLibrary::DrawLineTrace(CurrentWorld, LineTraceHitResult, { .bDrawTrace = false });
 			}
 		}
 		break;
@@ -486,7 +486,7 @@ void UTBDebugWindow_Collision::UpdateQueryResult()
 				
 			if (bDrawQuery)
 			{
-				UTBDebugDrawLibrary::DrawSweepTrace(CurrentWorld, SweepHitResult, SweepShape, FQuat::Identity, { .bDrawTrace = false });
+				FTBDebugDrawLibrary::DrawSweepTrace(CurrentWorld, SweepHitResult, SweepShape, FQuat::Identity, { .bDrawTrace = false });
 			}
 		}
 		break;
@@ -511,14 +511,18 @@ void UTBDebugWindow_Collision::UpdateQueryResult()
 		FTBDebugDrawParams DebugDrawParams;
 		DebugDrawParams.Color = DebugColor;
 		DebugDrawParams.Thickness = DrawThickness;
-		UTBDebugDrawLibrary::DrawPrimitiveComponent(CurrentWorld, HitPrimitiveComponent, DebugDrawParams);
+		FTBDebugDrawLibrary::DrawPrimitiveComponent(CurrentWorld, HitPrimitiveComponent, DebugDrawParams);
+
+#if ENABLE_VISUAL_LOG
+		UE_VLOG_SEGMENT_THICK(this, "TBDebugWindow_Collision_Hit", Log, HitResult.TraceStart, HitResult.TraceEnd, DebugColor, DrawThickness, TEXT("Woooo"));
+#endif
 
 		if (bDrawActorNames)
 		{
 			const AActor* const HitActor = HitResult.GetActor();
 			if (IsValid(HitActor))
 			{
-				UTBDebugDrawLibrary::DrawText(CurrentWorld, HitActor->GetActorLocation(), GetNameSafe(HitActor), DebugColor);
+				FTBDebugDrawLibrary::DrawText(CurrentWorld, HitActor->GetActorLocation(), GetNameSafe(HitActor), DebugColor);
 			}
 		}
 	}

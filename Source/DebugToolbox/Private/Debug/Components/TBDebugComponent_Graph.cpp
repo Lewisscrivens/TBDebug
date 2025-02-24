@@ -155,7 +155,7 @@ void FTBDebugPlot_Line::Reset()
 
 void FTBDebugPlot_Timeline::AddValue(float Value)
 {
-	AddPoint(FVector2D(UTBDebugLibrary::GetWorldTimeSeconds(), Value));
+	AddPoint(FVector2D(FTBDebugLibrary::GetWorldTimeSeconds(), Value));
 }
 
 void FTBDebugPlot_Scatter::DrawPlot()
@@ -177,7 +177,7 @@ void UTBDebugComponent_Graph::Tick()
 	{
 		case ETBDebugTimelineMode::TimelineSeconds:
 		{
-			const float CurrentTimeSeconds = UTBDebugLibrary::GetWorldTimeSeconds();
+			const float CurrentTimeSeconds = FTBDebugLibrary::GetWorldTimeSeconds();
 			XAxisSettings.AxisOffset = CurrentTimeSeconds > XAxisSettings.AxisMax ? CurrentTimeSeconds - XAxisSettings.AxisMax : 0.0f;
 		}
 		break;

@@ -20,7 +20,7 @@ public:
 	
 	/// @brief Return true if the debugging world subsystem be should be created during runtime. False otherwise.
 	UFUNCTION(BlueprintCallable)
-	bool DebugEnabled() const;
+	bool IsImGuiDebugEnabled() const;
 
 	/// @brief Return the input chord for opening the ImGui menu.
 	UFUNCTION(BlueprintCallable)
@@ -32,7 +32,7 @@ protected:
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Debug")
 	FKey OpenDebuggerKey = EKeys::Semicolon;
 
-	/// Should the debugging subsystem be created during runtime?
+	/// Should the ImGui debugging subsystem be created during runtime?
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Debug")
-	bool bDebugEnabled = true;
+	bool bImGuiDebugEnabled = true;
 };

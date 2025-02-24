@@ -24,12 +24,12 @@ void UTBDebugWindow_Server::DrawWindowContents()
 
 bool UTBDebugWindow_Server::IsWindowEnabled() const
 {
-	return !UTBDebugLibrary::IsStandalone();
+	return !FTBDebugLibrary::IsStandalone();
 }
 
 void UTBDebugWindow_Server::DrawServerMetrics()
 {
-	const ATBDebugServerLiaison* const DebugServerLiaison = UTBDebugLibrary::GetDebugServerLiaison();
+	const ATBDebugServerLiaison* const DebugServerLiaison = FTBDebugLibrary::GetLocalDebugLiaison();
 	if (!IsValid(DebugServerLiaison))
 	{
 		ImGui::Text("Cannot draw metrics, null DebugServerLiaison!");

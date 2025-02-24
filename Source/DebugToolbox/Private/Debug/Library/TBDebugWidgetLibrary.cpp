@@ -13,10 +13,11 @@
 #include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Windows/Engine/TBDebugWindow_Actor.h"
 #include "Debug/Windows/Engine/TBDebugWindow_AssetRegistry.h"
+#include "StructUtils/InstancedStruct.h"
 
 #define GET_STRUCT_NAME(StructName) ((void)sizeof(StructName), TEXT(#StructName))
 
-FVector2D UTBDebugWidgetLibrary::GetPosition(const EImGuiPosition Position, const FVector2D& Pos, const FVector2D& Size)
+FVector2D FTBDebugWidgetLibrary::GetPosition(const EImGuiPosition Position, const FVector2D& Pos, const FVector2D& Size)
 {
 	switch (Position)
 	{
@@ -61,7 +62,7 @@ FVector2D UTBDebugWidgetLibrary::GetPosition(const EImGuiPosition Position, cons
 	return FVector2D::ZeroVector;
 }
 
-FVector2D UTBDebugWidgetLibrary::GetViewportPosition(const EImGuiPosition ViewportPosition)
+FVector2D FTBDebugWidgetLibrary::GetViewportPosition(const EImGuiPosition ViewportPosition)
 {
 	ImGuiViewport* const Viewport = ImGui::GetMainViewport();
 	if (Viewport == nullptr)
@@ -72,14 +73,14 @@ FVector2D UTBDebugWidgetLibrary::GetViewportPosition(const EImGuiPosition Viewpo
 	return GetPosition(ViewportPosition, Viewport->Pos, Viewport->Size);
 }
 
-FVector2D UTBDebugWidgetLibrary::GetWindowPosition(const EImGuiPosition WindowPosition)
+FVector2D FTBDebugWidgetLibrary::GetWindowPosition(const EImGuiPosition WindowPosition)
 {
 	const ImVec2 Pos = ImGui::GetWindowPos();
 	const ImVec2 Size = ImGui::GetWindowSize();
 	return GetPosition(WindowPosition, Pos, Size);
 }
 
-FVector2D UTBDebugWidgetLibrary::GetTextPosition(const FString& TextString, const FVector2D& TextPosition, const EImGuiPosition ScreenPosition, float EdgePadding)
+FVector2D FTBDebugWidgetLibrary::GetTextPosition(const FString& TextString, const FVector2D& TextPosition, const EImGuiPosition ScreenPosition, float EdgePadding)
 {
 	FVector2D TextPositionWithPadding = FVector2D();
 	const ImVec2 TextSize = ImGui::CalcTextSize(TCHAR_TO_UTF8(*TextString));
@@ -136,13 +137,13 @@ FVector2D UTBDebugWidgetLibrary::GetTextPosition(const FString& TextString, cons
 	return TextPositionWithPadding;
 }
 
-void UTBDebugWidgetLibrary::DrawScreenSpaceText(const FString& TextString, const EImGuiPosition ScreenPosition, const FColor& Color, bool bShadow, float EdgePadding)
+void FTBDebugWidgetLibrary::DrawScreenSpaceText(const FString& TextString, const EImGuiPosition ScreenPosition, const FColor& Color, bool bShadow, float EdgePadding)
 {
 	const ImVec2 TextPositionWithPadding = GetTextPosition(TextString, GetViewportPosition(ScreenPosition), ScreenPosition, EdgePadding);
 	DrawScreenSpaceText(TextString, TextPositionWithPadding, Color, bShadow);
 }
 
-void UTBDebugWidgetLibrary::DrawScreenSpaceText(const FString& TextString, const FVector2D& TextPosition, const FColor& Color, bool bShadow)
+void FTBDebugWidgetLibrary::DrawScreenSpaceText(const FString& TextString, const FVector2D& TextPosition, const FColor& Color, bool bShadow)
 {
 	ImGuiViewport* const Viewport = ImGui::GetMainViewport();
 	if (Viewport == nullptr)
@@ -153,18 +154,18 @@ void UTBDebugWidgetLibrary::DrawScreenSpaceText(const FString& TextString, const
 	DrawText(TextString, TextPosition, Color, bShadow, ImGui::GetBackgroundDrawList(Viewport));
 }
 
-void UTBDebugWidgetLibrary::DrawWindowSpaceText(const FString& TextString, const EImGuiPosition WindowPosition, const FColor& Color, bool bShadow, float EdgePadding)
+void FTBDebugWidgetLibrary::DrawWindowSpaceText(const FString& TextString, const EImGuiPosition WindowPosition, const FColor& Color, bool bShadow, float EdgePadding)
 {
 	const ImVec2 TextPositionWithPadding = GetTextPosition(TextString, GetWindowPosition(WindowPosition), WindowPosition, EdgePadding);
 	DrawWindowSpaceText(TextString, TextPositionWithPadding, Color, bShadow);
 }
 
-void UTBDebugWidgetLibrary::DrawWindowSpaceText(const FString& TextString, const FVector2D& TextPosition, const FColor& Color, bool bShadow)
+void FTBDebugWidgetLibrary::DrawWindowSpaceText(const FString& TextString, const FVector2D& TextPosition, const FColor& Color, bool bShadow)
 {
 	DrawText(TextString, TextPosition, Color, bShadow, ImGui::GetWindowDrawList());
 }
 
-void UTBDebugWidgetLibrary::DrawText(const FString& TextString, const FVector2D& TextPosition, const FColor& Color, bool bShadow, ImDrawList* DrawList)
+void FTBDebugWidgetLibrary::DrawText(const FString& TextString, const FVector2D& TextPosition, const FColor& Color, bool bShadow, ImDrawList* DrawList)
 {
 	if (!DrawList)
 	{
@@ -180,7 +181,7 @@ void UTBDebugWidgetLibrary::DrawText(const FString& TextString, const FVector2D&
 	DrawList->AddText(TextPosition, ImGui::ToImU32(Color), TextChar);
 }
 
-bool UTBDebugWidgetLibrary::DrawVector(FVector& Vector)
+bool FTBDebugWidgetLibrary::DrawVector(FVector& Vector)
 {
 	double Vector3d[3] = { Vector.X, Vector.Y, Vector.Z };
 	if (ImGui::DragScalarN("", ImGuiDataType_Double, &Vector3d, 3, 1.0f, nullptr, nullptr, "%.3f"))
@@ -194,7 +195,7 @@ bool UTBDebugWidgetLibrary::DrawVector(FVector& Vector)
 	return false;
 }
 
-bool UTBDebugWidgetLibrary::DrawVector2D(FVector2D& Vector2D)
+bool FTBDebugWidgetLibrary::DrawVector2D(FVector2D& Vector2D)
 {
 	double Vector2d[2] = { Vector2D.X, Vector2D.Y };
 	if (ImGui::DragScalarN("", ImGuiDataType_Double, &Vector2d, 2, 1.0f, nullptr, nullptr, "%.3f"))
@@ -207,7 +208,7 @@ bool UTBDebugWidgetLibrary::DrawVector2D(FVector2D& Vector2D)
 	return false;
 }
 
-bool UTBDebugWidgetLibrary::DrawRotator(FRotator& Rotator)
+bool FTBDebugWidgetLibrary::DrawRotator(FRotator& Rotator)
 {
 	double Rotator3d[3] = { Rotator.Pitch, Rotator.Yaw, Rotator.Roll };
 	if (ImGui::DragScalarN("", ImGuiDataType_Double, &Rotator3d, 3, 1.0f, nullptr, nullptr, "%.3f"))
@@ -221,7 +222,7 @@ bool UTBDebugWidgetLibrary::DrawRotator(FRotator& Rotator)
 	return false;
 }
 
-bool UTBDebugWidgetLibrary::DrawQuat(FQuat& Quat)
+bool FTBDebugWidgetLibrary::DrawQuat(FQuat& Quat)
 {
 	double Quat4d[4] = { Quat.X, Quat.Y, Quat.Z, Quat.W };
 	if (ImGui::DragScalarN("", ImGuiDataType_Double, &Quat4d, 4, 1.0f, nullptr, nullptr, "%.3f"))
@@ -236,7 +237,7 @@ bool UTBDebugWidgetLibrary::DrawQuat(FQuat& Quat)
 	return false;
 }
 
-bool UTBDebugWidgetLibrary::DrawTransform(FTransform& Transform)
+bool FTBDebugWidgetLibrary::DrawTransform(FTransform& Transform)
 {
 	bool bWasModified = false;
 	if (ImGui::BeginChild("##TransformChild", ImVec2(), ImGuiChildFlags_AutoResizeY))
@@ -312,10 +313,10 @@ bool UTBDebugWidgetLibrary::DrawTransform(FTransform& Transform)
 	return bWasModified;
 }
 
-bool UTBDebugWidgetLibrary::DrawGameplayTag(FGameplayTag& Tag)
+bool FTBDebugWidgetLibrary::DrawGameplayTag(FGameplayTag& Tag)
 {
 	FString CurrentTag = Tag.ToString();
-	const TArray<FString> TagStrings = UTBDebugLibrary::GetAllGameplayTagStrings();
+	const TArray<FString> TagStrings = FTBDebugLibrary::GetAllGameplayTagStrings();
 	static FTBDebugSearchBar TagSearchFilter; 
 	if (DrawStringComboBox(CurrentTag, TagStrings, TagSearchFilter))
 	{
@@ -326,7 +327,7 @@ bool UTBDebugWidgetLibrary::DrawGameplayTag(FGameplayTag& Tag)
 	return false;
 }
 
-bool UTBDebugWidgetLibrary::DrawGameplayTagContainer(FGameplayTagContainer& TagContainer)
+bool FTBDebugWidgetLibrary::DrawGameplayTagContainer(FGameplayTagContainer& TagContainer)
 {
 	const UGameplayTagsManager& Manager = UGameplayTagsManager::Get();
 	TArray<TSharedPtr<FGameplayTagNode>> RootTagNodes;
@@ -377,7 +378,7 @@ bool UTBDebugWidgetLibrary::DrawGameplayTagContainer(FGameplayTagContainer& TagC
 	return bEdited;
 }
 
-bool UTBDebugWidgetLibrary::DrawGameplayTagNodeTree(const TArray<TSharedPtr<FGameplayTagNode>>& TagNodes, TArray<FString>& SelectedTags, bool bCanEdit, const FString& SearchString)
+bool FTBDebugWidgetLibrary::DrawGameplayTagNodeTree(const TArray<TSharedPtr<FGameplayTagNode>>& TagNodes, TArray<FString>& SelectedTags, bool bCanEdit, const FString& SearchString)
 {
 	if (TagNodes.IsEmpty())
 	{
@@ -468,7 +469,7 @@ bool UTBDebugWidgetLibrary::DrawGameplayTagNodeTree(const TArray<TSharedPtr<FGam
 	return bEdited;
 }
 
-bool UTBDebugWidgetLibrary::CheckSearchTagNode(const TSharedPtr<FGameplayTagNode>& TagNode, const FString& SearchString)
+bool FTBDebugWidgetLibrary::CheckSearchTagNode(const TSharedPtr<FGameplayTagNode>& TagNode, const FString& SearchString)
 {
 	const FString TagString = TagNode->GetCompleteTagString();
 	if (FText::FromString(SearchString).IsEmptyOrWhitespace() || TagString.Contains(SearchString))
@@ -497,7 +498,7 @@ bool UTBDebugWidgetLibrary::CheckSearchTagNode(const TSharedPtr<FGameplayTagNode
 	return false;
 }
 
-void UTBDebugWidgetLibrary::DrawActorHierarchyPanel(AActor* Actor, UActorComponent*& SelectedComponent)
+void FTBDebugWidgetLibrary::DrawActorHierarchyPanel(AActor* Actor, UActorComponent*& SelectedComponent)
 {
 	if (!IsValid(Actor))
 	{
@@ -566,7 +567,7 @@ void UTBDebugWidgetLibrary::DrawActorHierarchyPanel(AActor* Actor, UActorCompone
 	ImGui::PopID();
 }
 
-void UTBDebugWidgetLibrary::DrawActorDetailsPanel(AActor* Actor, FTBDebugSearchBar& SearchFilter)
+void FTBDebugWidgetLibrary::DrawActorDetailsPanel(AActor* Actor, FTBDebugSearchBar& SearchFilter)
 {
 	if (!IsValid(Actor))
 	{
@@ -583,7 +584,7 @@ void UTBDebugWidgetLibrary::DrawActorDetailsPanel(AActor* Actor, FTBDebugSearchB
 	DrawActorWorldSpaceBox(Actor, FColor::Blue);
 }
 
-void UTBDebugWidgetLibrary::DrawComponentDetailsPanel(UActorComponent* Component, FTBDebugSearchBar& SearchFilter)
+void FTBDebugWidgetLibrary::DrawComponentDetailsPanel(UActorComponent* Component, FTBDebugSearchBar& SearchFilter)
 {
 	if (!IsValid(Component))
 	{
@@ -599,7 +600,7 @@ void UTBDebugWidgetLibrary::DrawComponentDetailsPanel(UActorComponent* Component
 	DrawClassDetailsPanel(ComponentClass, Component, SearchFilter);
 }
 
-void UTBDebugWidgetLibrary::DrawClassDetailsPanel(UClass* Class, UObject* Object, FTBDebugSearchBar& SearchFilter)
+void FTBDebugWidgetLibrary::DrawClassDetailsPanel(UClass* Class, UObject* Object, FTBDebugSearchBar& SearchFilter)
 {
 	if (!IsValid(Class))
 	{
@@ -768,7 +769,7 @@ void UTBDebugWidgetLibrary::DrawClassDetailsPanel(UClass* Class, UObject* Object
 	ImGui::PopID();
 }
 
-void UTBDebugWidgetLibrary::DrawProperty_Value(FProperty* Property, UClass* Class, void* Container)
+void FTBDebugWidgetLibrary::DrawProperty_Value(FProperty* Property, UClass* Class, void* Container)
 {
 	if (!Property || !IsValid(Class) || !Container)
 	{
@@ -1149,6 +1150,41 @@ void UTBDebugWidgetLibrary::DrawProperty_Value(FProperty* Property, UClass* Clas
 			return;
 		}
 
+		if (StructProperty->Struct == FInstancedStruct::StaticStruct())
+		{
+			if (FInstancedStruct* const InstancedStructContainerValue = StructProperty->ContainerPtrToValuePtr<FInstancedStruct>(Container))
+			{
+				if (!InstancedStructContainerValue->IsValid())
+				{
+					ImGui::Text("Invalid Data Entry...");
+					return;
+				}
+
+				const FString InstancedStructName = StructProperty->Struct->GetStructCPPName();
+
+				if (ImGui::TreeNode(TCHAR_TO_ANSI(*InstancedStructName)))
+				{
+					const UScriptStruct* const InstancedStructType = InstancedStructContainerValue->GetScriptStruct();
+					void* const InstancedStructMemory = InstancedStructContainerValue->GetMutableMemory();
+
+					for (TFieldIterator<FProperty> StructPropIt(InstancedStructType); StructPropIt; ++StructPropIt)
+					{
+						FProperty* InstancedStructProperty = *StructPropIt;
+						if (!InstancedStructProperty)
+						{
+							continue;
+						}
+			
+						DrawProperty_Value(InstancedStructProperty, InstancedStructType->GetClass(), InstancedStructMemory);
+					}
+
+					ImGui::TreePop();
+				}
+			}
+			
+			return;
+		}
+		
 		// @note Draw generic struct now as a fallback. Cannot realistically implement every single struct type.
 		if (ImGui::BeginChild("##StructChild", ImVec2(), ImGuiChildFlags_AutoResizeY))
 		{
@@ -1193,7 +1229,7 @@ void UTBDebugWidgetLibrary::DrawProperty_Value(FProperty* Property, UClass* Clas
 	ImGui::Text(TCHAR_TO_ANSI(*FString::Printf(TEXT("Type %s not implemented!"), *Property->GetClass()->GetName())));
 }
 
-void UTBDebugWidgetLibrary::DrawActorHierarchyPanel_SceneComponentNode(USceneComponent* Component, UActorComponent*& SelectedComponent)
+void FTBDebugWidgetLibrary::DrawActorHierarchyPanel_SceneComponentNode(USceneComponent* Component, UActorComponent*& SelectedComponent)
 {
 	if (!IsValid(Component))
 	{
@@ -1236,9 +1272,9 @@ void UTBDebugWidgetLibrary::DrawActorHierarchyPanel_SceneComponentNode(USceneCom
 	}
 }
 
-FVector2D UTBDebugWidgetLibrary::GetScreenPositionFromWorldLocation(const FVector& WorldLocation)
+FVector2D FTBDebugWidgetLibrary::GetScreenPositionFromWorldLocation(const FVector& WorldLocation)
 {
-	const APlayerController* const PlayerController = UTBDebugLibrary::GetLocalPlayerController();
+	const APlayerController* const PlayerController = FTBDebugLibrary::GetLocalPlayerController();
 	if (!IsValid(PlayerController))
 	{
 		return FVector2D(-1.0f);
@@ -1253,7 +1289,7 @@ FVector2D UTBDebugWidgetLibrary::GetScreenPositionFromWorldLocation(const FVecto
 	return FVector2D(-1.0f);
 }
 
-bool UTBDebugWidgetLibrary::IsValidScreenPosition(const FVector2D& ScreenSpaceLocation)
+bool FTBDebugWidgetLibrary::IsValidScreenPosition(const FVector2D& ScreenSpaceLocation)
 {
 	ImGuiViewport* const Viewport = ImGui::GetMainViewport();
 	if (!Viewport)
@@ -1272,7 +1308,7 @@ bool UTBDebugWidgetLibrary::IsValidScreenPosition(const FVector2D& ScreenSpaceLo
 	return true;
 }
 
-void UTBDebugWidgetLibrary::DrawScreenSpaceBox(const FVector& WorldLocation, const FVector& Extent, const FColor& Color, const FString& Context)
+void FTBDebugWidgetLibrary::DrawScreenSpaceBox(const FVector& WorldLocation, const FVector& Extent, const FColor& Color, const FString& Context)
 {
 	ImGuiViewport* const Viewport = ImGui::GetMainViewport();
 	if (!Viewport)
@@ -1325,7 +1361,7 @@ void UTBDebugWidgetLibrary::DrawScreenSpaceBox(const FVector& WorldLocation, con
 	}
 }
 
-void UTBDebugWidgetLibrary::DrawActorScreenSpaceBox(const AActor* Actor, const FColor& Color, const FString& Context)
+void FTBDebugWidgetLibrary::DrawActorScreenSpaceBox(const AActor* Actor, const FColor& Color, const FString& Context)
 {
 	if (!IsValid(Actor))
 	{
@@ -1341,7 +1377,7 @@ void UTBDebugWidgetLibrary::DrawActorScreenSpaceBox(const AActor* Actor, const F
 	}
 }
 
-void UTBDebugWidgetLibrary::DrawActorWorldSpaceBox(const AActor* Actor, const FColor& Color)
+void FTBDebugWidgetLibrary::DrawActorWorldSpaceBox(const AActor* Actor, const FColor& Color)
 {
 	if (!IsValid(Actor) || !IsValid(Actor->GetWorld()))
 	{
@@ -1353,7 +1389,7 @@ void UTBDebugWidgetLibrary::DrawActorWorldSpaceBox(const AActor* Actor, const FC
 	DrawDebugBox(Actor->GetWorld(), Origin, BoxExtent, Actor->GetActorQuat(), Color, false, -1.0f, 0.0f, 3.0f);
 }
 
-void UTBDebugWidgetLibrary::DrawViewActorButton(AActor* Actor)
+void FTBDebugWidgetLibrary::DrawViewActorButton(AActor* Actor)
 {
 	if (ImGui::Button("View"))
 	{
@@ -1361,14 +1397,14 @@ void UTBDebugWidgetLibrary::DrawViewActorButton(AActor* Actor)
 	}
 }
 
-void UTBDebugWidgetLibrary::OpenActorInWindow(AActor* Actor)
+void FTBDebugWidgetLibrary::OpenActorInWindow(AActor* Actor)
 {
 	if (!IsValid(Actor))
 	{
 		return;
 	}
 
-	UTBDebugWindowManager* const WindowManager = UTBDebugLibrary::GetWindowManager();
+	UTBDebugWindowManager* const WindowManager = FTBDebugLibrary::GetWindowManager();
 	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot open actor window!")))
 	{
 		WindowManager->RequestCreateWindow(UTBDebugWindow_Actor::StaticClass(), {},
@@ -1383,14 +1419,14 @@ void UTBDebugWidgetLibrary::OpenActorInWindow(AActor* Actor)
 	}
 }
 
-void UTBDebugWidgetLibrary::OpenAssetInWindow(const FAssetData& AssetData)
+void FTBDebugWidgetLibrary::OpenAssetInWindow(const FAssetData& AssetData)
 {
 	if (!AssetData.IsValid())
 	{
 		return;
 	}
 
-	UTBDebugWindowManager* const WindowManager = UTBDebugLibrary::GetWindowManager();
+	UTBDebugWindowManager* const WindowManager = FTBDebugLibrary::GetWindowManager();
 	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot open actor window!")))
 	{
 		WindowManager->RequestCreateWindow(UTBDebugWindow_AssetRegistry::StaticClass(), {},
@@ -1405,7 +1441,7 @@ void UTBDebugWidgetLibrary::OpenAssetInWindow(const FAssetData& AssetData)
 	}
 }
 
-bool UTBDebugWidgetLibrary::DrawStringComboBox(FString& StringValue, const TArray<FString>& Strings, TOptional<FTBDebugSearchBar> SearchFilter)
+bool FTBDebugWidgetLibrary::DrawStringComboBox(FString& StringValue, const TArray<FString>& Strings, TOptional<FTBDebugSearchBar> SearchFilter)
 {
 	bool bSelectionChanged = false;
 	if (ImGui::BeginCombo("##StringCombo", TCHAR_TO_ANSI(*StringValue)))
@@ -1450,7 +1486,7 @@ bool UTBDebugWidgetLibrary::DrawStringComboBox(FString& StringValue, const TArra
 	return bSelectionChanged;
 }
 
-bool UTBDebugWidgetLibrary::DrawNameComboBox(FName& NameValue, const TArray<FName>& Names, TOptional<FTBDebugSearchBar> SearchFilter)
+bool FTBDebugWidgetLibrary::DrawNameComboBox(FName& NameValue, const TArray<FName>& Names, TOptional<FTBDebugSearchBar> SearchFilter)
 {
 	TArray<FString> Strings;
 	for (const FName Name : Names)
@@ -1473,7 +1509,7 @@ bool UTBDebugWidgetLibrary::DrawNameComboBox(FName& NameValue, const TArray<FNam
 	return false;
 }
 
-bool UTBDebugWidgetLibrary::DrawEnumComboBox(int64& EnumValue, const UEnum* Enum, bool bDrawMaxValue)
+bool FTBDebugWidgetLibrary::DrawEnumComboBox(int64& EnumValue, const UEnum* Enum, bool bDrawMaxValue)
 {
 	if (!IsValid(Enum))
 	{
@@ -1517,7 +1553,7 @@ bool UTBDebugWidgetLibrary::DrawEnumComboBox(int64& EnumValue, const UEnum* Enum
 	return bSelectionChanged;
 }
 
-void UTBDebugWidgetLibrary::DrawEnumText(int64 EnumValue, const UEnum* Enum)
+void FTBDebugWidgetLibrary::DrawEnumText(int64 EnumValue, const UEnum* Enum)
 {
 	if (!IsValid(Enum))
 	{
@@ -1527,7 +1563,7 @@ void UTBDebugWidgetLibrary::DrawEnumText(int64 EnumValue, const UEnum* Enum)
 	ImGui::Text(TCHAR_TO_ANSI(*Enum->GetNameStringByValue(EnumValue)));
 }
 
-void UTBDebugWidgetLibrary::DrawHitResult(const FHitResult& HitResult)
+void FTBDebugWidgetLibrary::DrawHitResult(const FHitResult& HitResult)
 {
 	if (ImGui::BeginTable("", 2, ImGuiTableFlags_Resizable))
 	{
@@ -1573,7 +1609,7 @@ void UTBDebugWidgetLibrary::DrawHitResult(const FHitResult& HitResult)
 	}
 }
 
-void UTBDebugWidgetLibrary::DrawOverlapResult(const FOverlapResult& OverlapResult)
+void FTBDebugWidgetLibrary::DrawOverlapResult(const FOverlapResult& OverlapResult)
 {
 	if (ImGui::BeginTable("", 2, ImGuiTableFlags_Resizable))
 	{

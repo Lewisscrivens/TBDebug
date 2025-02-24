@@ -40,7 +40,7 @@ void UTBDebugWindow_Outliner::DrawMenuBar()
 			ImGui::TableNextColumn();
 
 			ImGui::SetNextItemWidth(100.0f);
-			if (UTBDebugWidgetLibrary::DrawEnumComboBox(WorldType))
+			if (FTBDebugWidgetLibrary::DrawEnumComboBox(WorldType))
 			{
 				RefreshOutlinerList();
 			}
@@ -119,14 +119,14 @@ void UTBDebugWindow_Outliner::DrawWindowContents()
 			ImGui::TextUnformatted(TCHAR_TO_ANSI(*OutlinerEntry.ItemName));
 			if (bDrawHovered && ImGui::IsItemHovered())
 			{
-				UTBDebugWidgetLibrary::DrawActorWorldSpaceBox(OutlinerEntry.ActorWeak.Get(), FColor::Red);
+				FTBDebugWidgetLibrary::DrawActorWorldSpaceBox(OutlinerEntry.ActorWeak.Get(), FColor::Red);
 			}
 
 			if (ImGui::BeginPopupContextItem("##OutlinerContextMenu"))
 			{
 				if (ImGui::Selectable("View"))
 				{
-					UTBDebugWidgetLibrary::OpenActorInWindow(OutlinerEntry.ActorWeak.Get());
+					FTBDebugWidgetLibrary::OpenActorInWindow(OutlinerEntry.ActorWeak.Get());
 				}
 
 				if (ImGui::Selectable("Remove"))
@@ -143,7 +143,7 @@ void UTBDebugWindow_Outliner::DrawWindowContents()
 			ImGui::TextUnformatted(TCHAR_TO_ANSI(*ActorType));
 
 			ImGui::TableNextColumn();
-			UTBDebugWidgetLibrary::DrawViewActorButton(OutlinerEntry.ActorWeak.Get());
+			FTBDebugWidgetLibrary::DrawViewActorButton(OutlinerEntry.ActorWeak.Get());
 
 			ImGui::PopID();
 		}

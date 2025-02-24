@@ -40,8 +40,8 @@ void UTBDebugComponent_ActorSelector::Draw()
 
 void UTBDebugComponent_ActorSelector::Tick()
 {
-	const UWorld* const CurrentWorld = UTBDebugLibrary::GetWorld();
-	const APlayerController* const PlayerController = UTBDebugLibrary::GetLocalPlayerController();
+	const UWorld* const CurrentWorld = FTBDebugLibrary::GetWorld();
+	const APlayerController* const PlayerController = FTBDebugLibrary::GetLocalPlayerController();
 	ImGuiViewport* Viewport = ImGui::GetMainViewport();
 	if (!IsValid(CurrentWorld) || ImGui::IsMouseClicked(ImGuiMouseButton_Right) || !Viewport)
 	{
@@ -49,8 +49,8 @@ void UTBDebugComponent_ActorSelector::Tick()
 		return;
 	}
 	
-	UTBDebugWidgetLibrary::DrawActorWorldSpaceBox(GetSelectedActor(), FColor::Blue);
-	UTBDebugWidgetLibrary::DrawScreenSpaceText("Selection Mode Active. [LMB] Select [RMB] Cancel", EImGuiPosition::TopMiddle);
+	FTBDebugWidgetLibrary::DrawActorWorldSpaceBox(GetSelectedActor(), FColor::Blue);
+	FTBDebugWidgetLibrary::DrawScreenSpaceText("Selection Mode Active. [LMB] Select [RMB] Cancel", EImGuiPosition::TopMiddle);
 	
 	FVector MouseWorldLocation;
 	FVector MouseWorldDirection;
@@ -86,7 +86,7 @@ void UTBDebugComponent_ActorSelector::Tick()
 
 	if (IsValid(FoundActor))
 	{
-		UTBDebugWidgetLibrary::DrawActorWorldSpaceBox(FoundActor);
+		FTBDebugWidgetLibrary::DrawActorWorldSpaceBox(FoundActor);
 		if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
 		{
 			SetSelectedObject(FoundActor);
@@ -174,7 +174,7 @@ void UTBDebugComponent_ActorSelector::ActivateSelectionMode()
 		// Ignore all other input other than the actor selection keys.
 		ScopedContext->AddInputWhitelist(ActorSelectionWhitelistName, ActorSelectionKeys);
 		ScopedContext->FlushInput();
-		UTBDebugLibrary::FlushPlayerInput();
+		FTBDebugLibrary::FlushPlayerInput();
 	}
 }
 
@@ -205,7 +205,7 @@ void UTBDebugComponent_ActorSelector::DeactivateSelectionMode()
 
 TArray<AActor*> UTBDebugComponent_ActorSelector::GetSelectionIgnoredActors()
 {
-	const APlayerController* const LocalPlayerController = UTBDebugLibrary::GetLocalPlayerController();
+	const APlayerController* const LocalPlayerController = FTBDebugLibrary::GetLocalPlayerController();
 	if (!IsValid(LocalPlayerController))
 	{
 		return {};

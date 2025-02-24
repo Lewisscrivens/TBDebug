@@ -32,12 +32,5 @@
 				"Shipping"
 			]
 		}
-	],
-	"Plugins": [
-		{
-			"Name": "StructUtils",
-			"Enabled": true,
-			"Optional": false
-		}
 	]
 }

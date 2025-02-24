@@ -17,7 +17,7 @@
 
 #include "Debug/TBDebugSubsystems.h"
 
-UGameInstance* UTBDebugLibrary::GetGameInstance()
+UGameInstance* FTBDebugLibrary::GetGameInstance()
 {
 	if (GEngine && IsValid(GEngine->GameViewport))
 	{
@@ -27,7 +27,7 @@ UGameInstance* UTBDebugLibrary::GetGameInstance()
 	return nullptr;
 }
 
-UWorld* UTBDebugLibrary::GetWorld()
+UWorld* FTBDebugLibrary::GetWorld()
 {
 	if (GEngine)
 	{
@@ -37,7 +37,7 @@ UWorld* UTBDebugLibrary::GetWorld()
 	return nullptr;
 }
 
-float UTBDebugLibrary::GetWorldTimeSeconds()
+float FTBDebugLibrary::GetWorldTimeSeconds()
 {
 	const UWorld* const CurrentWorld = GetWorld();
 	if (!IsValid(CurrentWorld))
@@ -48,7 +48,7 @@ float UTBDebugLibrary::GetWorldTimeSeconds()
 	return CurrentWorld->GetTimeSeconds();
 }
 
-ULocalPlayer* UTBDebugLibrary::GetLocalPlayer()
+ULocalPlayer* FTBDebugLibrary::GetLocalPlayer()
 {
 	const UWorld* const CurrentWorld = GetWorld();
 	if (!IsValid(CurrentWorld))
@@ -59,7 +59,7 @@ ULocalPlayer* UTBDebugLibrary::GetLocalPlayer()
 	return CurrentWorld->GetFirstLocalPlayerFromController();
 }
 
-UPlayerInput* UTBDebugLibrary::GetPlayerInput()
+UPlayerInput* FTBDebugLibrary::GetPlayerInput()
 {
 	APlayerController* const PlayerController = GetLocalPlayerController();
 	if (!IsValid(PlayerController))
@@ -70,7 +70,7 @@ UPlayerInput* UTBDebugLibrary::GetPlayerInput()
 	return PlayerController->PlayerInput;
 }
 
-APlayerController* UTBDebugLibrary::GetLocalPlayerController()
+APlayerController* FTBDebugLibrary::GetLocalPlayerController()
 {
 	const UWorld* const CurrentWorld = GetWorld();
 	if (!IsValid(CurrentWorld))
@@ -81,7 +81,7 @@ APlayerController* UTBDebugLibrary::GetLocalPlayerController()
 	return CurrentWorld->GetFirstPlayerController();
 }
 
-APawn* UTBDebugLibrary::GetLocalPawn()
+APawn* FTBDebugLibrary::GetLocalPawn()
 {
 	APlayerController* const PlayerController = GetLocalPlayerController();
 	if (!IsValid(PlayerController))
@@ -92,18 +92,24 @@ APawn* UTBDebugLibrary::GetLocalPawn()
 	return PlayerController->GetPawn();
 }
 
-ATBDebugServerLiaison* UTBDebugLibrary::GetDebugServerLiaison()
+ATBDebugServerLiaison* FTBDebugLibrary::GetLocalDebugLiaison()
 {
 	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
 	if (!IsValid(DebugSubsystem))
 	{
 		return nullptr;
 	}
+	
+	APlayerController* const PlayerController = GetLocalPlayerController();
+	if (!IsValid(PlayerController))
+	{
+		return nullptr;
+	}
 
-	return DebugSubsystem->GetDebugServerLiaison();
+	return DebugSubsystem->GetDebugServerLiaison(PlayerController);
 }
 
-UTBDebugThemeManager* UTBDebugLibrary::GetThemeManager()
+UTBDebugThemeManager* FTBDebugLibrary::GetThemeManager()
 {
 	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
 	if (!IsValid(DebugSubsystem))
@@ -114,7 +120,7 @@ UTBDebugThemeManager* UTBDebugLibrary::GetThemeManager()
 	return DebugSubsystem->GetThemeManager();
 }
 
-UTBDebugWindowManager* UTBDebugLibrary::GetWindowManager()
+UTBDebugWindowManager* FTBDebugLibrary::GetWindowManager()
 {
 	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
 	if (!IsValid(DebugSubsystem))
@@ -125,7 +131,7 @@ UTBDebugWindowManager* UTBDebugLibrary::GetWindowManager()
 	return DebugSubsystem->GetWindowManager();
 }
 
-UTBDebugLayoutManager* UTBDebugLibrary::GetLayoutManager()
+UTBDebugLayoutManager* FTBDebugLibrary::GetLayoutManager()
 {
 	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
 	if (!IsValid(DebugSubsystem))
@@ -136,7 +142,7 @@ UTBDebugLayoutManager* UTBDebugLibrary::GetLayoutManager()
 	return DebugSubsystem->GetLayoutManager();
 }
 
-UTBDebugMenuBar* UTBDebugLibrary::GetMenuBar()
+UTBDebugMenuBar* FTBDebugLibrary::GetMenuBar()
 {
 	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
 	if (!IsValid(DebugSubsystem))
@@ -147,7 +153,7 @@ UTBDebugMenuBar* UTBDebugLibrary::GetMenuBar()
 	return DebugSubsystem->GetMenuBar();
 }
 
-TSharedPtr<SWidget> UTBDebugLibrary::GetMainViewportWidget()
+TSharedPtr<SWidget> FTBDebugLibrary::GetMainViewportWidget()
 {
 	if (FImGuiModule* const ImGuiModule = FModuleManager::GetModulePtr<FImGuiModule>("ImGui"))
 	{
@@ -161,7 +167,7 @@ TSharedPtr<SWidget> UTBDebugLibrary::GetMainViewportWidget()
 	return nullptr;
 }
 
-void UTBDebugLibrary::TryFocusImGuiViewport()
+void FTBDebugLibrary::TryFocusImGuiViewport()
 {
 	if (!FSlateApplication::IsInitialized())
 	{
@@ -176,7 +182,7 @@ void UTBDebugLibrary::TryFocusImGuiViewport()
 	}
 }
 
-void UTBDebugLibrary::TryFocusGameViewport()
+void FTBDebugLibrary::TryFocusGameViewport()
 {
 	if (!FSlateApplication::IsInitialized())
 	{
@@ -187,7 +193,7 @@ void UTBDebugLibrary::TryFocusGameViewport()
 	SlateApp.SetUserFocusToGameViewport(0);
 }
 
-bool UTBDebugLibrary::IsStandalone()
+bool FTBDebugLibrary::IsStandalone()
 {
 	APlayerController* const PlayerController = GetLocalPlayerController();
 	if (!IsValid(PlayerController))
@@ -198,7 +204,7 @@ bool UTBDebugLibrary::IsStandalone()
 	return PlayerController->GetNetMode() == NM_Standalone;
 }
 
-void UTBDebugLibrary::FlushPlayerInput()
+void FTBDebugLibrary::FlushPlayerInput()
 {
 	UPlayerInput* const PlayerInput = GetPlayerInput();
 	if (IsValid(PlayerInput))
@@ -207,7 +213,7 @@ void UTBDebugLibrary::FlushPlayerInput()
 	}
 }
 
-FString UTBDebugLibrary::GetObjectNameWithContext(const UObject* Object, bool bWithOwnerContext)
+FString FTBDebugLibrary::GetObjectNameWithContext(const UObject* Object, bool bWithOwnerContext)
 {
 	if (!IsValid(Object) || IsStandalone())
 	{
@@ -290,7 +296,7 @@ FString UTBDebugLibrary::GetObjectNameWithContext(const UObject* Object, bool bW
 	return PrefixName + ObjectName;
 }
 
-void UTBDebugLibrary::SortObjectList(TArray<UObject*>& ObjectList)
+void FTBDebugLibrary::SortObjectList(TArray<UObject*>& ObjectList)
 {
 	if (ObjectList.IsEmpty())
 	{
@@ -326,7 +332,7 @@ void UTBDebugLibrary::SortObjectList(TArray<UObject*>& ObjectList)
 	});
 }
 
-bool UTBDebugLibrary::IsGameViewportForegroundWindow()
+bool FTBDebugLibrary::IsGameViewportForegroundWindow()
 {
 	if (GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport)
 	{
@@ -336,7 +342,7 @@ bool UTBDebugLibrary::IsGameViewportForegroundWindow()
 	return false;
 }
 
-TArray<FString> UTBDebugLibrary::GetAllGameplayTagStrings()
+TArray<FString> FTBDebugLibrary::GetAllGameplayTagStrings()
 {
 	const UGameplayTagsManager& Manager = UGameplayTagsManager::Get();
 	TArray<TSharedPtr<FGameplayTagNode>> AllTagNodes;
@@ -347,12 +353,12 @@ TArray<FString> UTBDebugLibrary::GetAllGameplayTagStrings()
 	return AllTagStrings;
 }
 
-float UTBDebugLibrary::GetCurrentFrameRate()
+float FTBDebugLibrary::GetCurrentFrameRate()
 {
 	return 1.0f / FApp::GetDeltaTime();
 }
 
-bool UTBDebugLibrary::IsCollisionChannelValid(const ECollisionChannel Channel)
+bool FTBDebugLibrary::IsCollisionChannelValid(const ECollisionChannel Channel)
 {
 	const UCollisionProfile* const CollisionProfile = UCollisionProfile::Get();
 	if (!IsValid(CollisionProfile))
@@ -380,7 +386,7 @@ bool UTBDebugLibrary::IsCollisionChannelValid(const ECollisionChannel Channel)
 	return bIsValidChannel;
 }
 
-void UTBDebugLibrary::GetTagStringRecursive_Internal(const TArray<TSharedPtr<FGameplayTagNode>>& TagNodes, TArray<FString>& OutTagStrings)
+void FTBDebugLibrary::GetTagStringRecursive_Internal(const TArray<TSharedPtr<FGameplayTagNode>>& TagNodes, TArray<FString>& OutTagStrings)
 {
 	if (TagNodes.IsEmpty())
 	{

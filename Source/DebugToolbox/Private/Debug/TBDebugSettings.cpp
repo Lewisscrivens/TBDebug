@@ -7,9 +7,9 @@ const UTBDebugSettings* UTBDebugSettings::Get()
 	return GetDefault<UTBDebugSettings>();
 }
 
-bool UTBDebugSettings::DebugEnabled() const
+bool UTBDebugSettings::IsImGuiDebugEnabled() const
 {
-	return bDebugEnabled;
+	return bImGuiDebugEnabled;
 }
 
 FKey UTBDebugSettings::GetDebugKey() const

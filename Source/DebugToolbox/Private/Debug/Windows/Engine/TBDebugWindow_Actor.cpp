@@ -36,14 +36,14 @@ void UTBDebugWindow_Actor::DrawWindowContents()
 		return;
 	}
 	
-	UTBDebugWidgetLibrary::DrawActorHierarchyPanel(Actor, SelectedComponent);
+	FTBDebugWidgetLibrary::DrawActorHierarchyPanel(Actor, SelectedComponent);
 	if (IsValid(SelectedComponent))
 	{
-		UTBDebugWidgetLibrary::DrawComponentDetailsPanel(SelectedComponent, SearchFilter);
+		FTBDebugWidgetLibrary::DrawComponentDetailsPanel(SelectedComponent, SearchFilter);
 	}
 	else
 	{
-		UTBDebugWidgetLibrary::DrawActorDetailsPanel(Actor, SearchFilter);
+		FTBDebugWidgetLibrary::DrawActorDetailsPanel(Actor, SearchFilter);
 	}
 }
 

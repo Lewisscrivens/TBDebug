@@ -48,7 +48,7 @@ void UTBDebugWindow_Theme::DrawWindowContents()
 
 void UTBDebugWindow_Theme::OnWindowRemoved()
 {
-	UTBDebugThemeManager* const Themes = UTBDebugLibrary::GetThemeManager();
+	UTBDebugThemeManager* const Themes = FTBDebugLibrary::GetThemeManager();
 	if (!IsValid(Themes))
 	{
 		return;
@@ -59,7 +59,7 @@ void UTBDebugWindow_Theme::OnWindowRemoved()
 
 void UTBDebugWindow_Theme::DrawOptions()
 {
-	UTBDebugThemeManager* const Themes = UTBDebugLibrary::GetThemeManager();
+	UTBDebugThemeManager* const Themes = FTBDebugLibrary::GetThemeManager();
 	if (!IsValid(Themes))
 	{
 		return;

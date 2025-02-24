@@ -32,7 +32,7 @@ enum class EImGuiPosition : uint8
 	BottomMiddle
 };
 
-class DEBUGTOOLBOX_API UTBDebugWidgetLibrary
+class DEBUGTOOLBOX_API FTBDebugWidgetLibrary
 {
 	
 public:
@@ -185,7 +185,7 @@ private:
 };
 
 template <typename EnumType, typename>
-bool UTBDebugWidgetLibrary::DrawEnumComboBox(TEnumAsByte<EnumType>& EnumAsByteValue, bool bDrawMaxValue)
+bool FTBDebugWidgetLibrary::DrawEnumComboBox(TEnumAsByte<EnumType>& EnumAsByteValue, bool bDrawMaxValue)
 {
 	EnumType EnumValue = EnumAsByteValue.GetValue();
 	const bool bSelectionChanged = DrawEnumComboBox(EnumValue, bDrawMaxValue);
@@ -194,7 +194,7 @@ bool UTBDebugWidgetLibrary::DrawEnumComboBox(TEnumAsByte<EnumType>& EnumAsByteVa
 }
 
 template <typename EnumType, typename>
-bool UTBDebugWidgetLibrary::DrawEnumComboBox(EnumType& EnumValue, bool bDrawMaxValue)
+bool FTBDebugWidgetLibrary::DrawEnumComboBox(EnumType& EnumValue, bool bDrawMaxValue)
 {
 	const UEnum* const Enum = StaticEnum<EnumType>();
 	ensure(IsValid(Enum));
@@ -206,14 +206,14 @@ bool UTBDebugWidgetLibrary::DrawEnumComboBox(EnumType& EnumValue, bool bDrawMaxV
 }
 
 template <typename EnumType, typename>
-void UTBDebugWidgetLibrary::DrawEnumText(TEnumAsByte<EnumType>& EnumAsByteValue)
+void FTBDebugWidgetLibrary::DrawEnumText(TEnumAsByte<EnumType>& EnumAsByteValue)
 {
 	EnumType EnumValue = EnumAsByteValue.GetValue();
 	DrawEnumText(EnumValue);
 }
 
 template <typename EnumType, typename>
-void UTBDebugWidgetLibrary::DrawEnumText(EnumType& EnumValue)
+void FTBDebugWidgetLibrary::DrawEnumText(EnumType& EnumValue)
 {
 	const UEnum* const Enum = StaticEnum<EnumType>();
 	ensure(IsValid(Enum));

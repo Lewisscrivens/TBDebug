@@ -14,7 +14,7 @@ void UTBDebugLayoutManager::Initialise()
 {
 	LoadValidateConfig();
 
-	UTBDebugMenuBar* const MenuBar = UTBDebugLibrary::GetMenuBar();
+	UTBDebugMenuBar* const MenuBar = FTBDebugLibrary::GetMenuBar();
 	if (!ensureMsgf(IsValid(MenuBar), TEXT("No menu bar to register layout options?!")))
 	{
 		return;
@@ -115,7 +115,7 @@ void UTBDebugLayoutManager::UpdateLayout()
 
 void UTBDebugLayoutManager::SaveLayout(const FString& Name)
 {
-	UTBDebugWindowManager* const WindowManager = UTBDebugLibrary::GetWindowManager();
+	UTBDebugWindowManager* const WindowManager = FTBDebugLibrary::GetWindowManager();
 	if (!ensureMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot save window layout!")))
 	{
 		return;
@@ -142,7 +142,7 @@ void UTBDebugLayoutManager::SaveLayout(const FString& Name)
 
 void UTBDebugLayoutManager::LoadLayout(const FString& Name)
 {
-	UTBDebugWindowManager* const WindowManager = UTBDebugLibrary::GetWindowManager();
+	UTBDebugWindowManager* const WindowManager = FTBDebugLibrary::GetWindowManager();
 	if (!ensureMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot load window layout!")))
 	{
 		return;

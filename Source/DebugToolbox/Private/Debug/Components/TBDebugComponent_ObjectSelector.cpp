@@ -14,7 +14,7 @@ void UTBDebugComponent_ObjectSelector::Draw()
 		bSelectionChanged = false;
 	}
 	
-	if (ImGui::BeginCombo("##Combo", TCHAR_TO_ANSI(*UTBDebugLibrary::GetObjectNameWithContext(SelectedObject.Get()))))
+	if (ImGui::BeginCombo("##Combo", TCHAR_TO_ANSI(*FTBDebugLibrary::GetObjectNameWithContext(SelectedObject.Get()))))
 	{
 		ImGui::SetNextItemSpan();
 		SearchFilter.Draw();
@@ -49,7 +49,7 @@ TArray<UObject*> UTBDebugComponent_ObjectSelector::GetObjectList() const
 		return {};
 	}
 
-	const UWorld* const WorldContext = UTBDebugLibrary::GetWorld();
+	const UWorld* const WorldContext = FTBDebugLibrary::GetWorld();
 	if (!IsValid(WorldContext))
 	{
 		return {};
@@ -98,7 +98,7 @@ TArray<UObject*> UTBDebugComponent_ObjectSelector::GetObjectList() const
 TArray<UObject*> UTBDebugComponent_ObjectSelector::GetSortedObjectList() const
 {
 	TArray<UObject*> ObjectList = GetObjectList();
-	UTBDebugLibrary::SortObjectList(ObjectList);
+	FTBDebugLibrary::SortObjectList(ObjectList);
 	return ObjectList;
 }
 
@@ -126,7 +126,7 @@ void UTBDebugComponent_ObjectSelector::DrawObjectList()
 	{
 		for (UObject* const Object : ObjectList)
 		{
-			const FString ObjectName = UTBDebugLibrary::GetObjectNameWithContext(Object);
+			const FString ObjectName = FTBDebugLibrary::GetObjectNameWithContext(Object);
 			if (!ObjectName.Contains(SearchString))
 			{
 				continue;
@@ -138,7 +138,7 @@ void UTBDebugComponent_ObjectSelector::DrawObjectList()
 
 	for (UObject* const Object : FilteredObjectList)
 	{
-		const FString ObjectName = UTBDebugLibrary::GetObjectNameWithContext(Object);
+		const FString ObjectName = FTBDebugLibrary::GetObjectNameWithContext(Object);
 		if (ImGui::Selectable(TCHAR_TO_ANSI(*ObjectName), false))
 		{
 			SetSelectedObject(Object);
@@ -225,5 +225,5 @@ void UTBDebugComponent_ObjectSelector::TryDrawObjectsBounds(UObject* Object, con
 		FoundActor = IsActorComponent->GetOwner();
 	}
 
-	UTBDebugWidgetLibrary::DrawActorWorldSpaceBox(FoundActor, Color);
+	FTBDebugWidgetLibrary::DrawActorWorldSpaceBox(FoundActor, Color);
 }

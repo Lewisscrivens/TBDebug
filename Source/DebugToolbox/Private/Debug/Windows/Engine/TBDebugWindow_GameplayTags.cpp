@@ -30,5 +30,5 @@ void UTBDebugWindow_GameplayTags::DrawWindowContents()
 	
 	TArray<FString> SelectedTags = {};
 	const FString SearchString = SearchFilter.ToString();
-	UTBDebugWidgetLibrary::DrawGameplayTagNodeTree(AllTagRootNodes, SelectedTags, false, SearchString);
+	FTBDebugWidgetLibrary::DrawGameplayTagNodeTree(AllTagRootNodes, SelectedTags, false, SearchString);
 }

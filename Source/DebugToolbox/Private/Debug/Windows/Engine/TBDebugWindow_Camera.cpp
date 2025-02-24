@@ -40,7 +40,7 @@ UTBDebugWindow_Camera::UTBDebugWindow_Camera()
 
 void UTBDebugWindow_Camera::OnWindowCreated()
 {
-	APlayerController* const PlayerController = UTBDebugLibrary::GetLocalPlayerController();
+	APlayerController* const PlayerController = FTBDebugLibrary::GetLocalPlayerController();
 	if (!IsValid(PlayerController))
 	{
 		return;
@@ -117,7 +117,7 @@ void UTBDebugWindow_Camera::DrawMenuBar()
 			const float DeltaTime = CurrentWorld->GetDeltaSeconds();
 			SceneCaptureComponent->GetCameraView(DeltaTime, ViewInfo);
 			ImGui::SetNextItemSpan();
-			UTBDebugWidgetLibrary::DrawEnumComboBox(ViewInfo.ProjectionMode);
+			FTBDebugWidgetLibrary::DrawEnumComboBox(ViewInfo.ProjectionMode);
 
 			ImGui::TableNextRowFirstColumn();
 
@@ -294,14 +294,14 @@ void UTBDebugWindow_Camera::DrawWindowContents()
 	}
 	
 	// We return early here if the game viewport or current ImGui context window is not focused.
-	if (!UTBDebugLibrary::IsGameViewportForegroundWindow() && !ImGui::IsForegroundWindow(ImGui::GetCurrentWindow()))
+	if (!FTBDebugLibrary::IsGameViewportForegroundWindow() && !ImGui::IsForegroundWindow(ImGui::GetCurrentWindow()))
 	{
 		return;
 	}
 	
 	if (bCameraFocus)
 	{
-		UTBDebugWidgetLibrary::DrawWindowSpaceText("Camera Control Active. [RMB] Exit", EImGuiPosition::BottomMiddle, FColor::Red, true, 15.0f);
+		FTBDebugWidgetLibrary::DrawWindowSpaceText("Camera Control Active. [RMB] Exit", EImGuiPosition::BottomMiddle, FColor::Red, true, 15.0f);
 		const FVector2D MouseAcceleration = FSlateApplication::Get().GetCursorPos() - SavedCursorPosition;
 		FSlateApplication::Get().SetCursorPos(SavedCursorPosition);
 		
@@ -325,7 +325,7 @@ void UTBDebugWindow_Camera::DrawWindowContents()
 		// Ignore all other input other than the camera control keys.
 		ScopedContext->AddInputWhitelist(CameraControlWhitelistName, CameraControlKeys);
 		ScopedContext->FlushInput();
-		UTBDebugLibrary::FlushPlayerInput();
+		FTBDebugLibrary::FlushPlayerInput();
 	}
 
 	UpdateAttachment();
@@ -333,7 +333,7 @@ void UTBDebugWindow_Camera::DrawWindowContents()
 
 void UTBDebugWindow_Camera::ResetCameraTransform()
 {
-	APlayerController* const PlayerController = UTBDebugLibrary::GetLocalPlayerController();
+	APlayerController* const PlayerController = FTBDebugLibrary::GetLocalPlayerController();
 	if (!IsValid(PlayerController))
 	{
 		return;
@@ -353,10 +353,10 @@ void UTBDebugWindow_Camera::DrawDebugComponents(float DeltaTime)
 	if (bDrawCameraLocation)
 	{
 		constexpr float LocationSize = 5.0f;
-		UTBDebugDrawLibrary::DrawWireSphere(SceneCaptureComponent->GetWorld(), CameraLocation, CameraQuat, LocationSize);
+		FTBDebugDrawLibrary::DrawWireSphere(SceneCaptureComponent->GetWorld(), CameraLocation, CameraQuat, LocationSize);
 
 		const FVector DirectionLocation = CameraLocation + (CameraQuat.GetForwardVector() * LocationSize);
-		UTBDebugDrawLibrary::DrawAxisAsArrow(SceneCaptureComponent->GetWorld(), DirectionLocation, CameraQuat, ETBDebugAxis::Forward, 3.0f, 0.5f, { .Thickness = 0.25f });
+		FTBDebugDrawLibrary::DrawAxisAsArrow(SceneCaptureComponent->GetWorld(), DirectionLocation, CameraQuat, ETBDebugAxis::Forward, 3.0f, 0.5f, { .Thickness = 0.25f });
 	}
 	
 	if (bDrawFrustem)
@@ -369,11 +369,11 @@ void UTBDebugWindow_Camera::DrawDebugComponents(float DeltaTime)
 
 		if (ViewInfo.ProjectionMode == ECameraProjectionMode::Perspective)
 		{
-			UTBDebugDrawLibrary::DrawPerspectiveFrustem(SceneCaptureComponent->GetWorld(), CameraLocation, CameraQuat, NearPlane, FarPlane, ViewInfo.FOV, ViewInfo.AspectRatio);
+			FTBDebugDrawLibrary::DrawPerspectiveFrustum(SceneCaptureComponent->GetWorld(), CameraLocation, CameraQuat, NearPlane, FarPlane, ViewInfo.FOV, ViewInfo.AspectRatio);
 		}
 		else
 		{
-			UTBDebugDrawLibrary::DrawOrthographicFrustum(SceneCaptureComponent->GetWorld(), CameraLocation, CameraQuat, NearPlane, FarPlane, ViewInfo.OrthoWidth, ViewInfo.AspectRatio);
+			FTBDebugDrawLibrary::DrawOrthographicFrustum(SceneCaptureComponent->GetWorld(), CameraLocation, CameraQuat, NearPlane, FarPlane, ViewInfo.OrthoWidth, ViewInfo.AspectRatio);
 		}
 	}
 }

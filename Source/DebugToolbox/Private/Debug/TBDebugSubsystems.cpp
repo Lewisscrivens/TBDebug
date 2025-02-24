@@ -53,7 +53,7 @@ const UTBDebugSubsystem* UTBDebugSubsystem::Get()
 
 UTBDebugSubsystem* UTBDebugSubsystem::GetMutable()
 {
-	const UGameInstance* const GameInstance = UTBDebugLibrary::GetGameInstance();
+	const UGameInstance* const GameInstance = FTBDebugLibrary::GetGameInstance();
 	if (!IsValid(GameInstance))
 	{
 		UE_LOG(LogDebugSubsystem, Warning, TEXT("Cannot find a valid game instance! Returning null UTBDebugSubsystem!"));
@@ -66,7 +66,7 @@ UTBDebugSubsystem* UTBDebugSubsystem::GetMutable()
 bool UTBDebugSubsystem::ShouldCreateSubsystem(UObject* Outer) const
 {
 	const UTBDebugSettings* const ToolboxSettings = UTBDebugSettings::Get();
-	if (IsValid(ToolboxSettings) && !ToolboxSettings->DebugEnabled())
+	if (IsValid(ToolboxSettings) && !ToolboxSettings->IsImGuiDebugEnabled())
 	{
 		return false;
 	}
@@ -122,21 +122,34 @@ void UTBDebugSubsystem::InitialiseImGuiViewport()
 {
 	LoadConfig();
 	
-	// Initializes ImGui viewport context.
+	// Initialise ImGui viewport context.
+	
 	const ImGui::FScopedContext ScopedContext;
 	if (!ensureAlwaysMsgf(ScopedContext.IsValid(), TEXT("ImGui main viewport context could not be created! DebugToolbox will not function!")))
 	{
 		return;
 	}
+
+	// Initialise the menu bar.
 	
 	MenuBar = NewObject<UTBDebugMenuBar>(this);
 	checkf(IsValid(MenuBar), TEXT("Failed to create menu bar!"));
-	
+
+
 	MenuBar->Initialize();
 	FTBDebugMenuItem_Custom SettingsMenuItem = FTBDebugMenuItem_Custom("Settings", "File",
-		FTBDebugMenuEvent::CreateUObject(this, &UTBDebugSubsystem::DrawDebugUserSettings));
+	FTBDebugMenuEvent::CreateLambda([this]
+	{
+		if (DebugUserSettings.Draw())
+		{
+			SaveConfig();
+			ApplyUserSettings();
+		}
+	}));
 	MenuBar->RegisterMenuItem(SettingsMenuItem);
-	
+
+	/// Initialise debug management components.
+
 	ThemeManager = NewObject<UTBDebugThemeManager>(this);
 	checkf(IsValid(ThemeManager), TEXT("Failed to create theme manager!"));
 	ThemeManager->Initialise();
@@ -159,10 +172,47 @@ void UTBDebugSubsystem::WorldInitialised(const FActorsInitializedParams& ActorsI
 	
 	if (World->GetNetMode() == NM_DedicatedServer || World->GetNetMode() == NM_ListenServer)
 	{
-		FActorSpawnParameters SpawnParams;
-		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		DebugServerLiaison = Cast<ATBDebugServerLiaison>(World->SpawnActor(ATBDebugServerLiaison::StaticClass(),
-			nullptr, nullptr, SpawnParams));
+		World->AddOnActorSpawnedHandler(FOnActorSpawned::FDelegate::CreateLambda([this] (AActor* SpawnedActor)
+		{
+			if (IsValid(SpawnedActor) && SpawnedActor->IsA(APlayerController::StaticClass()))
+			{
+				Server_HandlePlayerSpawned(Cast<APlayerController>(SpawnedActor));
+			}
+		}));
+
+		World->AddOnActorDestroyedHandler(FOnActorDestroyed::FDelegate::CreateLambda([this] (AActor* DestroyedActor)
+		{
+			if (DestroyedActor && DestroyedActor->IsA(APlayerController::StaticClass()))
+			{
+				Server_HandlePlayerRemoved(Cast<APlayerController>(DestroyedActor));
+			}
+		}));
+	}
+}
+
+void UTBDebugSubsystem::Server_HandlePlayerSpawned(APlayerController* Controller)
+{
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	SpawnParams.Owner = Controller;
+	
+	ATBDebugServerLiaison* const DebugLiaison = Cast<ATBDebugServerLiaison>(GetWorld()->SpawnActor(
+		ATBDebugServerLiaison::StaticClass(), nullptr, nullptr, SpawnParams));
+	check(IsValid(DebugLiaison));
+
+	DebugServerLiaisons.Add(Controller, DebugLiaison);
+}
+
+void UTBDebugSubsystem::Server_HandlePlayerRemoved(APlayerController* Controller)
+{
+	if (DebugServerLiaisons.Contains(Controller))
+	{
+		if (ATBDebugServerLiaison* const DebugLiaison = GetValid(DebugServerLiaisons.FindRef(Controller)))
+		{
+			DebugLiaison->Destroy();
+		}
+		
+		DebugServerLiaisons.Remove(Controller);
 	}
 }
 
@@ -196,7 +246,7 @@ void UTBDebugSubsystem::Tick(float DeltaTime)
 
 	if (bFirstDraw)
 	{
-		ApplyConfig();
+		ApplyUserSettings();
 		bFirstDraw = false;
 	}
 
@@ -233,7 +283,7 @@ bool UTBDebugSubsystem::IsTickable() const
 	}
 
 	const UTBDebugSettings* const ToolboxSettings = UTBDebugSettings::Get();
-	if (IsValid(ToolboxSettings) && !ToolboxSettings->DebugEnabled())
+	if (IsValid(ToolboxSettings) && !ToolboxSettings->IsImGuiDebugEnabled())
 	{
 		return false;
 	}
@@ -312,9 +362,14 @@ bool UTBDebugSubsystem::ShouldHideDebugger() const
 	return bHideDebugger;
 }
 
-ATBDebugServerLiaison* UTBDebugSubsystem::GetDebugServerLiaison()
+ATBDebugServerLiaison* UTBDebugSubsystem::GetDebugServerLiaison(const APlayerController* InPlayerController)
 {
-	return DebugServerLiaison;
+	if (DebugServerLiaisons.Contains(InPlayerController))
+	{
+		return DebugServerLiaisons.FindRef(InPlayerController);
+	}
+	
+	return nullptr;
 }
 
 UTBDebugThemeManager* UTBDebugSubsystem::GetThemeManager()
@@ -342,7 +397,7 @@ const FTBDebugUserSettings& UTBDebugSubsystem::GetDebugUserSettings() const
 	return DebugUserSettings;
 }
 
-void UTBDebugSubsystem::ApplyConfig()
+void UTBDebugSubsystem::ApplyUserSettings()
 {
 	const ImGui::FScopedContext ScopedContext;
 	if (!ScopedContext)
@@ -354,69 +409,6 @@ void UTBDebugSubsystem::ApplyConfig()
 	ScopedContext->SetInputKeyboardPassthrough(DebugUserSettings.bKeyboardPassthrough);
 }
 
-void UTBDebugSubsystem::DrawDebugUserSettings()
-{
-	bool bModified = false;
-
-	if (ImGui::BeginTable("##DebugUserSettingsTable", 2, ImGuiTableFlags_SizingFixedSame))
-	{
-		ImGui::TableSetupColumn("");
-		ImGui::TableSetupColumn("");
-			
-		ImGui::TableNextRowFirstColumn();
-		
-		ImGui::TextAligned("Enable Dockspace");
-		ImGui::HoveredTooltip("Should viewport dock-space be enabled?");
-
-		ImGui::TableNextColumn();
-		if (ImGui::Checkbox("##ViewportDockspaceCheckbox", &DebugUserSettings.bViewportDockspace))
-		{
-			bModified = true;
-		}
-
-		ImGui::TableNextRowFirstColumn();
-		
-		ImGui::TextAligned("Always Draw Windows");
-		ImGui::HoveredTooltip("Should always draw open windows,\neven when the debugger is not active.");
-		
-		ImGui::TableNextColumn();
-		if (ImGui::Checkbox("##AlwaysDrawOpenWindows", &DebugUserSettings.bAlwaysDrawOpenWindows))
-		{
-			bModified = true;
-		}
-		
-		ImGui::TableNextRowFirstColumn();
-		
-		ImGui::TextAligned("Keyboard Passthrough");
-		ImGui::HoveredTooltip("Pass keyboard input through the game viewport\nif ImGui doesn't need it.");
-		
-		ImGui::TableNextColumn();
-		if (ImGui::Checkbox("##KeyboardPassthrough", &DebugUserSettings.bKeyboardPassthrough))
-		{
-			bModified = true;
-		}
-		
-		ImGui::TableNextRowFirstColumn();
-		
-		ImGui::TextAligned("Mouse Passthrough");
-		ImGui::HoveredTooltip("Pass mouse input through the game viewport\nif ImGui doesn't need it.");
-		
-		ImGui::TableNextColumn();
-		if (ImGui::Checkbox("##MousePassthrough", &DebugUserSettings.bMousePassthrough))
-		{
-			bModified = true;
-		}
-
-		ImGui::EndTable();
-	}
-	
-	if (bModified)
-	{
-		SaveConfig();
-		ApplyConfig();
-	}
-}
-
 const UTBDebugLocalPlayerSubsystem* UTBDebugLocalPlayerSubsystem::Get()
 {
 	return GetMutable();
@@ -424,7 +416,7 @@ const UTBDebugLocalPlayerSubsystem* UTBDebugLocalPlayerSubsystem::Get()
 
 UTBDebugLocalPlayerSubsystem* UTBDebugLocalPlayerSubsystem::GetMutable()
 {
-	const ULocalPlayer* const LocalPlayer = UTBDebugLibrary::GetLocalPlayer();
+	const ULocalPlayer* const LocalPlayer = FTBDebugLibrary::GetLocalPlayer();
 	if (!IsValid(LocalPlayer))
 	{
 		UE_LOG(LogDebugSubsystem, Warning, TEXT("Cannot find a valid game instance! Returning null UTBDebugLocalPlayerSubsystem!"));
@@ -432,6 +424,17 @@ UTBDebugLocalPlayerSubsystem* UTBDebugLocalPlayerSubsystem::GetMutable()
 	}
 	
 	return LocalPlayer->GetSubsystem<UTBDebugLocalPlayerSubsystem>();
+}
+
+bool UTBDebugLocalPlayerSubsystem::ShouldCreateSubsystem(UObject* Outer) const
+{
+	const UTBDebugSettings* const ToolboxSettings = UTBDebugSettings::Get();
+	if (IsValid(ToolboxSettings) && !ToolboxSettings->IsImGuiDebugEnabled())
+	{
+		return false;
+	}
+	
+	return true;
 }
 
 void UTBDebugLocalPlayerSubsystem::PlayerControllerChanged(APlayerController* NewPlayerController)

@@ -15,9 +15,9 @@ public class DebugToolbox : ModuleRules
 			"Engine",
 			"Slate",
 			"SlateCore",
+			"PhysicsCore",
 			"DeveloperSettings",
 			"GameplayTags",
-			"StructUtils",
 			"InputCore",
 			"ImGui"
 		});

@@ -60,7 +60,7 @@ struct DEBUGTOOLBOX_API FTBSearchBoxResult
 	{
 		return bTextCommited || PressedIndex.IsSet();
 	}
-
+	
 	bool bTextCommited = false;
 	TOptional<int32> PressedIndex = {};
 };

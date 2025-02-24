@@ -467,7 +467,7 @@ bool UTBDebugWindow_Rendering::SetViewMode(const EViewModeIndex ViewMode)
 
 bool UTBDebugWindow_Rendering::SetBufferVisualizationMode(const FString& BufferModeName)
 {
-	APlayerController* PlayerController = UTBDebugLibrary::GetLocalPlayerController();
+	APlayerController* PlayerController = FTBDebugLibrary::GetLocalPlayerController();
 	if (IsValid(PlayerController))
 	{
 		const FString BufferCommand = "r.BufferVisualizationTarget " + BufferModeName;

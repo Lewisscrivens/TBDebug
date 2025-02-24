@@ -3,7 +3,6 @@
 #include "Debug/Widgets/TBDebugSearchBar.h"
 
 #include <imgui.h>
-#include <imgui_internal.h>
 
 bool FTBSearchBoxDropDownParams::IsDropDownActive() const
 {

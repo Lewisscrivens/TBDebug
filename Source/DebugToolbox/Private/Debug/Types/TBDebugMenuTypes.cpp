@@ -45,7 +45,7 @@ void FTBDebugMenuItem_Command::ExecItem()
 {
 	if (IsValid(GEngine))
 	{
-		UWorld* const CurrentWorld = UTBDebugLibrary::GetWorld();
+		UWorld* const CurrentWorld = FTBDebugLibrary::GetWorld();
 		if (IsValid(CurrentWorld))
 		{
 			GEngine->Exec(CurrentWorld, *Command);
@@ -60,7 +60,7 @@ void FTBDebugMenuItem_Window::ExecItem()
 		return;
 	}
 	
-	UTBDebugWindowManager* const WindowManager = UTBDebugLibrary::GetWindowManager();
+	UTBDebugWindowManager* const WindowManager = FTBDebugLibrary::GetWindowManager();
 	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot create window!")))
 	{
 		WindowManager->TryCreateWindow(DebugWindowClass);

@@ -17,7 +17,7 @@ class UTBDebugMenuBar;
 
 struct FGameplayTagNode;
 
-class DEBUGTOOLBOX_API UTBDebugLibrary
+class DEBUGTOOLBOX_API FTBDebugLibrary
 {
 	
 public:
@@ -43,8 +43,8 @@ public:
 	/// @brief Get the pawn using the game viewports world.
 	static APawn* GetLocalPawn();
 	
-	/// @brief Get the debug server liaison actor.
-	static ATBDebugServerLiaison* GetDebugServerLiaison();
+	/// @brief Get the pawn using the game viewports world.
+	static ATBDebugServerLiaison* GetLocalDebugLiaison();
 
 	/// @brief Get the debug theme management object.
 	static UTBDebugThemeManager* GetThemeManager();

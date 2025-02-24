@@ -3,7 +3,6 @@
 #include "Debug/TBDebugServerLiaison.h"
 
 #include <Net/UnrealNetwork.h>
-#include <Net/Core/PushModel/PushModel.h>
 
 #include "Debug/TBDebugSubsystems.h"
 #include "Debug/Library/TBDebugLibrary.h"
@@ -11,10 +10,12 @@
 ATBDebugServerLiaison::ATBDebugServerLiaison()
 {
 	PrimaryActorTick.bCanEverTick = true;
-	PrimaryActorTick.bStartWithTickEnabled = false;
+	PrimaryActorTick.bStartWithTickEnabled = true;
 
 	bReplicates = true;
 	bAlwaysRelevant = true;
+	bOnlyRelevantToOwner = true;
+	
 	SetReplicatingMovement(false);
 }
 
@@ -26,20 +27,23 @@ float ATBDebugServerLiaison::GetServerFrameRate() const
 void ATBDebugServerLiaison::BeginPlay()
 {
 	Super::BeginPlay();
-	
+
+	// For auto proxies, we need to assign the server liaison directly since the subsystem has no replication.
 	if (GetLocalRole() != ROLE_Authority)
 	{
 		UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
-		if (!ensureMsgf(IsValid(DebugSubsystem), TEXT("Debug subsystem is null?! Cannot finish initialising the server liason actor!")))
+		if (!ensureMsgf(IsValid(DebugSubsystem), TEXT("Debug subsystem is null?! Cannot finish initialising the server liaison actor!")))
 		{
 			return;
 		}
 
-		DebugSubsystem->DebugServerLiaison = this;
-	}
-	else
-	{
-		SetActorTickEnabled(true);
+		APlayerController* const LocalController = FTBDebugLibrary::GetLocalPlayerController();
+		if (!ensureMsgf(IsValid(LocalController), TEXT("Local player controller is null?! Cannot store debug liaison locally!")))
+		{
+			return;
+		}
+		
+		DebugSubsystem->DebugServerLiaisons.Add(LocalController, this);
 	}
 }
 
@@ -47,17 +51,14 @@ void ATBDebugServerLiaison::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	CachedFrameRate = UTBDebugLibrary::GetCurrentFrameRate();
+	// Cache debug values
+	CachedFrameRate = FTBDebugLibrary::GetCurrentFrameRate();
 }
 
 void ATBDebugServerLiaison::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
-	//FDoRepLifetimeParams Params;
-	//Params.bIsPushBased = true;
-	//DOREPLIFETIME_WITH_PARAMS(ATBDebugServerLiaison, ServerStats, Params);
-	//MARK_PROPERTY_DIRTY_FROM_NAME(ATBDebugServerLiaison, ServerStats, this);
-
+	/// Mark properties for replication.
 	DOREPLIFETIME(ATBDebugServerLiaison, CachedFrameRate);
 }

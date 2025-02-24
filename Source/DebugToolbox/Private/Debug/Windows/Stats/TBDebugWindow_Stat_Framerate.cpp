@@ -37,7 +37,7 @@ void UTBDebugWindow_Stat_Framerate::OnWindowCreated()
 		FPSGraph->SetDrawAverageValues(true);
 
 		FPSGraph->AddPlot(FTBDebugPlot_Timeline("Client FPS", true));
-		if (!UTBDebugLibrary::IsStandalone())
+		if (!FTBDebugLibrary::IsStandalone())
 		{
 			FPSGraph->AddPlot(FTBDebugPlot_Timeline("Server FPS", true));
 		}
@@ -54,12 +54,12 @@ void UTBDebugWindow_Stat_Framerate::TickWindow()
 	{
 		if (FTBDebugPlot_Timeline* const ClientFPSPlot = FPSGraph->GetPlot<FTBDebugPlot_Timeline>("Client FPS"))
 		{
-			ClientFPSPlot->AddValue(UTBDebugLibrary::GetCurrentFrameRate());
+			ClientFPSPlot->AddValue(FTBDebugLibrary::GetCurrentFrameRate());
 		}
 
 		if (FTBDebugPlot_Timeline* const ServerFPSPlot = FPSGraph->GetPlot<FTBDebugPlot_Timeline>("Server FPS"))
 		{
-			const ATBDebugServerLiaison* const DebugServerLiaison = UTBDebugLibrary::GetDebugServerLiaison();
+			const ATBDebugServerLiaison* const DebugServerLiaison = FTBDebugLibrary::GetLocalDebugLiaison();
 			if (IsValid(DebugServerLiaison))
 			{
 				ServerFPSPlot->AddValue(DebugServerLiaison->GetServerFrameRate());

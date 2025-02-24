@@ -18,7 +18,7 @@ UTBDebugWindow_Client::UTBDebugWindow_Client()
 
 void UTBDebugWindow_Client::DrawWindowContents()
 {
-	APlayerController* const PlayerController = UTBDebugLibrary::GetLocalPlayerController();
+	APlayerController* const PlayerController = FTBDebugLibrary::GetLocalPlayerController();
 	if (!IsValid(PlayerController))
 	{
 		ImGui::Text("No player controller!");
@@ -45,7 +45,7 @@ void UTBDebugWindow_Client::DrawWindowContents()
 			ImGui::TableNextColumn();
 			ImGui::Text(TCHAR_TO_ANSI(*PlayerController->GetName()));
 			ImGui::SameLine();
-			UTBDebugWidgetLibrary::DrawViewActorButton(PlayerController);
+			FTBDebugWidgetLibrary::DrawViewActorButton(PlayerController);
 
 			ImGui::TableNextRowFirstColumn();
 
@@ -66,7 +66,7 @@ void UTBDebugWindow_Client::DrawWindowContents()
 			if (IsValid(ControlledPawn))
 			{
 				ImGui::SameLine();
-				UTBDebugWidgetLibrary::DrawViewActorButton(ControlledPawn);
+				FTBDebugWidgetLibrary::DrawViewActorButton(ControlledPawn);
 			}
 
 			ImGui::TableNextRowFirstColumn();
@@ -124,5 +124,5 @@ void UTBDebugWindow_Client::DrawWindowContents()
 
 bool UTBDebugWindow_Client::IsWindowEnabled() const
 {
-	return !UTBDebugLibrary::IsStandalone();
+	return !FTBDebugLibrary::IsStandalone();
 }

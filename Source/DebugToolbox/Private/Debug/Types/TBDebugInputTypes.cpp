@@ -14,7 +14,7 @@ const FString& FInputModeImGui::GetDebugDisplayName() const
 
 void FInputModeImGui::ApplyInputMode(FReply& SlateOperations, UGameViewportClient& GameViewportClient) const
 {
-	TSharedPtr<SWidget> ImGuiMainViewportWidget = UTBDebugLibrary::GetMainViewportWidget();
+	TSharedPtr<SWidget> ImGuiMainViewportWidget = FTBDebugLibrary::GetMainViewportWidget();
 	if (ImGuiMainViewportWidget.IsValid())
 	{
 		SlateOperations.SetUserFocus(ImGuiMainViewportWidget.ToSharedRef());
