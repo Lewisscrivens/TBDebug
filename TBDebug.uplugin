@@ -1,0 +1,36 @@
+﻿{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Debug Toolbox",
+	"Description": "A framework and set of debug utilities including a framework for creating tools via ImGui.",
+	"Category": "Other",
+	"CreatedBy": "Lewis Scrivens",
+	"CreatedByURL": "https://lewisscrivens.com/",
+	"DocsURL": "",
+	"MarketplaceURL": "",
+	"CanContainContent": true,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "TBDebug",
+			"Type": "Runtime",
+			"LoadingPhase": "PreDefault",
+			"TargetConfigurationDenyList":
+			[
+				"Shipping"
+			]
+		},
+		{
+			"Name": "ImGui",
+			"Type": "Runtime",
+			"LoadingPhase": "PreDefault",
+			"TargetConfigurationDenyList":
+			[
+				"Shipping"
+			]
+		}
+	]
+}

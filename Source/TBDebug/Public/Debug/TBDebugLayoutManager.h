@@ -1,0 +1,91 @@
+﻿// Copyright Lewis Scrivens. All Rights Reserved.
+
+#pragma once
+
+#include <UObject/Object.h>
+
+#include "TBDebugLayoutManager.generated.h"
+
+class UTBDebugWindow_Base;
+
+USTRUCT()
+struct FTBDebugLayoutConfig
+{
+	GENERATED_BODY()
+
+	FTBDebugLayoutConfig() = default;
+	FTBDebugLayoutConfig(const FString& LayoutName)
+		: Name(LayoutName)
+	{}
+	
+	FORCEINLINE bool operator==(FTBDebugLayoutConfig const& Other) const
+	{
+		return Name == Other.Name;
+	}
+
+	FORCEINLINE bool operator!=(FTBDebugLayoutConfig const& Other) const
+	{
+		return Name != Other.Name;
+	}
+	
+	// ImGui layout name.
+	UPROPERTY(config)
+	FString Name;
+
+	// ImGui layout config ini path.
+	UPROPERTY(config)
+	FString ConfigPath;
+	
+	// List of open windows mapped to the number that are open.
+	UPROPERTY(config)
+	TArray<TSubclassOf<UTBDebugWindow_Base>> OpenWindows;
+};
+
+UCLASS(Config = DebugToolbox)
+class TBDEBUG_API UTBDebugLayoutManager : public UObject
+{
+	GENERATED_BODY()
+
+public:
+
+	/// @brief Load config data and populate menu-bar with layout entries.
+	void Initialise();
+
+	/// @brief Update the layout ImGui elements for creating a new layout and prompts.
+	void UpdateLayout();
+
+	/// @brief Save the given layout configuration by name.
+	void SaveLayout(const FString& Name);
+
+	/// @brief Load the given layout configuration by name.
+	void LoadLayout(const FString& Name);
+
+	/// @brief Delete the given layout configuration by name.
+	void DeleteLayout(const FString& Name);
+
+	/// @brief Returns true if the layout name valid, false otherwise.
+	bool IsValidLayoutName(const FString& Name) const;
+
+	/// @brief Returns the layout config ini file path for the given layout by name.
+	FString GetLayoutConfigPath(const FString& Name) const;
+
+protected:
+
+	/// @brief Draw the custom layouts dropdown in the menu-bar.
+	void DrawCustomLayouts();
+	
+	/// @brief Load, validate and initialise config data.
+	void LoadValidateConfig();
+
+	UPROPERTY(Config)
+	TArray<FTBDebugLayoutConfig> LayoutData;
+
+private:
+
+	bool bNewLayoutOpen = false;
+	
+	FString LayoutToLoad = "";
+	FString ErrorMsg = "";
+
+	char NewLayoutName[256] = "";
+};
