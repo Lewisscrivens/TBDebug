@@ -41,10 +41,10 @@ public:
 	void DrawObjectList();
 
 	/// @brief Gather UObject references to select from the ObjectClassType.
-	virtual TArray<UObject*> GetObjectList() const;
+	TArray<UObject*> GetObjectList() const;
 
 	/// @brief Returns the object list sorted in alphabetical/numerical order.
-	virtual TArray<UObject*> GetSortedObjectList() const;
+	TArray<UObject*> GetSortedObjectList() const;
 	
 	/// @brief Set the class type this selector should list for its world context.
 	virtual void SetObjectClassType(const TSubclassOf<UObject>& InObjectClassType);

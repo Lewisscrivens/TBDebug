@@ -72,12 +72,6 @@ void UTBDebugWindow_Camera::OnWindowCreated()
 
 void UTBDebugWindow_Camera::DrawMenuBar()
 {
-	ImGui::PushID(GetUniqueID());
-	ON_SCOPE_EXIT
-	{
-		ImGui::PopID();
-	};
-
 	if (!ensureMsgf(IsValid(SceneCaptureComponent), TEXT("No scene component?! Cannot draw camera window!")))
 	{
 		return;

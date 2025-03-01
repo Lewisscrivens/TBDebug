@@ -7,6 +7,8 @@
 #include <imgui.h>
 #include <Fonts/FontAwesomeHelpers.h>
 
+#include "Debug/Library/TBDebugDrawLibrary.h"
+#include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Library/TBDebugWidgetLibrary.h"
 
 UTBDebugWindow_Outliner::UTBDebugWindow_Outliner()
@@ -119,14 +121,14 @@ void UTBDebugWindow_Outliner::DrawWindowContents()
 			ImGui::TextUnformatted(TCHAR_TO_ANSI(*OutlinerEntry.ItemName));
 			if (bDrawHovered && ImGui::IsItemHovered())
 			{
-				FTBDebugWidgetLibrary::DrawActorWorldSpaceBox(OutlinerEntry.ActorWeak.Get(), FColor::Red);
+				FTBDebugDrawLibrary::DrawActor(GetWorld(), OutlinerEntry.ActorWeak.Get(), { .Thickness = 3.0f });
 			}
 
-			if (ImGui::BeginPopupContextItem("##OutlinerContextMenu"))
+			if (ImGui::BeginPopupContextItem())
 			{
 				if (ImGui::Selectable("View"))
 				{
-					FTBDebugWidgetLibrary::OpenActorInWindow(OutlinerEntry.ActorWeak.Get());
+					FTBDebugLibrary::OpenActorWindow(OutlinerEntry.ActorWeak.Get());
 				}
 
 				if (ImGui::Selectable("Remove"))

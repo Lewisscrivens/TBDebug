@@ -220,7 +220,7 @@ void UTBDebugLayoutManager::DrawCustomLayouts()
 		}
 
 		ImGui::PushID(TCHAR_TO_ANSI(*LayoutConfig.Name));
-		if (ImGui::BeginPopupContextItem("##CustomLayoutContextMenu"))
+		if (ImGui::BeginPopupContextItem())
 		{
 			if (ImGui::Selectable("Delete"))
 			{

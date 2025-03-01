@@ -104,6 +104,8 @@ void UTBDebugThemeManager::ApplyTheme(const FString& ThemeName)
 	ThemeChangedEvent.Broadcast();
 }
 
+// TODO: Add way to register custom default themes here from elsewhere...
+
 void UTBDebugThemeManager::ApplyUnrealTheme()
 {
 	ImGuiStyle& ImGuiStyle = ImGui::GetStyle();
@@ -163,20 +165,20 @@ void UTBDebugThemeManager::ApplyUnrealTheme()
 	ImGuiStyle.Colors[ImGuiCol_Button] = ImVec4(0.43f, 0.43f, 0.43f, 0.40f);
 	ImGuiStyle.Colors[ImGuiCol_ButtonHovered] = ImVec4(0.45f, 0.46f, 0.46f, 1.0f);
 	ImGuiStyle.Colors[ImGuiCol_ButtonActive] = ImVec4(0.41f, 0.41f, 0.41f, 1.0f);
-	ImGuiStyle.Colors[ImGuiCol_Header] = ImVec4(0.69f, 0.69f, 0.69f, 0.31f);
-	ImGuiStyle.Colors[ImGuiCol_HeaderHovered] = ImVec4(0.69f, 0.69f, 0.69f, 0.8f);
-	ImGuiStyle.Colors[ImGuiCol_HeaderActive] = ImVec4(0.47f, 0.49f, 0.51f, 1.0f);
+	ImGuiStyle.Colors[ImGuiCol_Header] = ImVec4(0.22f, 0.22f, 0.22f, 1.0f);
+	ImGuiStyle.Colors[ImGuiCol_HeaderHovered] = ImVec4(0.32f, 0.32f, 0.32f, 1.0f);
+	ImGuiStyle.Colors[ImGuiCol_HeaderActive] = ImVec4(0.28f, 0.28f, 0.28f, 1.0f);
 	ImGuiStyle.Colors[ImGuiCol_Separator] = ImVec4(0.42f, 0.42f, 0.49f, 0.5f);
 	ImGuiStyle.Colors[ImGuiCol_SeparatorHovered] = ImVec4(0.71f, 0.71f, 0.71f, 0.77f);
 	ImGuiStyle.Colors[ImGuiCol_SeparatorActive] = ImVec4(0.5f, 0.5f, 0.5f, 1.0f);
 	ImGuiStyle.Colors[ImGuiCol_ResizeGrip] = ImVec4(0.9f, 0.9f, 0.9f, 0.25f);
 	ImGuiStyle.Colors[ImGuiCol_ResizeGripHovered] = ImVec4(0.8f, 0.8f, 0.8f, 0.67f);
 	ImGuiStyle.Colors[ImGuiCol_ResizeGripActive] = ImVec4(0.45f, 0.45f, 0.45f, 0.9f);
-	ImGuiStyle.Colors[ImGuiCol_Tab] = ImVec4(0.39f, 0.39f, 0.39f, 0.86f);
-	ImGuiStyle.Colors[ImGuiCol_TabHovered] = ImVec4(0.25f, 0.58f, 0.97f, 0.8f);
-	ImGuiStyle.Colors[ImGuiCol_TabSelected] = ImVec4(0.1f, 0.4f, 0.67f, 1.0f);
-	ImGuiStyle.Colors[ImGuiCol_TabDimmed] = ImVec4(0.07f, 0.1f, 0.14f, 0.97f);
-	ImGuiStyle.Colors[ImGuiCol_TabDimmedSelected] = ImVec4(0.13f, 0.25f, 0.42f, 1.0f);
+	ImGuiStyle.Colors[ImGuiCol_Tab] = ImVec4(0.69f, 0.69f, 0.69f, 0.31f);
+	ImGuiStyle.Colors[ImGuiCol_TabHovered] = ImVec4(0.69f, 0.69f, 0.69f, 0.8f);
+	ImGuiStyle.Colors[ImGuiCol_TabSelected] = ImVec4(0.47f, 0.49f, 0.51f, 1.0f);
+	ImGuiStyle.Colors[ImGuiCol_TabDimmed] = ImVec4(0.47f, 0.49f, 0.51f, 0.25f);
+	ImGuiStyle.Colors[ImGuiCol_TabDimmedSelected] = ImVec4(0.47f, 0.49f, 0.51f, 0.67f);
 	ImGuiStyle.Colors[ImGuiCol_PlotLines] = ImVec4(0.6f, 0.6f, 0.6f, 1.0f);
 	ImGuiStyle.Colors[ImGuiCol_PlotLinesHovered] = ImVec4(1.0f, 0.42f, 0.34f, 1.0f);
 	ImGuiStyle.Colors[ImGuiCol_PlotHistogram] = ImVec4(0.7f, 0.6f, 0.14f, 1.0f);

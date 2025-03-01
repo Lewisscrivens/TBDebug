@@ -9,12 +9,12 @@ struct TBDEBUG_API FTBSearchDropDownItem
 	FTBSearchDropDownItem() = delete;
 	FTBSearchDropDownItem(const FString& InName, const int32 InItemIdx, const TOptional<FString> InTooltip = {})
 		: Name(InName)
-		, ItemIdx(InItemIdx)
+		, Index(InItemIdx)
 		, Tooltip(InTooltip)
 	{}
 	
-	FString Name = "";
-	int32 ItemIdx = -1;
+	FString Name;
+	int32 Index = INDEX_NONE;
 	TOptional<FString> Tooltip = TOptional<FString>();
 };
 
@@ -58,11 +58,13 @@ struct TBDEBUG_API FTBSearchBoxResult
 	
 	explicit FORCEINLINE operator bool() const
 	{
-		return bTextCommited || PressedIndex.IsSet();
+		return bTextCommited || PressedIndex != INDEX_NONE;
 	}
 	
+	bool HasPressedIndex() const;
+	
 	bool bTextCommited = false;
-	TOptional<int32> PressedIndex = {};
+	int32 PressedIndex = INDEX_NONE;
 };
 
 /// @brief Search bar helper for unreal to ImGui.

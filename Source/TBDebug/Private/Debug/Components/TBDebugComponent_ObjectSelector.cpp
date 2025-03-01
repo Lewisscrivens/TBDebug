@@ -4,6 +4,7 @@
 
 #include <imgui.h>
 
+#include "Debug/Library/TBDebugDrawLibrary.h"
 #include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Library/TBDebugWidgetLibrary.h"
 
@@ -49,50 +50,7 @@ TArray<UObject*> UTBDebugComponent_ObjectSelector::GetObjectList() const
 		return {};
 	}
 
-	const UWorld* const WorldContext = FTBDebugLibrary::GetWorld();
-	if (!IsValid(WorldContext))
-	{
-		return {};
-	}
-	
-	TArray<UObject*> ObjectList = {};
-	for (TObjectIterator<UObject> It; It; ++It)
-	{
-		UObject* const Object = *It;
-		if (!IsValid(Object) || !Object->IsA(ObjectClassType) || Object->GetClass()->HasAnyClassFlags(CLASS_Abstract))
-		{
-			continue;
-		}
-
-		const UWorld* const CurrentWorld = Object->GetWorld();
-		if (!IsValid(CurrentWorld))
-		{
-			continue;
-		}
-		
-		if (bShowServerObjects ? CurrentWorld->GetNetMode() != NM_DedicatedServer && CurrentWorld != WorldContext : CurrentWorld != WorldContext)
-		{
-			continue;
-		}
-
-#if WITH_EDITOR
-		if (CurrentWorld->WorldType != EWorldType::Game && CurrentWorld->WorldType != EWorldType::PIE)
-#else
-		if (CurrentWorld->WorldType != EWorldType::Game)
-#endif
-		{
-			continue;
-		}
-		
-		if (ObjectList.Contains(Object))
-		{
-			continue;
-		}
-		
-		ObjectList.Add(Object);
-	}
-
-	return ObjectList;
+	return FTBDebugLibrary::GetObjectList(bShowServerObjects, ObjectClassType);
 }
 
 TArray<UObject*> UTBDebugComponent_ObjectSelector::GetSortedObjectList() const
@@ -225,5 +183,8 @@ void UTBDebugComponent_ObjectSelector::TryDrawObjectsBounds(UObject* Object, con
 		FoundActor = IsActorComponent->GetOwner();
 	}
 
-	FTBDebugWidgetLibrary::DrawActorWorldSpaceBox(FoundActor, Color);
+	if (IsValid(FoundActor))
+	{
+		FTBDebugDrawLibrary::DrawActor(FoundActor->GetWorld(), FoundActor, { .Color = Color, .Thickness = 3.0f });
+	}
 }

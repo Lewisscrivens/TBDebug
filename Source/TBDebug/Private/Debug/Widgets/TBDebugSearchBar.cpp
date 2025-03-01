@@ -9,6 +9,11 @@ bool FTBSearchBoxDropDownParams::IsDropDownActive() const
 	return !DropDownItems.IsEmpty();
 }
 
+bool FTBSearchBoxResult::HasPressedIndex() const
+{
+	return PressedIndex > INDEX_NONE;
+}
+
 bool FTBDebugSearchBar::IsSearchActive() const
 {
 	return !FText::FromString(SearchFilter).IsEmptyOrWhitespace();
@@ -82,7 +87,7 @@ FTBSearchBoxResult FTBDebugSearchBar::Draw(const FTBSearchBoxDropDownParams& Dro
 			if (FilteredDropDownItems.IsValidIndex(SelectedIndex))
 			{
 				OnSelection();
-				return FilteredDropDownItems[SelectedIndex].ItemIdx;
+				return FilteredDropDownItems[SelectedIndex].Index;
 			}
 		}
 
@@ -105,7 +110,7 @@ FTBSearchBoxResult FTBDebugSearchBar::Draw(const FTBSearchBoxDropDownParams& Dro
 			if (ImGui::Selectable(TCHAR_TO_ANSI(*Item.Name), false, bItemNavSelected ? ImGuiSelectableFlags_Highlight : 0))
 			{
 				OnSelection();
-				return Item.ItemIdx;
+				return Item.Index;
 			}
 
 			if (ImGui::IsItemHovered())

@@ -36,6 +36,9 @@ struct FTBDebugWindowSettings
 	/// Opacity of the window.
 	TOptional<float> WindowBackgroundAlpha = TOptional<float>();
 
+	/// Should the window be automatically added to the menu bar on startup?
+	bool bRegisterInMenuBar = true;
+	
 	/// Can the window render a menu bar?
 	bool bEnableMenuBar = false;
 
@@ -50,7 +53,7 @@ class TBDEBUG_API UTBDebugWindow_Base : public UObject
 
 public:
 
-	void Initialise(float InstanceID, const TOptional<FTBDebugWindowSettings> WindowParams = {});
+	void Initialise(int32 InstanceID, const TOptional<FTBDebugWindowSettings> WindowParams = {});
 	
 	/// @brief Ran when the window is first created.
 	virtual void OnWindowCreated() {}
@@ -99,16 +102,18 @@ public:
 	
 	/// @breif Get the windows unique name ID assigned to the ImGui window.
 	FString GetWindowID() const;
-	
+
 protected:
 	
 	/// List of debug components registered to this window.
 	TArray<UTBDebugComponent_Base*> DebugComponents;
 	
-	FString WindowID = "None";
-	
 	FTBDebugWindowSettings WindowSettings = {};
 	
 	bool bWindowOpen = true;
 	bool bWantsFocus = false;
+
+private:
+
+	int32 WindowID = INDEX_NONE;
 };

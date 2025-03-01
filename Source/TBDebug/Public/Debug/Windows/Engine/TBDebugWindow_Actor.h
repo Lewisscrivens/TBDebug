@@ -27,7 +27,7 @@ public:
 	/// End UTBDebugWindow Override
 
 	/// @brief Sets the selected actor and updates the viewport to render that actor.
-	void SetActorSelection(AActor* SelectedActor);
+	void SetActorSelection(AActor* SelectedActor, bool bReadOnly = false);
 
 	/// @brief Clears the actor selection view.
 	void ClearActorSelection();
@@ -41,4 +41,6 @@ protected:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UTBDebugComponent_ActorSelector> ActorSelector = nullptr;
+
+	bool bReadActorOnly = false;
 };

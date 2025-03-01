@@ -7,6 +7,7 @@
 #include <Engine/OverlapResult.h>
 #include <Components/PrimitiveComponent.h>
 #include <Components/SkeletalMeshComponent.h>
+#include <Components/BoxComponent.h>
 
 #include <BodySetupCore.h>
 #include <PhysicsEngine/SkeletalBodySetup.h>
@@ -398,6 +399,20 @@ void FTBDebugDrawLibrary::DrawOverlaps(const UWorld* World, const TArray<FOverla
 	{
 		DrawPrimitiveComponent(World, Result.GetComponent(), DebugDrawParams);
 	}
+#endif
+}
+
+void FTBDebugDrawLibrary::DrawActor(const UWorld* World, const AActor* Actor, const FTBDebugDrawParams& DebugDrawParams)
+{
+#if ENABLE_DRAW_DEBUG
+	if (!IsValid(Actor))
+	{
+		return;
+	}
+	
+	FVector Origin, BoxExtent;
+	Actor->GetActorBounds(true, Origin, BoxExtent);
+	DrawWireBox(World, Origin, BoxExtent, Actor->GetActorQuat(), DebugDrawParams);
 #endif
 }
 
@@ -878,11 +893,11 @@ void FTBDebugDrawLibrary::GetPrimitiveCollisionShape(const UPrimitiveComponent* 
 	OutLocation = PrimitiveComponent->GetComponentLocation();
 	OutCollisionShape = PrimitiveComponent->GetCollisionShape();
 	
-	if (OutCollisionShape.IsBox())
+	if (OutCollisionShape.IsBox() && !PrimitiveComponent->IsA(UBoxComponent::StaticClass()))
 	{
 		FBoxSphereBounds LocalBounds = PrimitiveComponent->GetLocalBounds();
 
-		// NOTE: This only really applies for boxes.
+		// NOTE: This only really applies for the default primitive components GetCollisionShape implementation.
 		
 		// If we are a box we want the actual shape of the box collision with rotation applied.
 		// Epic by default just does it without taking the components rotation into account.
@@ -1089,6 +1104,16 @@ void UTBDebugDrawBlueprintLibrary::DrawPrimitiveComponent(const UObject* WorldCo
 	if (const UWorld* const World = GetValid(WorldContextObject->GetWorld()))
 	{
 		FTBDebugDrawLibrary::DrawPrimitiveComponent(World, PrimitiveComponent, DebugDrawParams);
+	}
+#endif
+}
+
+void UTBDebugDrawBlueprintLibrary::DrawActor(const UObject* WorldContextObject, const AActor* Actor, const FTBDebugDrawParams DebugDrawParams)
+{
+#if ENABLE_DRAW_DEBUG
+	if (const UWorld* const World = GetValid(WorldContextObject->GetWorld()))
+	{
+		FTBDebugDrawLibrary::DrawActor(World, Actor, DebugDrawParams);
 	}
 #endif
 }

@@ -64,12 +64,6 @@ void UTBDebugWindow_Rendering::DrawWindowContents()
 
 void UTBDebugWindow_Rendering::DrawScalabilityTab()
 {
-	ImGui::PushID("UTBDebugWindow_Rendering::DrawScalabilitySettings");
-	ON_SCOPE_EXIT
-	{
-		ImGui::PopID();
-	};
-	
 	Scalability::FQualityLevels ScalabilityQuality = Scalability::GetQualityLevels();
 	bool bHasChanged = false;
 	

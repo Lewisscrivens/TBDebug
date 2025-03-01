@@ -53,18 +53,16 @@ void UTBDebugWindow_ImGui_Metric::DrawWindow()
 	ImGui::ShowMetricsWindow(&bWindowOpen);
 }
 
-/* DISABLED after creation of the UTBDebugWindow_Theme
-
-UTBDebugWindow_ImGui_StyleEditor::UTBDebugWindow_ImGui_StyleEditor()
-{
-	WindowSettings.WindowTitle = "ImGui Style Editor";
-	WindowSettings.WindowMenuTitle = "Style Editor";
-	WindowSettings.WindowCategory = "File.ImGui";
-}
-
-void UTBDebugWindow_ImGui_StyleEditor::DrawWindowContents()
-{
-	ImGui::ShowStyleEditor();
-}
-
-*/
+//  DISABLED after creation of the UTBDebugWindow_Theme
+// 
+// 	UTBDebugWindow_ImGui_StyleEditor::UTBDebugWindow_ImGui_StyleEditor()
+// 	{
+// 		WindowSettings.WindowTitle = "ImGui Style Editor";
+// 		WindowSettings.WindowMenuTitle = "Style Editor";
+// 		WindowSettings.WindowCategory = "File.ImGui";
+// 	}
+// 	
+// 	void UTBDebugWindow_ImGui_StyleEditor::DrawWindowContents()
+// 	{
+// 		ImGui::ShowStyleEditor();
+// 	}

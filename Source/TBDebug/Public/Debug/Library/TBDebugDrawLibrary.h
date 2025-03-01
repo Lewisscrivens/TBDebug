@@ -402,6 +402,13 @@ public:
 	/// @param DebugDrawParams Collection of parameters like line color, optional text etc.
 	/// @note Context string will be drawn at the centre of the overlapped components collision shape for each overlap result.
 	static void DrawOverlaps(const UWorld* World, const TArray<FOverlapResult>& OverlapResults, const FTBDebugDrawParams& DebugDrawParams = FTBDebugDrawParams());
+
+	/// @brief Draw an actors bounds.
+	/// @param World Which world to draw the shape in.
+	/// @param Actor The actor to draw the bounds for.
+	/// @param DebugDrawParams Collection of parameters like line color, optional text etc.
+	/// @note Context string will be drawn at the centre of the actor.
+	static void DrawActor(const UWorld* World, const AActor* Actor, const FTBDebugDrawParams& DebugDrawParams = FTBDebugDrawParams());
 	
 	/// @brief Draw a shape that best represents the given primitive component.
 	/// @param World Which world to draw the shape in.
@@ -525,6 +532,10 @@ public:
 	/// @param DebugDrawParams Collection of parameters like line color, optional text etc.
 	static void DrawText(const UWorld* World, const FVector& Location, const FString& Text, const FColor& Color = FColor::Red, float LifeTime = 0.0f, float Size = 1.0f, bool bShadow = true);
 
+	/// @brief Returns location and collision shape for a given primitive component.
+	/// @note It adjusts location and collision shape for a box on a primitive component so it's rotation is correct.
+	static void GetPrimitiveCollisionShape(const UPrimitiveComponent* PrimitiveComponent, FVector& OutLocation, FCollisionShape& OutCollisionShape);
+	
 #if ENABLE_VISUAL_LOG
 	/// @brief Add a visual log entry as a debug line trace.
 	template <typename FmtType, typename... Types>
@@ -559,12 +570,6 @@ public:
 	template <typename FmtType, typename... Types>
 	static void VLogDistance(const UObject* LogOwner, const FTBVisualLogCategory& Category, const ELogVerbosity::Type Verbosity, const FVector& Start, const FVector& End, const FColor& Color, const FmtType& Fmt, Types... Args);
 #endif
-
-private:
-
-	/// @brief Returns location and collision shape for a given primitive component.
-	/// @note It adjusts location and collision shape for a box on a primitive component so it's rotation is correct.
-	static void GetPrimitiveCollisionShape(const UPrimitiveComponent* PrimitiveComponent, FVector& OutLocation, FCollisionShape& OutCollisionShape);
 };
 
 #if ENABLE_VISUAL_LOG
@@ -989,6 +994,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Toolbox|Draw", meta=(WorldContext="WorldContextObject", DevelopmentOnly))
 	static void DrawPrimitiveComponent(const UObject* WorldContextObject, const UPrimitiveComponent* PrimitiveComponent, const FTBDebugDrawParams DebugDrawParams = FTBDebugDrawParams());
 
+	/// @brief Draw the bounds for the given actor.
+	/// @param WorldContextObject Context object in the same world we wish to draw in.
+	/// @param Actor The actor to draw the bounds for.
+	/// @param DebugDrawParams Collection of parameters like line color, optional text etc.
+	/// @note Context string will be drawn at the centre of the actor.
+	UFUNCTION(BlueprintCallable, Category = "Toolbox|Draw", meta=(WorldContext="WorldContextObject", DevelopmentOnly))
+	static void DrawActor(const UObject* WorldContextObject, const AActor* Actor, const FTBDebugDrawParams DebugDrawParams = FTBDebugDrawParams());
+	
 	/// @brief Draw a skeletal mesh components bones and collision bodies in its current pose.
 	/// @param WorldContextObject Context object in the same world we wish to draw in.
 	/// @param SkeletalMeshComponent The skeletal mesh component to draw the collision shapes for.

@@ -8,6 +8,7 @@
 #include <ImGuiContext.h>
 
 #include "Debug/TBDebugSubsystems.h"
+#include "Debug/Library/TBDebugDrawLibrary.h"
 #include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Library/TBDebugWidgetLibrary.h"
 
@@ -49,7 +50,7 @@ void UTBDebugComponent_ActorSelector::Tick()
 		return;
 	}
 	
-	FTBDebugWidgetLibrary::DrawActorWorldSpaceBox(GetSelectedActor(), FColor::Blue);
+	FTBDebugDrawLibrary::DrawActor(CurrentWorld, GetSelectedActor(), { .Color = FColor::Blue, .Thickness = 3.0f });
 	FTBDebugWidgetLibrary::DrawScreenSpaceText("Selection Mode Active. [LMB] Select [RMB] Cancel", EImGuiPosition::TopMiddle);
 	
 	FVector MouseWorldLocation;
@@ -86,7 +87,8 @@ void UTBDebugComponent_ActorSelector::Tick()
 
 	if (IsValid(FoundActor))
 	{
-		FTBDebugWidgetLibrary::DrawActorWorldSpaceBox(FoundActor);
+		FTBDebugDrawLibrary::DrawActor(FoundActor->GetWorld(), FoundActor, { .Thickness = 3.0f });
+
 		if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
 		{
 			SetSelectedObject(FoundActor);

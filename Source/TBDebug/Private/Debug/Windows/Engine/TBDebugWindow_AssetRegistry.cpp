@@ -43,12 +43,6 @@ void UTBDebugWindow_AssetRegistry::DrawMenuBar()
 
 void UTBDebugWindow_AssetRegistry::DrawWindowContents()
 {
-	ImGui::PushID(GetUniqueID());
-	ON_SCOPE_EXIT
-	{
-		ImGui::PopID();
-	};
-	
 	SearchString = SearchFilter.ToString();
 	bSearchFilterActive = SearchFilter.IsSearchActive();
 

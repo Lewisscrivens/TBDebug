@@ -8,6 +8,7 @@ class UPlayerInput;
 class ULocalPlayer;
 class UGameInstance;
 class APlayerController;
+class UFunction;
 
 class ATBDebugServerLiaison;
 class UTBDebugThemeManager;
@@ -17,6 +18,20 @@ class UTBDebugMenuBar;
 
 struct FGameplayTag;
 struct FGameplayTagContainer;
+
+enum class ETBNameContextLevel
+{
+	Minimal,	// Show object name
+	Partial,	// Show object name with owner in brackets.
+	Full		// Show object name at the end of its relative object path.
+};
+
+enum class ETBObjectFilter
+{
+	All,		// Show objects in any valid game world.
+	ClientOnly,	// Show objects only in the client world.
+	ServerOnly	// Show object only in the server world.
+};
 
 class TBDEBUG_API FTBDebugLibrary
 {
@@ -75,7 +90,8 @@ public:
 	static void FlushPlayerInput();
 	
 	/// @breif Returns name of object with its net and owners context.
-	/// @param bWithOwnerContext, Should also include owners/outers name.
+	/// @param ContextLevel, Options for showing name under package path etc.
+	/// See ETBNameContextLevel definition.
 	///
 	/// In editor there is extra info when running under a single process.
 	/// @note Editor example: [S][Auth] SomeObjectsName (SomeOwner)
@@ -85,7 +101,7 @@ public:
 	///	This denotes an object that exists locally with the local role simulated proxy.
 	/// 
 	/// @note In standalone worlds it will just return the objects name.
-	static FString GetObjectNameWithContext(const UObject* Object, bool bWithOwnerContext = true);
+	static FString GetObjectNameWithContext(const UObject* Object, ETBNameContextLevel ContextLevel = ETBNameContextLevel::Partial);
 
 	/// @brief Sorts an object list sorted in alphabetical/numerical order.
 	static void SortObjectList(TArray<UObject*>& ObjectList);
@@ -107,4 +123,24 @@ public:
 
 	/// @brief Returns true if the given ECollisionChannel is implemented. False if not.
 	static bool IsCollisionChannelValid(const ECollisionChannel Channel);
+
+	/// @brief Returns a function full string including parameters.
+	static FString GetFunctionString(const UFunction* InFunction);
+
+	/// @brief Return a list of objects in the current play world.
+	/// @param bIncludeServer, When in PIE, choose to also list the objects from the server if running under one process.
+	/// @param ClassType, When in PIE, choose to also list the objects from the server if running under one process.
+	static TArray<UObject*> GetObjectList(bool bIncludeServer = false, const TSubclassOf<UObject> ClassType = UObject::StaticClass());
+
+	/// @brief Open the Actor debug window for a given actor.
+	static void OpenActorWindow(AActor* Actor, bool bReadOnly = false);
+	
+	/// @brief Open the Object debug window for a given object.
+	static void OpenObjectWindow(UObject* Object, bool bReadOnly = false);
+
+	/// @brief Open the Function debug window for a given object.
+	static void OpenFunctionWindow(UObject* Owner, UFunction* Function);
+	
+	/// @brief Open Asset Registry debug window for the given AssetData.
+	static void OpenAssetInWindow(const FAssetData& AssetData);
 };

@@ -33,6 +33,12 @@ namespace ImGui
 	/// @brief Converts Unreal FKey type to ImGuiMouseButton_ type.
 	IMGUI_API ImGuiMouseButton_ ToImGuiMouseButton(const FKey& Key);
 
+	/// @brief Converts ImGuiKey type to Unreal FKey type.
+	IMGUI_API FKey ToUnrealFKey(const ImGuiKey Key);
+
+	/// @brief Converts ImGuiMouseButton_ type to Unreal FKey type.
+	IMGUI_API FKey ToUnrealFKey_Mouse(const ImGuiMouseButton_ Key);
+
 	/// @brief Draws text similar to ImGui::Text that can be selected and copied.
 	IMGUI_API void TextSelectable(const char* InText);
 
@@ -91,6 +97,18 @@ namespace ImGui
 
 	/// @brief Load the current ImGui ini Settings to the default ConfigDir for the current context.
 	IMGUI_API void LoadIniSettings();
+
+	/// @brief Draw an optional box that can set an input key.
+	IMGUI_API bool InputKey(FKey& OutKey);
+
+	/// @brief Returns the latest pressed or released ImGui input key yet to be processed.
+	IMGUI_API ImGuiKey LatestInputKey(bool bPressed = true);
+
+	/// @brief Returns the latest pressed or released ImGui input mouse button yet to be processed.
+	IMGUI_API ImGuiMouseButton_ LatestInputMouseButton(bool bPressed = true);
+
+	/// @brief Returns the latest pressed or released unreal input key yet to be processed.
+	IMGUI_API FKey LatestUnrealInputKey(bool bPressed = true);
 	
 	/// @brief Copies ImGui array to UE array.
 	template<typename SrcType, typename DstType UE_REQUIRES(std::is_constructible_v<DstType, SrcType>)>

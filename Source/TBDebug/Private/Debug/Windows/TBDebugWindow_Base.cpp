@@ -7,10 +7,10 @@
 #include "Debug/TBDebugWindowManager.h"
 #include "Debug/Components/TBDebugComponent_Base.h"
 
-void UTBDebugWindow_Base::Initialise(float InstanceID, const TOptional<FTBDebugWindowSettings> WindowParams)
+void UTBDebugWindow_Base::Initialise(int32 InstanceID, const TOptional<FTBDebugWindowSettings> WindowParams)
 {
-	WindowID = WindowSettings.WindowTitle + "##" + FString::FromInt(InstanceID);
-
+	WindowID = InstanceID;
+	
 	if (WindowParams.IsSet())
 	{
 		WindowSettings = WindowParams.GetValue();
@@ -72,7 +72,7 @@ void UTBDebugWindow_Base::DrawWindow()
 		bWantsFocus = false;
 	}
 	
-	if (ImGui::Begin(TCHAR_TO_ANSI(*WindowID), &bWindowOpen, WindowFlags))
+	if (ImGui::Begin(TCHAR_TO_ANSI(*GetWindowID()), &bWindowOpen, WindowFlags))
 	{
 		if (WindowSettings.bEnableMenuBar)
 		{
@@ -159,5 +159,5 @@ void UTBDebugWindow_Base::CloseWindow()
 
 FString UTBDebugWindow_Base::GetWindowID() const
 {
-	return WindowID;
+	return WindowSettings.WindowTitle + "##" + FString::FromInt(WindowID);
 }

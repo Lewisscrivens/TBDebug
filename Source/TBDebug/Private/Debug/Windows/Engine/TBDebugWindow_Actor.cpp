@@ -39,20 +39,24 @@ void UTBDebugWindow_Actor::DrawWindowContents()
 	FTBDebugWidgetLibrary::DrawActorHierarchyPanel(Actor, SelectedComponent);
 	if (IsValid(SelectedComponent))
 	{
-		FTBDebugWidgetLibrary::DrawComponentDetailsPanel(SelectedComponent, SearchFilter);
+		FTBDebugWidgetLibrary::DrawComponentDetailsPanel(SelectedComponent, SearchFilter, bReadActorOnly);
 	}
 	else
 	{
-		FTBDebugWidgetLibrary::DrawActorDetailsPanel(Actor, SearchFilter);
+		FTBDebugWidgetLibrary::DrawActorDetailsPanel(Actor, SearchFilter, bReadActorOnly);
 	}
 }
 
-void UTBDebugWindow_Actor::SetActorSelection(AActor* SelectedActor)
+void UTBDebugWindow_Actor::SetActorSelection(AActor* SelectedActor, bool bReadOnly)
 {
 	if (IsValid(ActorSelector))
 	{
 		ActorSelector->SetSelectedObject(SelectedActor);
+		bReadActorOnly = bReadOnly;
+		return;
 	}
+
+	ClearActorSelection();
 }
 
 void UTBDebugWindow_Actor::ClearActorSelection()

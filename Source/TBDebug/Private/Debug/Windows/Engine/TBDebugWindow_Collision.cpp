@@ -64,12 +64,6 @@ void UTBDebugWindow_Collision::OnWindowCreated()
 
 void UTBDebugWindow_Collision::DrawMenuBar()
 {
-	ImGui::PushID(GetUniqueID());
-	ON_SCOPE_EXIT
-	{
-		ImGui::PopID();
-	};
-	
 	// Query options.
 	if (ImGui::BeginMenu("Query"))
 	{
@@ -172,12 +166,6 @@ void UTBDebugWindow_Collision::DrawMenuBar()
 
 void UTBDebugWindow_Collision::DrawWindowContents()
 {
-	ImGui::PushID(GetUniqueID());
-	ON_SCOPE_EXIT
-	{
-		ImGui::PopID();
-	};
-
 	if (ImGui::BeginTabBar("##CollisionTabs"))
 	{
 		if (ImGui::BeginTabItem("Channels"))

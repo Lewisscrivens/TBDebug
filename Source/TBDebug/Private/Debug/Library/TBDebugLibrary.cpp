@@ -18,6 +18,11 @@
 #include <ImGuiContext.h>
 
 #include "Debug/TBDebugSubsystems.h"
+#include "Debug/TBDebugWindowManager.h"
+#include "Debug/Windows/Core/TBDebugWindow_Function.h"
+#include "Debug/Windows/Core/TBDebugWindow_Object.h"
+#include "Debug/Windows/Engine/TBDebugWindow_Actor.h"
+#include "Debug/Windows/Engine/TBDebugWindow_AssetRegistry.h"
 
 UGameInstance* FTBDebugLibrary::GetGameInstance()
 {
@@ -215,7 +220,7 @@ void FTBDebugLibrary::FlushPlayerInput()
 	}
 }
 
-FString FTBDebugLibrary::GetObjectNameWithContext(const UObject* Object, bool bWithOwnerContext)
+FString FTBDebugLibrary::GetObjectNameWithContext(const UObject* Object, ETBNameContextLevel ContextLevel)
 {
 	if (!IsValid(Object) || IsStandalone())
 	{
@@ -286,13 +291,22 @@ FString FTBDebugLibrary::GetObjectNameWithContext(const UObject* Object, bool bW
 	}
 	
 	const FString ObjectName = GetNameSafe(Object);
-	if (bWithOwnerContext)
+	switch (ContextLevel)
 	{
-		const FString OwnerName = GetNameSafe(Object->GetOuter());
-		if (OwnerName != ObjectName && OwnerName != "None")
+		case ETBNameContextLevel::Partial:
 		{
-			return PrefixName + ObjectName + " (" + OwnerName + ")"; 
+			const FString OwnerName = GetNameSafe(Object->GetOuter());
+			if (OwnerName != ObjectName && OwnerName != "None")
+			{
+				return PrefixName + ObjectName + " (" + OwnerName + ")"; 
+			}
 		}
+		break;
+		case ETBNameContextLevel::Full:
+		{
+			return PrefixName + Object->GetPathName(Object->GetWorld());
+		}
+		default: break;
 	}
 	
 	return PrefixName + ObjectName;
@@ -439,4 +453,195 @@ bool FTBDebugLibrary::IsCollisionChannelValid(const ECollisionChannel Channel)
 	}
 
 	return bIsValidChannel;
+}
+
+FString FTBDebugLibrary::GetFunctionString(const UFunction* InFunction)
+{
+	const FString FunctionName = InFunction->GetName();
+
+	FStringBuilderBase ParametersString;
+	FString ReturnString = "void";
+	
+	for (TFieldIterator<FProperty> PropIt(InFunction); PropIt && (PropIt->PropertyFlags & CPF_Parm); ++PropIt)
+	{
+		FProperty* FunctionProperty = *PropIt;
+		if (!FunctionProperty)
+		{
+			continue;
+		}
+
+		if ((FunctionProperty->PropertyFlags & CPF_ReturnParm) != 0)
+		{
+			ReturnString = FunctionProperty->GetCPPType();
+			continue;
+		}
+
+		if (ParametersString.Len() > 0)
+		{
+			ParametersString.Append(TEXT(", "));
+		}
+
+		if ((FunctionProperty->PropertyFlags & CPF_ConstParm) != 0)
+		{
+			ParametersString.Append(TEXT("const "));
+		}
+		
+		ParametersString.Append(FunctionProperty->GetCPPType());
+
+		if ((FunctionProperty->PropertyFlags & (CPF_OutParm | CPF_ReferenceParm)) != 0)
+		{
+			ParametersString.Append(TEXT("&"));
+		}
+		
+		ParametersString.Append(TEXT(" "));
+		ParametersString.Append(FunctionProperty->GetName());
+	}
+
+	return FString::Printf(TEXT("%s %s(%s)"), *ReturnString, *FunctionName, *FString(ParametersString.ToString()));	
+}
+
+TArray<UObject*> FTBDebugLibrary::GetObjectList(bool bIncludeServer, const TSubclassOf<UObject> ClassType)
+{
+	const UWorld* const WorldContext = GetWorld();
+	if (!IsValid(WorldContext))
+	{
+		return {};
+	}
+	
+	TArray<UObject*> ObjectList = {};
+	for (TObjectIterator<UObject> It; It; ++It)
+	{
+		UObject* const Object = *It;
+		if (!IsValid(Object) || !Object->IsA(ClassType) || Object->GetClass()->HasAnyClassFlags(CLASS_Abstract))
+		{
+			continue;
+		}
+
+		const UWorld* const CurrentWorld = Object->GetWorld();
+		if (!IsValid(CurrentWorld))
+		{
+			continue;
+		}
+
+#if WITH_EDITOR
+		if (bIncludeServer)
+		{
+			if (CurrentWorld->GetNetMode() != NM_DedicatedServer && CurrentWorld != WorldContext)
+			{
+				continue;
+			}
+		}
+		else if (CurrentWorld != WorldContext)
+		{
+			continue;
+		}
+		
+		if (CurrentWorld->WorldType != EWorldType::Game && CurrentWorld->WorldType != EWorldType::PIE)
+		{
+			continue;
+		}
+#else
+		if (CurrentWorld->WorldType != EWorldType::Game)
+		{
+			continue;
+		}
+#endif
+		
+		if (ObjectList.Contains(Object))
+		{
+			continue;
+		}
+		
+		ObjectList.Add(Object);
+	}
+
+	return ObjectList;	
+}
+
+void FTBDebugLibrary::OpenActorWindow(AActor* Actor, bool bReadOnly)
+{
+	if (!IsValid(Actor))
+	{
+		return;
+	}
+
+	UTBDebugWindowManager* const WindowManager = GetWindowManager();
+	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot open actor window!")))
+	{
+		WindowManager->RequestCreateWindow(UTBDebugWindow_Actor::StaticClass(), {},
+		FTBDebugWindowRequestEvent::CreateLambda([Actor, bReadOnly](UTBDebugWindow_Base* NewWindow)
+		{
+			UTBDebugWindow_Actor* const ActorWindow = Cast<UTBDebugWindow_Actor>(NewWindow);
+			if (IsValid(ActorWindow))
+			{
+				ActorWindow->SetActorSelection(Actor, bReadOnly);
+			}
+		}));
+	}
+}
+
+void FTBDebugLibrary::OpenObjectWindow(UObject* Object, bool bReadOnly)
+{
+	if (!IsValid(Object))
+	{
+		return;
+	}
+
+	UTBDebugWindowManager* const WindowManager = GetWindowManager();
+	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot open object window!")))
+	{
+		WindowManager->RequestCreateWindow(UTBDebugWindow_Object::StaticClass(), {},
+		FTBDebugWindowRequestEvent::CreateLambda([Object, bReadOnly](UTBDebugWindow_Base* NewWindow)
+		{
+			UTBDebugWindow_Object* const ObjectWindow = Cast<UTBDebugWindow_Object>(NewWindow);
+			if (IsValid(ObjectWindow))
+			{
+				ObjectWindow->SetObject(Object, bReadOnly);
+			}
+		}));
+	}
+}
+
+void FTBDebugLibrary::OpenFunctionWindow(UObject* Owner, UFunction* Function)
+{
+	if (!IsValid(Owner) || !IsValid(Function))
+	{
+		return;
+	}
+
+	UTBDebugWindowManager* const WindowManager = GetWindowManager();
+	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot open function window!")))
+	{
+		WindowManager->RequestCreateWindow(UTBDebugWindow_Function::StaticClass(), {},
+		FTBDebugWindowRequestEvent::CreateLambda([Owner, Function](UTBDebugWindow_Base* NewWindow)
+		{
+			UTBDebugWindow_Function* const FunctionWindow = Cast<UTBDebugWindow_Function>(NewWindow);
+			if (IsValid(FunctionWindow))
+			{
+				FunctionWindow->SetFunction(Owner, Function);
+			}
+		}));
+	}
+}
+
+void FTBDebugLibrary::OpenAssetInWindow(const FAssetData& AssetData)
+{
+	if (!AssetData.IsValid())
+	{
+		return;
+	}
+
+	UTBDebugWindowManager* const WindowManager = GetWindowManager();
+	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot open actor window!")))
+	{
+		WindowManager->RequestCreateWindow(UTBDebugWindow_AssetRegistry::StaticClass(), {},
+		FTBDebugWindowRequestEvent::CreateLambda([AssetData](UTBDebugWindow_Base* NewWindow)
+		{
+			UTBDebugWindow_AssetRegistry* const AssetDataWindow = Cast<UTBDebugWindow_AssetRegistry>(NewWindow);
+			if (IsValid(AssetDataWindow))
+			{
+				AssetDataWindow->SetAssetDataSelection(AssetData);
+			}
+		}));
+	}
 }

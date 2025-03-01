@@ -29,6 +29,11 @@ void UTBDebugMenuBar::Initialize()
 			if (IsValid(DefaultWindow))
 			{
 				const FTBDebugWindowSettings& WindowSettings = DefaultWindow->GetWindowSettings();
+				if (!WindowSettings.bRegisterInMenuBar)
+				{
+					continue;
+				}
+				
 				FTBDebugMenuItem_Window WindowMenuItem = FTBDebugMenuItem_Window(WindowSettings.MenuTitle, WindowSettings.MenuCategory,
 					DebugWindowClass, WindowSettings.MenuPriority);
 
@@ -96,13 +101,11 @@ void UTBDebugMenuBar::DrawSearchBox()
 	}
 
 	ImGui::SetNextItemWidth(SearchBarWidth);
-	FTBSearchBoxResult Result = MenuBarSearchBar.Draw(FTBSearchBoxDropDownParams(SearchDropDownItems));
-	if (Result.PressedIndex.IsSet())
+	if (FTBSearchBoxResult Result = MenuBarSearchBar.Draw(FTBSearchBoxDropDownParams(SearchDropDownItems)); Result.HasPressedIndex())
 	{
-		const int32 PressedIndex = Result.PressedIndex.GetValue();
-		if (SearchBarItems.IsValidIndex(PressedIndex))
+		if (SearchBarItems.IsValidIndex(Result.PressedIndex))
 		{
-			FTBDebugMenuItem_Base& MenuItem = SearchBarItems[PressedIndex].GetMutable<FTBDebugMenuItem_Base>();
+			FTBDebugMenuItem_Base& MenuItem = SearchBarItems[Result.PressedIndex].GetMutable<FTBDebugMenuItem_Base>();
 			MenuItem.ExecItem();
 		}
 	}

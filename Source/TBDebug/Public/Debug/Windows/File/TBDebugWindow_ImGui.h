@@ -66,20 +66,18 @@ public:
 	/// End UTBDebugWindow Override
 };
 
-/* DISABLED after creation of the UTBDebugWindow_Theme
-
-UCLASS()
-class TBDEBUG_API UTBDebugWindow_ImGui_StyleEditor : public UTBDebugWindow_Base
-{
-	GENERATED_BODY()
-
-public:
-
-	UTBDebugWindow_ImGui_StyleEditor();
-	
-	/// Begin UTBDebugWindow Override
-	virtual void DrawWindowContents() override;
-	/// End UTBDebugWindow Override
-};
-
-*/
+//	DISABLED after creation of the UTBDebugWindow_Theme
+//
+// 	UCLASS()
+// 	class TBDEBUG_API UTBDebugWindow_ImGui_StyleEditor : public UTBDebugWindow_Base
+// 	{
+// 		GENERATED_BODY()
+// 	
+// 	public:
+// 	
+// 		UTBDebugWindow_ImGui_StyleEditor();
+// 		
+// 		/// Begin UTBDebugWindow Override
+// 		virtual void DrawWindowContents() override;
+// 		/// End UTBDebugWindow Override
+// 	};
