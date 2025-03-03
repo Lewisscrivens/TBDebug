@@ -79,10 +79,9 @@ public:
 
 	/// @brief Is the debugger enabled but hidden?
 	bool ShouldHideDebugger() const;
-
-	/// @brief Get the server liaison actor for a given controller.
-	/// @note Will not exist if in standalone... obviously.
-	ATBDebugServerLiaison* GetDebugServerLiaison(const APlayerController* InPlayerController);
+	
+	/// @brief Returns the debug menu bar object.
+	UTBDebugMenuBar* GetMenuBar();
 	
 	/// @brief Returns the debug theme management object.
 	UTBDebugThemeManager* GetThemeManager();
@@ -93,8 +92,9 @@ public:
 	/// @brief Returns the debug layout management object.
 	UTBDebugLayoutManager* GetLayoutManager();
 
-	/// @brief Returns the debug menu bar object.
-	UTBDebugMenuBar* GetMenuBar();
+	/// @brief Get the server liaison actor for a given controller.
+	/// @note Will not exist if in standalone... obviously.
+	ATBDebugServerLiaison* GetDebugServerLiaison(const APlayerController* InPlayerController);
 	
 	/// @brief Returns the active user settings.
 	const FTBDebugUserSettings& GetDebugUserSettings() const;
@@ -104,9 +104,15 @@ public:
 	
 protected:
 
+	/// @brief Draw the user settings in the menu bar.
+	void DrawUserSettings();
+	
 	/// @brief Apply any config changes to the ImGui context.
 	/// @note This should only be done during the ImGui scope.
 	void ApplyUserSettings();
+	
+	UPROPERTY(Transient)
+	TObjectPtr<UTBDebugMenuBar> MenuBar = nullptr;
 	
 	UPROPERTY(Transient)
 	TObjectPtr<UTBDebugThemeManager> ThemeManager = nullptr;
@@ -116,9 +122,6 @@ protected:
 	
 	UPROPERTY(Transient)
 	TObjectPtr<UTBDebugLayoutManager> LayoutManager = nullptr;
-	
-	UPROPERTY(Transient)
-	TObjectPtr<UTBDebugMenuBar> MenuBar = nullptr;
 
 	UPROPERTY(Transient)
 	TMap<TObjectPtr<APlayerController>, TObjectPtr<ATBDebugServerLiaison>> DebugServerLiaisons;
@@ -131,7 +134,7 @@ private:
 	bool bInitialised = false;
 	bool bDebugEnabled = false;
 	bool bHideDebugger = false;
-	bool bFirstDraw = true;
+	bool bPendingApplyImGuiSettings = true;
 	
 	FDelegateHandle OnWorldBeginPlayHandle;
 };

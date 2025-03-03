@@ -196,9 +196,6 @@ public:
 
 	/// @brief Draws ImGui UFunction and allows calling it in a drop-down if not read only.
 	static void DrawFunction(UObject* Object, UFunction* Function, bool bReadOnly = false);
-
-	/// @brief Draws ImGui UFunction's properties in a table view.
-	static void DrawFunctionProperties(UFunction* Function, void* Container, bool bReadOnly = false);
 	
 	/// @brief Get ImGui screen position from world location. 
 	static FVector2D GetScreenPositionFromWorldLocation(const FVector& WorldLocation);
@@ -233,6 +230,10 @@ public:
 	/// @brief Draw an asset combo box.
 	/// @return True if the selection has changed, false if not.
 	static bool DrawAssetComboBox(FAssetData& AssetValue, const FARFilter& AssetFilter, TOptional<FTBDebugSearchBar> SearchFilter = {});
+
+	/// @brief Draw an asset combo box.
+	/// @return True if the selection has changed, false if not.
+	static bool DrawClassComboBox(UClass*& ClassValue, const TArray<UClass*>& Classes, TOptional<FTBDebugSearchBar> SearchFilter = {});
 	
 	/// @brief Draw an enum combo box by type.
 	/// @return True if the selection has changed, false if not.

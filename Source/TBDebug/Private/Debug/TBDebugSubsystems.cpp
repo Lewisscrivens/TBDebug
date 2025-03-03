@@ -123,6 +123,7 @@ void UTBDebugSubsystem::Deinitialize()
 void UTBDebugSubsystem::InitialiseImGuiViewport()
 {
 	LoadConfig();
+	ApplyUserSettings();
 	
 	// Initialise ImGui viewport context.
 	
@@ -136,18 +137,10 @@ void UTBDebugSubsystem::InitialiseImGuiViewport()
 	
 	MenuBar = NewObject<UTBDebugMenuBar>(this);
 	checkf(IsValid(MenuBar), TEXT("Failed to create menu bar!"));
-
-
+	
 	MenuBar->Initialize();
 	FTBDebugMenuItem_Custom SettingsMenuItem = FTBDebugMenuItem_Custom("Settings", "File",
-	FTBDebugMenuEvent::CreateLambda([this]
-	{
-		if (DebugUserSettings.Draw())
-		{
-			SaveConfig();
-			ApplyUserSettings();
-		}
-	}));
+	FTBDebugMenuEvent::CreateUObject(this, &UTBDebugSubsystem::DrawUserSettings));
 	MenuBar->RegisterMenuItem(SettingsMenuItem);
 
 	/// Initialise debug management components.
@@ -246,10 +239,9 @@ void UTBDebugSubsystem::Tick(float DeltaTime)
 		return;
 	}
 
-	if (bFirstDraw)
+	if (bPendingApplyImGuiSettings)
 	{
 		ApplyUserSettings();
-		bFirstDraw = false;
 	}
 
 	LayoutManager->UpdateLayout();
@@ -399,16 +391,27 @@ const FTBDebugUserSettings& UTBDebugSubsystem::GetDebugUserSettings() const
 	return DebugUserSettings;
 }
 
+void UTBDebugSubsystem::DrawUserSettings()
+{
+	if (DebugUserSettings.Draw())
+	{
+		SaveConfig();
+		ApplyUserSettings();
+	}
+}
+
 void UTBDebugSubsystem::ApplyUserSettings()
 {
 	const ImGui::FScopedContext ScopedContext;
 	if (!ScopedContext)
 	{
+		bPendingApplyImGuiSettings = true;
 		return;
 	}
 
 	ScopedContext->SetInputMousePassthrough(DebugUserSettings.bMousePassthrough);
 	ScopedContext->SetInputKeyboardPassthrough(DebugUserSettings.bKeyboardPassthrough);
+	bPendingApplyImGuiSettings = false;
 }
 
 const UTBDebugLocalPlayerSubsystem* UTBDebugLocalPlayerSubsystem::Get()

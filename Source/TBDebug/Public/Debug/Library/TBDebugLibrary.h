@@ -131,7 +131,11 @@ public:
 	/// @param bIncludeServer, When in PIE, choose to also list the objects from the server if running under one process.
 	/// @param ClassType, When in PIE, choose to also list the objects from the server if running under one process.
 	static TArray<UObject*> GetObjectList(bool bIncludeServer = false, const TSubclassOf<UObject> ClassType = UObject::StaticClass());
-
+	
+	/// @brief Return a list of classes that are subclasses of the given base class.
+	/// @note If no base class is provided all classes are returned.
+	static TArray<UClass*> GetClassList(const UClass* BaseClass = nullptr);
+	
 	/// @brief Open the Actor debug window for a given actor.
 	static void OpenActorWindow(AActor* Actor, bool bReadOnly = false);
 	
@@ -143,4 +147,8 @@ public:
 	
 	/// @brief Open Asset Registry debug window for the given AssetData.
 	static void OpenAssetInWindow(const FAssetData& AssetData);
+	
+	/// @brief Open an operating systems file browser and return a selected file(s).
+	/// @return True if files was successfully selected, false otherwise.
+	static bool OpenFileBrowserWindow(const FString& WindowTitle, const FString& StartPath, const FString& FileTypes, TArray<FString>& OutFilePaths);
 };

@@ -2025,6 +2025,17 @@ bool FTBDebugWidgetLibrary::DrawObjectComboBox(UObject*& ObjectValue, const TArr
 		ImGui::EndCombo();
 	}
 
+	if (ImGui::BeginPopupContextItem())
+	{
+		if (ImGui::Selectable("Clear Value"))
+		{
+			ObjectValue = nullptr;
+			bSelectionChanged = true;
+		}
+				
+		ImGui::EndPopup();
+	}
+
 	return bSelectionChanged;
 }
 
@@ -2090,6 +2101,82 @@ bool FTBDebugWidgetLibrary::DrawAssetComboBox(FAssetData& AssetValue, const FARF
 		ImGui::EndCombo();
 	}
 
+	if (ImGui::BeginPopupContextItem())
+	{
+		if (ImGui::Selectable("Clear Value"))
+		{
+			AssetValue = FAssetData();
+			bSelectionChanged = true;
+		}
+				
+		ImGui::EndPopup();
+	}
+
+	return bSelectionChanged;
+}
+
+bool FTBDebugWidgetLibrary::DrawClassComboBox(UClass*& ClassValue, const TArray<UClass*>& Classes, TOptional<FTBDebugSearchBar> SearchFilter)
+{
+	bool bSelectionChanged = false;
+
+	FString SelectedClassName = GetNameSafe(ClassValue);
+	
+	if (ImGui::BeginCombo("##ClassCombo", TCHAR_TO_ANSI(*SelectedClassName)))
+	{
+		FString SearchString = "";
+		bool bSearchFilterActive = false;
+		if (SearchFilter.IsSet())
+		{
+			ImGui::SetNextItemSpan();
+			SearchFilter.GetValue().Draw();
+			SearchString = SearchFilter->ToString();
+			bSearchFilterActive = SearchFilter->IsSearchActive();
+		}
+
+		for (UClass* Class : Classes)
+		{
+			if (!IsValid(Class))
+			{
+				continue;
+			}
+			
+			const FString ClassName = GetNameSafe(Class);
+			if (bSearchFilterActive && !ClassName.Contains(SearchString))
+			{
+				continue;
+			}
+
+			if (ImGui::Selectable(TCHAR_TO_ANSI(*FString::Printf(TEXT("U%s"), *ClassName)), ClassName == SelectedClassName))
+			{
+				ClassValue = Class;
+				bSelectionChanged = true;
+			}
+
+			if (ImGui::BeginPopupContextItem())
+			{
+				if (ImGui::Selectable("Copy Path"))
+				{
+					FPlatformApplicationMisc::ClipboardCopy(*Class->GetClassPathName().ToString());
+				}
+				
+				ImGui::EndPopup();
+			}
+		}
+
+		ImGui::EndCombo();
+	}
+
+	if (ImGui::BeginPopupContextItem())
+	{
+		if (ImGui::Selectable("Clear Value"))
+		{
+			ClassValue = nullptr;
+			bSelectionChanged = true;
+		}
+				
+		ImGui::EndPopup();
+	}
+	
 	return bSelectionChanged;
 }
 

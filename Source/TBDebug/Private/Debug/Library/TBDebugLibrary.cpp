@@ -11,6 +11,7 @@
 #include <Engine/GameInstance.h>
 #include <Engine/GameViewportClient.h>
 #include <GameFramework/PlayerInput.h>
+#include <DesktopPlatformModule.h>
 
 #include <GameplayTagsManager.h>
 
@@ -229,7 +230,7 @@ FString FTBDebugLibrary::GetObjectNameWithContext(const UObject* Object, ETBName
 	
 	FString PrefixName;
 	const UWorld* const ObjectWorld = Object->GetWorld();
-	if (GEngine->GetNetMode(ObjectWorld) != NM_Standalone)
+	if (GEngine && GEngine->GetNetMode(ObjectWorld) != NM_Standalone)
 	{
 #if WITH_EDITOR
 		if (IsValid(ObjectWorld))
@@ -558,6 +559,23 @@ TArray<UObject*> FTBDebugLibrary::GetObjectList(bool bIncludeServer, const TSubc
 	return ObjectList;	
 }
 
+TArray<UClass*> FTBDebugLibrary::GetClassList(const UClass* BaseClass)
+{
+	TArray<UClass*> ClassList = {};
+	for (TObjectIterator<UClass> It; It; ++It)
+	{
+		UClass* const Class = *It;
+		if (!IsValid(Class) || (IsValid(BaseClass) && !Class->IsChildOf(BaseClass)))
+		{
+			continue;
+		}
+
+		ClassList.Add(Class);
+	}
+
+	return ClassList;	
+}
+
 void FTBDebugLibrary::OpenActorWindow(AActor* Actor, bool bReadOnly)
 {
 	if (!IsValid(Actor))
@@ -644,4 +662,27 @@ void FTBDebugLibrary::OpenAssetInWindow(const FAssetData& AssetData)
 			}
 		}));
 	}
+}
+
+bool FTBDebugLibrary::OpenFileBrowserWindow(const FString& WindowTitle, const FString& StartPath, const FString& FileTypes, TArray<FString>& OutFilePaths)
+{
+	IDesktopPlatform* DesktopPlatform = FDesktopPlatformModule::Get();
+	if (!DesktopPlatform)
+	{
+		return false;
+	}
+	
+	if (!GEngine || !IsValid(GEngine->GameViewport))
+	{
+		return false;
+	}
+
+	const TSharedPtr<SWindow> ViewportWindow = GEngine->GameViewport->GetWindow();
+	if (!ViewportWindow.IsValid())
+	{
+		return false;
+	}
+	
+	void* ParentWindowHandle = ViewportWindow->GetNativeWindow()->GetOSWindowHandle();
+	return DesktopPlatform->OpenFileDialog(ParentWindowHandle, WindowTitle, StartPath, FString(""), FileTypes, 1, OutFilePaths);
 }
