@@ -113,7 +113,7 @@ void UTBDebugLayoutManager::UpdateLayout()
 	}
 }
 
-void UTBDebugLayoutManager::SaveLayout(const FString& Name)
+void UTBDebugLayoutManager::SaveLayout(const FString& InLayoutName)
 {
 	UTBDebugWindowManager* const WindowManager = FTBDebugLibrary::GetWindowManager();
 	if (!ensureMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot save window layout!")))
@@ -121,10 +121,10 @@ void UTBDebugLayoutManager::SaveLayout(const FString& Name)
 		return;
 	}
 
-	const FString LayoutConfigPath = GetLayoutConfigPath(Name);
+	const FString LayoutConfigPath = GetLayoutConfigPath(InLayoutName);
 	ImGui::SaveIniSettingsToDisk(TCHAR_TO_ANSI(*LayoutConfigPath));
 
-	FTBDebugLayoutConfig NewLayoutData = FTBDebugLayoutConfig(Name);
+	FTBDebugLayoutConfig NewLayoutData = FTBDebugLayoutConfig(InLayoutName);
 	for (const UTBDebugWindow_Base* const Window : WindowManager->GetOpenWindows())
 	{
 		if (!IsValid(Window))
@@ -140,7 +140,7 @@ void UTBDebugLayoutManager::SaveLayout(const FString& Name)
 	SaveConfig();
 }
 
-void UTBDebugLayoutManager::LoadLayout(const FString& Name)
+void UTBDebugLayoutManager::LoadLayout(const FString& InLayoutName)
 {
 	UTBDebugWindowManager* const WindowManager = FTBDebugLibrary::GetWindowManager();
 	if (!ensureMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot load window layout!")))
@@ -148,7 +148,7 @@ void UTBDebugLayoutManager::LoadLayout(const FString& Name)
 		return;
 	}
 
-	const int32 LayoutDataIndex = LayoutData.IndexOfByKey(Name);
+	const int32 LayoutDataIndex = LayoutData.IndexOfByKey(InLayoutName);
 	if (LayoutDataIndex != INDEX_NONE)
 	{
 		const FTBDebugLayoutConfig& LayoutConfig = LayoutData[LayoutDataIndex];
@@ -169,9 +169,9 @@ void UTBDebugLayoutManager::LoadLayout(const FString& Name)
 	}
 }
 
-void UTBDebugLayoutManager::DeleteLayout(const FString& Name)
+void UTBDebugLayoutManager::DeleteLayout(const FString& InLayoutName)
 {
-	const int32 LayoutDataIndex = LayoutData.IndexOfByKey(Name);
+	const int32 LayoutDataIndex = LayoutData.IndexOfByKey(InLayoutName);
 	if (LayoutDataIndex == INDEX_NONE)
 	{
 		return;
@@ -187,23 +187,20 @@ void UTBDebugLayoutManager::DeleteLayout(const FString& Name)
 	SaveConfig();
 }
 
-bool UTBDebugLayoutManager::IsValidLayoutName(const FString& Name) const
+bool UTBDebugLayoutManager::IsValidLayoutName(const FString& InLayoutName) const
 {
-	if (Name.IsEmpty())
+	if (InLayoutName.IsEmpty())
 	{
 		return false;
 	}
 
-	// Could use this here too, but I want to be able to overwrite them simply by providing the same name.
-	// LayoutData.Contains(Name)
-
 	return true;
 }
 
-FString UTBDebugLayoutManager::GetLayoutConfigPath(const FString& Name) const
+FString UTBDebugLayoutManager::GetLayoutConfigPath(const FString& InLayoutName) const
 {
 #if WITH_EDITOR
-	return ImGui::ConfigDir() / FString::Printf(TEXT("ImGui_%i_Layout_%s.ini"), UE::GetPlayInEditorID(), *Name);
+	return ImGui::ConfigDir() / FString::Printf(TEXT("ImGui_%i_Layout_%s.ini"), UE::GetPlayInEditorID(), *InLayoutName);
 #else
 	return ImGui::ConfigDir() / TEXT("ImGui_Layout.ini");
 #endif
@@ -219,7 +216,8 @@ void UTBDebugLayoutManager::DrawCustomLayouts()
 			LoadLayout(LayoutConfig.Name);
 		}
 
-		ImGui::PushID(TCHAR_TO_ANSI(*LayoutConfig.Name));
+		IMGUI_ID_SCOPE(TCHAR_TO_ANSI(*LayoutConfig.Name));
+		
 		if (ImGui::BeginPopupContextItem())
 		{
 			if (ImGui::Selectable("Delete"))
@@ -229,7 +227,6 @@ void UTBDebugLayoutManager::DrawCustomLayouts()
 
 			ImGui::EndPopup();
 		}
-		ImGui::PopID();
 	}
 
 	if (!DeleteLayoutName.IsEmpty())

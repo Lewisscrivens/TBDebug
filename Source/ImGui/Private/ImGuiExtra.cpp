@@ -365,11 +365,12 @@ void ImGui::TextSelectable(const char* InText)
 {
 	PushStyleVar(ImGuiStyleVar_FramePadding, {0.0f, 0.0f});
 	PushStyleColor(ImGuiCol_FrameBg, {0.0f, 0.0f, 0.0f, 0.0f});
-	
-	const ImVec2 TextSize = CalcTextSize(InText);
+
 	PushID(InText);
-	InputTextEx("", nullptr, const_cast<char*>(InText), std::strlen(InText),
-		TextSize, ImGuiInputTextFlags_ReadOnly);
+	{
+		InputTextEx("", nullptr, const_cast<char*>(InText), std::strlen(InText),
+			CalcTextSize(InText), ImGuiInputTextFlags_ReadOnly);
+	}
 	PopID();
 	
 	PopStyleColor();
@@ -404,12 +405,6 @@ bool ImGui::CheckboxButton(const char* InText, bool& bChecked)
 	int32 StyleCount = 0;
 	PushStyleColor(ImGuiCol_Button, ToImU32(FColor::Transparent));
 	StyleCount++;
-			
-	PushStyleColor(ImGuiCol_ButtonHovered, ToImU32(FColor::Transparent));
-	StyleCount++;
-			
-	PushStyleColor(ImGuiCol_ButtonActive, ToImU32(FColor::Transparent));
-	StyleCount++;
 
 	if (!bChecked)
 	{
@@ -423,6 +418,17 @@ bool ImGui::CheckboxButton(const char* InText, bool& bChecked)
 		bChecked = !bChecked;
 	}
 	
+	PopStyleColor(StyleCount);
+	return bPressed;
+}
+
+bool ImGui::TextButton(const char* InText)
+{
+	int32 StyleCount = 0;
+	PushStyleColor(ImGuiCol_Button, ToImU32(FColor::Transparent));
+	StyleCount++;
+
+	const bool bPressed = Button(InText);
 	PopStyleColor(StyleCount);
 	return bPressed;
 }

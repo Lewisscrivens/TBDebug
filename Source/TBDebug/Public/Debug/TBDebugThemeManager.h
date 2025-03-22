@@ -14,11 +14,10 @@ USTRUCT()
 struct FTBDebugThemeData
 {
 	GENERATED_BODY()
-
 	TMap<FString, ImGuiStyle> Themes;
 };
 
-UCLASS(Config = DebugToolbox)
+UCLASS(Config = TBDebug)
 class TBDEBUG_API UTBDebugThemeManager : public UObject
 {
 	GENERATED_BODY()
@@ -30,23 +29,28 @@ public:
 	/// @brief Load config data and apply last theme from user-settings.
 	void Initialise();
 	
-	/// @brief Apply a given theme from a theme name.
-	void ApplyTheme(const FString& ThemeName);
+	/// @brief Apply a given theme.
+	/// @param InThemeName Name of the theme to apply.
+	void ApplyTheme(const FString& InThemeName);
 	
-	/// @brief Apply the Unreal TB ImGui theme.
+	/// @brief Apply the Unreal ImGui theme.
 	void ApplyUnrealTheme();
 
-	/// @brief Return saved themes from config along with default and unreal.
+	/// @brief Get a complete list of available themes.
 	TArray<FString> GetThemeNames() const;
 
-	/// @brief Returns the name of the active theme.
+	/// @brief Get the name of the active theme.
 	FString GetActiveThemeName() const;
 
-	/// @brief Creates a new theme.
-	bool CreateOrOverwriteTheme(const FString& ThemeName, const ImGuiStyle& Style);
+	/// @brief Creates a new theme config or overwrite the existing one.
+	/// @param InThemeName Name of the new theme.
+	/// @param InStyle Style of the new theme.
+	/// @returns True if the theme was successfully created, false otherwise.
+	bool CreateOrOverwriteTheme(const FString& InThemeName, const ImGuiStyle& InStyle);
 
-	/// @brief Attempts to delete a given theme.
-	void TryDeleteTheme(const FString& ThemeName);
+	/// @brief Attempts to delete a given theme from the config.
+	/// @param InThemeName Theme name to delete.
+	void TryDeleteTheme(const FString& InThemeName);
 
 	FTBDebugThemeChangedEvent ThemeChangedEvent;
 

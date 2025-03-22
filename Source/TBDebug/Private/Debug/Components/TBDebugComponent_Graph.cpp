@@ -192,12 +192,8 @@ void UTBDebugComponent_Graph::Tick()
 
 void UTBDebugComponent_Graph::Draw()
 {
-	ImGui::PushID(GetUniqueID());
-	ON_SCOPE_EXIT
-	{
-		ImGui::PopID();
-	};
-
+	IMGUI_ID_SCOPE(GetUniqueID());
+	
 	if (ImGui::BeginChild("##PlotCanvas", GraphSize, bCanResize ? (ImGuiChildFlags_ResizeX | ImGuiChildFlags_ResizeY) : ImGuiChildFlags_None))
 	{
 		if (ImGui::Button(bPaused ? ICON_FA_PLAY: ICON_FA_PAUSE))

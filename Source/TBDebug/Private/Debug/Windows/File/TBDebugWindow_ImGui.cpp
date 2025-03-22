@@ -2,7 +2,6 @@
 
 #include "Debug/Windows/File/TBDebugWindow_ImGui.h"
 
-#include <imgui.h>
 #include <implot.h>
 
 UTBDebugWindow_ImGui_Demo::UTBDebugWindow_ImGui_Demo()

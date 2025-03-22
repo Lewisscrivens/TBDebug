@@ -28,11 +28,11 @@ enum class ETBNameContextLevel
 
 enum class ETBObjectFilter
 {
-	All,		// Show objects in any valid game world.
-	ClientOnly,	// Show objects only in the client world.
-	ServerOnly	// Show object only in the server world.
+	All,		// Show objects in any valid game world. In the case of PIE and run under one process you can filter for server owned objects from the client.
+	Current,	// Show objects only in the current game world.
 };
 
+/// @brief Collection of miscellaneous utility functions used across TBDebug.
 class TBDEBUG_API FTBDebugLibrary
 {
 	
@@ -90,7 +90,8 @@ public:
 	static void FlushPlayerInput();
 	
 	/// @breif Returns name of object with its net and owners context.
-	/// @param ContextLevel, Options for showing name under package path etc.
+	/// @param InObject Object to return the name for.
+	/// @param InContextLevel Options for showing name under package path etc.
 	/// See ETBNameContextLevel definition.
 	///
 	/// In editor there is extra info when running under a single process.
@@ -101,54 +102,81 @@ public:
 	///	This denotes an object that exists locally with the local role simulated proxy.
 	/// 
 	/// @note In standalone worlds it will just return the objects name.
-	static FString GetObjectNameWithContext(const UObject* Object, ETBNameContextLevel ContextLevel = ETBNameContextLevel::Partial);
+	static FString GetObjectNameWithContext(const UObject* InObject, ETBNameContextLevel InContextLevel = ETBNameContextLevel::Partial);
 
 	/// @brief Sorts an object list sorted in alphabetical/numerical order.
-	static void SortObjectList(TArray<UObject*>& ObjectList);
+	static void SortObjectList(TArray<UObject*>& InObjects);
 
 	/// @brief Returns true if the engine is focused on the OS. False otherwise.
 	static bool IsGameViewportForegroundWindow();
 
-	/// @brief Returns an array of all the gameplay tag strings registered.
+	/// @brief Get an list of all the registered gameplay tags as strings.
 	static TArray<FString> GetAllGameplayTagStrings();
 
-	/// @brief Returns a gameplay tag container for all the root gameplay tags.
+	/// @brief Get a gameplay tag container for all the root gameplay tags.
 	static FGameplayTagContainer GetAllGameplayRootTags();
 
-	/// @brief Returns a gameplay tags child tags. If bRecursive is enabled it will return all tags beneath the parent tag.
-	static FGameplayTagContainer GetAllGameplayChildTags(const FGameplayTag ParentTag, bool bRecursive = true);
+	/// @brief Get a gameplay tags child tags. If bRecursive is enabled it will return all tags beneath the parent tag.
+	static FGameplayTagContainer GetAllGameplayChildTags(const FGameplayTag InTag, bool bRecursive = true);
 
-	/// @brief Returns the current frame rate.
+	/// @brief Get the current frame rate of the application.
 	static float GetCurrentFrameRate();
 
-	/// @brief Returns true if the given ECollisionChannel is implemented. False if not.
+	/// @brief Check if a collision channel is valid.
+	/// @returns Returns true if the given ECollisionChannel is implemented. False if not.
 	static bool IsCollisionChannelValid(const ECollisionChannel Channel);
 
-	/// @brief Returns a function full string including parameters.
+	/// @brief Get a functions full string including parameters.
 	static FString GetFunctionString(const UFunction* InFunction);
 
-	/// @brief Return a list of objects in the current play world.
-	/// @param bIncludeServer, When in PIE, choose to also list the objects from the server if running under one process.
-	/// @param ClassType, When in PIE, choose to also list the objects from the server if running under one process.
-	static TArray<UObject*> GetObjectList(bool bIncludeServer = false, const TSubclassOf<UObject> ClassType = UObject::StaticClass());
+	/// @brief Get a list of objects in the current play world.
+	/// @param InClassType, The class type to find (inclusive with child classes).
+	/// @param InFilter, Where valid objects will be retrieved from.
+	static TArray<UObject*> GetObjectList(const TSubclassOf<UObject> InClassType = UObject::StaticClass(), const ETBObjectFilter InFilter = ETBObjectFilter::All);
 	
-	/// @brief Return a list of classes that are subclasses of the given base class.
+	/// @brief Get a list of classes that are subclasses of the given base class.
 	/// @note If no base class is provided all classes are returned.
 	static TArray<UClass*> GetClassList(const UClass* BaseClass = nullptr);
+
+	/// @brief Get a list of bound function names for the given FMulticastScriptDelegate.
+	/// @note Since the invocation list is private/protected we have to deconstruct the string to rebuild the function names.
+	static TArray<FString> GetMulticastDelegateFunctionNames(FMulticastScriptDelegate* InDelegate);
 	
 	/// @brief Open the Actor debug window for a given actor.
-	static void OpenActorWindow(AActor* Actor, bool bReadOnly = false);
+	/// @param InActor Actor to open in a new TBDebugWindow_Actor instance.
+	/// @param bReadOnly Will the parameters in the actor window be read only? 
+	static void OpenActorWindow(AActor* InActor, bool bReadOnly = false);
 	
 	/// @brief Open the Object debug window for a given object.
-	static void OpenObjectWindow(UObject* Object, bool bReadOnly = false);
+	/// @param InObject Object to open in a new TBDebugWindow_Object instance.
+	/// @param bReadOnly Will the parameters in the object window be read only? 
+	static void OpenObjectWindow(UObject* InObject, bool bReadOnly = false);
+	
+	/// @brief Open the Struct debug window for a given script struct and memory.
+	/// @param InScriptStruct Struct type to open in a new TBDebugWindow_Struct instance.
+	/// @param InStructMemory Struct memory to view in the struct window.
+	/// @param bReadOnly Will the parameters in the struct window be read only? 
+	static void OpenStructWindow(const UScriptStruct* InScriptStruct, void* InStructMemory, bool bReadOnly = false);
 
 	/// @brief Open the Function debug window for a given object.
-	static void OpenFunctionWindow(UObject* Owner, UFunction* Function);
+	/// @param InOwner Owning object of the function.
+	/// @param InFunction Function to open in a new TBDebugWindow_Function instance.
+	static void OpenFunctionWindow(UObject* InOwner, UFunction* InFunction);
+
+	/// @brief Open the Function debug window for a given object.
+	/// @param InDelegate Delegate to open in a new TBDebugWindow_Delegate instance.
+	/// @param InFunction Template function so properties can be drawn in delegate window.
+	static void OpenDelegateWindow(FMulticastScriptDelegate* InDelegate, UFunction* InFunction);
 	
 	/// @brief Open Asset Registry debug window for the given AssetData.
-	static void OpenAssetInWindow(const FAssetData& AssetData);
+	/// @param InAssetData Asset data to view in a TBDebugWindow_Asset instance.
+	static void OpenAssetWindow(const FAssetData& InAssetData);
 	
 	/// @brief Open an operating systems file browser and return a selected file(s).
+	/// @param InWindowTitle Title of the file browser window to open.
+	/// @param InStartPath Path to navigate the file browser to when opened.
+	/// @param InFileTypes File types that are selectable in the file browser.
+	/// @param OutFilePaths Selected file paths.
 	/// @return True if files was successfully selected, false otherwise.
-	static bool OpenFileBrowserWindow(const FString& WindowTitle, const FString& StartPath, const FString& FileTypes, TArray<FString>& OutFilePaths);
+	static bool OpenFileBrowserWindow(const FString& InWindowTitle, const FString& InStartPath, const FString& InFileTypes, TArray<FString>& OutFilePaths);
 };

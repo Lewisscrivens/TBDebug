@@ -2,16 +2,14 @@
 
 #include "Debug/Windows/File/TBDebugWindow_BuildInfo.h"
 
-#include <imgui.h>
-
 UTBDebugWindow_BuildInfo::UTBDebugWindow_BuildInfo()
 {
 	WindowSettings.WindowTitle = "Build Info";
 	WindowSettings.MenuTitle = "Info";
 	WindowSettings.MenuCategory = "File";
-	WindowSettings.MenuPriority = 1;
-	WindowSettings.WindowSize = FVector2D(500.0f, 200.0f);
 	WindowSettings.MenuTooltip = "Current build configuration data";
+	WindowSettings.WindowSize = FVector2D(350.0f, 150.0f);
+	WindowSettings.MenuPriority = 1;
 }
 
 void UTBDebugWindow_BuildInfo::DrawWindowContents()

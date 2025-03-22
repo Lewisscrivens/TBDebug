@@ -6,7 +6,11 @@
 
 #include "TBDebugWindow_Client.generated.h"
 
-/// @brief Debug Window that shows detailed client information during an active net connection.
+/// TODO: Going to combine this into a net window.
+/// TODO: For this will need to implement some sort of tab registry feature
+/// TODO: in windows which is only added when not in standalone.
+
+/// @brief Shows detailed client information during an active net connection.
 UCLASS()
 class TBDEBUG_API UTBDebugWindow_Client : public UTBDebugWindow_Base
 {

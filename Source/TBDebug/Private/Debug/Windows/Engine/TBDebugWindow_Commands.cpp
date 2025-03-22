@@ -11,10 +11,6 @@
 #include <Engine/LevelScriptActor.h>
 #include <Misc/DefaultValueHelper.h>
 
-#include <Fonts/FontAwesomeHelpers.h>
-#include <imgui.h>
-#include <imgui_internal.h>
-
 #include "Debug/Library/TBDebugWidgetLibrary.h"
 
 UTBDebugWindow_Commands::UTBDebugWindow_Commands()
@@ -22,9 +18,9 @@ UTBDebugWindow_Commands::UTBDebugWindow_Commands()
 	WindowSettings.WindowTitle = "Commands";
 	WindowSettings.MenuTitle = "Commands";
 	WindowSettings.MenuCategory = "Engine";
-	WindowSettings.WindowSize = FVector2D(600.0f, 500.0f);
-	WindowSettings.bEnableMenuBar = true;
 	WindowSettings.MenuTooltip = "Commands list and visual interface";
+	WindowSettings.WindowSize = FVector2D(600.0f, 500.0f);
+	WindowSettings.WindowFlags |= ImGuiWindowFlags_MenuBar;
 }
 
 void UTBDebugWindow_Commands::OnWindowCreated()
@@ -186,34 +182,39 @@ void UTBDebugWindow_Commands::OnWindowCreated()
 
 void UTBDebugWindow_Commands::DrawMenuBar()
 {
-	if (ImGui::BeginMenu("Options"))
+	if (ImGui::BeginMenuBar())
 	{
-		ImGui::Text("ServerExec:");
-		ImGui::SameLine();
-		ImGui::Checkbox("##ServerExecCheckbox", &bServerExec);
+		if (ImGui::BeginMenu("Options"))
+		{
+			ImGui::Text("ServerExec:");
+			ImGui::SameLine();
+			ImGui::Checkbox("##ServerExecCheckbox", &bServerExec);
 			
-		ImGui::EndMenu();
-	}
+			ImGui::EndMenu();
+		}
 
-	ImGui::SameLine();
-	ImGui::Dummy(ImVec2(1.0f, 0.0f));
-	ImGui::SameLine();
+		ImGui::SameLine();
+		ImGui::Dummy(ImVec2(1.0f, 0.0f));
+		ImGui::SameLine();
 		
-	ImGui::SetNextItemSpan();
-	SearchFilter.Draw();
+		ImGui::SetNextItemSpan();
+		SearchFilter.Draw();
+
+		ImGui::EndMenuBar();
+	}
 }
 
 void UTBDebugWindow_Commands::DrawWindowContents()
 {
+	DrawMenuBar();
+	
 	if (ImGui::BeginTabBar("##Commands"))
 	{
-		const FString SearchString = SearchFilter.ToString();
-		
 		if (ImGui::BeginTabItem("Commands"))
 		{
 			TArray<FString> AllCommandKeys;
 			ConsoleCommands.GetKeys(AllCommandKeys);
-			DrawCommandList(SearchString, AllCommandKeys);
+			DrawCommandList(AllCommandKeys);
 			ImGui::EndTabItem();
 		}
 		
@@ -221,19 +222,19 @@ void UTBDebugWindow_Commands::DrawWindowContents()
 		{
 			TArray<FString> AllVariableKeys;
 			ConsoleVariables.GetKeys(AllVariableKeys);
-			DrawVariableList(SearchString, AllVariableKeys);
+			DrawVariableList(AllVariableKeys);
 			ImGui::EndTabItem();
 		}
 
 		if (ImGui::BeginTabItem("Favourite Commands"))
 		{
-			DrawCommandList(SearchString, FavouriteCommands);
+			DrawCommandList(FavouriteCommands);
 			ImGui::EndTabItem();
 		}
 
 		if (ImGui::BeginTabItem("Favourite Variables"))
 		{
-			DrawVariableList(SearchString, FavouriteVariables);
+			DrawVariableList(FavouriteVariables);
 			ImGui::EndTabItem();
 		}
 		
@@ -241,28 +242,31 @@ void UTBDebugWindow_Commands::DrawWindowContents()
 	}
 }
 
-void UTBDebugWindow_Commands::DrawCommandList(const FString& SearchString, const TArray<FString>& CommandKeys)
+void UTBDebugWindow_Commands::DrawCommandList(const TArray<FString>& InCommandKeys)
 {
-	if (CommandKeys.IsEmpty())
+	if (InCommandKeys.IsEmpty())
 	{
 		return;
 	}
 	
-	if (ImGui::BeginTable("", 4, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable | ImGuiTableFlags_ScrollX | ImGuiTableFlags_ScrollY))
+	if (ImGui::BeginTable("", 4, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable |
+		ImGuiTableFlags_ScrollX | ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg))
 	{
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoResize);
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.7f);
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.3f);
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
+
+		const FString SearchString = SearchFilter.ToString();
 		
 		TArray<FString> FilteredCommandKeys;
 		if (!SearchFilter.IsSearchActive())
 		{
-			FilteredCommandKeys.Append(CommandKeys);
+			FilteredCommandKeys.Append(InCommandKeys);
 		}
 		else
 		{
-			for (const FString& CommandKey : CommandKeys)
+			for (const FString& CommandKey : InCommandKeys)
 			{
 				if (!CommandKey.Contains(SearchString))
 				{
@@ -294,8 +298,7 @@ void UTBDebugWindow_Commands::DrawCommandList(const FString& SearchString, const
 
 				ImGui::TableNextRowFirstColumn();
 				
-				const char* CommandKeyChar = TCHAR_TO_ANSI(*CommandKey);
-				ImGui::PushID(CommandKeyChar);
+				IMGUI_ID_SCOPE(TCHAR_TO_ANSI(*CommandKey));
 				
 				bool bFavourited = FavouriteCommands.Contains(CommandKey);
 				if (ImGui::CheckboxButton(ICON_FA_STAR, bFavourited))
@@ -313,7 +316,7 @@ void UTBDebugWindow_Commands::DrawCommandList(const FString& SearchString, const
 				}
 				
 				ImGui::TableNextColumn();
-				ImGui::TextUnformatted(CommandKeyChar);
+				ImGui::TextUnformatted(TCHAR_TO_ANSI(*CommandKey));
 
 				ImGui::TableNextColumn();
 				ImGui::SetNextItemSpan();
@@ -330,8 +333,6 @@ void UTBDebugWindow_Commands::DrawCommandList(const FString& SearchString, const
 				{
 					ImGui::HoveredTooltip(TCHAR_TO_ANSI(*DebugConsoleCommandData->Tooltip));
 				}
-			
-				ImGui::PopID();
 			}
 		}
 
@@ -352,27 +353,30 @@ void UTBDebugWindow_Commands::DrawCommandList(const FString& SearchString, const
 	}
 }
 
-void UTBDebugWindow_Commands::DrawVariableList(const FString& SearchString, const TArray<FString>& VariableKeys)
+void UTBDebugWindow_Commands::DrawVariableList(const TArray<FString>& InVariableKeys)
 {
-	if (VariableKeys.IsEmpty())
+	if (InVariableKeys.IsEmpty())
 	{
 		return;
 	}
 	
-	if (ImGui::BeginTable("", 3, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable | ImGuiTableFlags_ScrollX | ImGuiTableFlags_ScrollY))
+	if (ImGui::BeginTable("", 3, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable |
+		ImGuiTableFlags_ScrollX | ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg))
 	{
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoResize);
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.7f);
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.3f);
 
+		const FString SearchString = SearchFilter.ToString();
+		
 		TArray<FString> FilteredVariableKeys;
 		if (!SearchFilter.IsSearchActive())
 		{
-			FilteredVariableKeys.Append(VariableKeys);
+			FilteredVariableKeys.Append(InVariableKeys);
 		}
 		else
 		{
-			for (const FString& VariableKey : VariableKeys)
+			for (const FString& VariableKey : InVariableKeys)
 			{
 				if (!VariableKey.Contains(SearchString))
 				{
@@ -403,9 +407,8 @@ void UTBDebugWindow_Commands::DrawVariableList(const FString& SearchString, cons
 				}
 
 				ImGui::TableNextRowFirstColumn();
-				
-				const char* VariableKeyChar = TCHAR_TO_ANSI(*VariableKey);
-				ImGui::PushID(VariableKeyChar);
+
+				IMGUI_ID_SCOPE(TCHAR_TO_ANSI(*VariableKey));
 				
 				bool bFavourited = FavouriteVariables.Contains(VariableKey);
 				if (ImGui::CheckboxButton(ICON_FA_STAR, bFavourited))
@@ -423,7 +426,7 @@ void UTBDebugWindow_Commands::DrawVariableList(const FString& SearchString, cons
 				}
 				
 				ImGui::TableNextColumn();
-				ImGui::TextUnformatted(VariableKeyChar);
+				ImGui::TextUnformatted(TCHAR_TO_ANSI(*VariableKey));
 				
 				ImGui::TableNextColumn();
 				if (ConsoleVariable->IsVariableBool())
@@ -465,8 +468,7 @@ void UTBDebugWindow_Commands::DrawVariableList(const FString& SearchString, cons
 					ConsoleVariable->GetValue(String);
 
 					static char Buffer[256] = "";
-					const char* ValueAsChar = TCHAR_TO_ANSI(*String);
-					ImStrncpy(Buffer, ValueAsChar, IM_ARRAYSIZE(Buffer));
+					ImStrncpy(Buffer, TCHAR_TO_ANSI(*String), IM_ARRAYSIZE(Buffer));
 
 					ImGui::SetNextItemSpan();
 					if (ImGui::InputText("##VariableString", Buffer, IM_ARRAYSIZE(Buffer)))
@@ -475,8 +477,6 @@ void UTBDebugWindow_Commands::DrawVariableList(const FString& SearchString, cons
 						ExecCommand(Command);
 					}
 				}
-
-				ImGui::PopID();
 			}
 		}
 		

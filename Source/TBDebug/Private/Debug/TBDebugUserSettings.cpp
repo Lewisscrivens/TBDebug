@@ -1,10 +1,38 @@
 ﻿// Copyright Lewis Scrivens. All Rights Reserved.
 
-#include "Debug/Widgets/TBDebugUserSettings.h"
+#include "Debug/TBDebugUserSettings.h"
 
 #include <imgui.h>
+#include <ImGuiConfig.h>
+#include <ImGuiContext.h>
 
-bool FTBDebugUserSettings::Draw()
+#include "Debug/TBDebugMenuBar.h"
+#include "Debug/TBDebugSubsystems.h"
+
+void UTBDebugUserSettings::Initialise()
+{
+	UTBDebugSubsystem* const DebugSubsystem = Cast<UTBDebugSubsystem>(GetOuter());
+	if (!ensureMsgf(IsValid(DebugSubsystem), TEXT("No owning subsystem?!")))
+	{
+		return;
+	}
+
+	UTBDebugMenuBar* const MenuBar = DebugSubsystem->GetMenuBar();
+	if (!ensureMsgf(IsValid(MenuBar), TEXT("No menu bar to register layout options?!")))
+	{
+		return;
+	}
+	
+	FTBDebugMenuItem_Custom SettingsMenuItem = FTBDebugMenuItem_Custom("Settings", "File",
+		FTBDebugMenuEvent::CreateUObject(this, &UTBDebugUserSettings::Draw));
+
+	MenuBar->RegisterMenuItem(SettingsMenuItem);
+	
+	LoadConfig();
+	bPendingApplySettings = true;
+}
+
+void UTBDebugUserSettings::Draw()
 {
 	bool bModified = false;
 
@@ -59,6 +87,33 @@ bool FTBDebugUserSettings::Draw()
 
 		ImGui::EndTable();
 	}
+	
+	if (bModified || bPendingApplySettings)
+	{
+		MarkDirty();
+	}
+}
 
-	return bModified;
+void UTBDebugUserSettings::MarkDirty()
+{
+	SaveConfig();
+
+	const ImGui::FScopedContext ScopedContext;
+	if (!ScopedContext)
+	{
+		bPendingApplySettings = true;
+		return;
+	}
+
+	ApplyUserSettings();
+}
+
+void UTBDebugUserSettings::ApplyUserSettings()
+{
+	const ImGui::FScopedContext ScopedContext;
+	ScopedContext->SetInputMousePassthrough(bMousePassthrough);
+	ScopedContext->SetInputKeyboardPassthrough(bKeyboardPassthrough);
+	
+	OnUserSettingsModified.Broadcast();
+	bPendingApplySettings = false;
 }

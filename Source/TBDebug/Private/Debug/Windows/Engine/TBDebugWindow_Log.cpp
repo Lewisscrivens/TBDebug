@@ -4,8 +4,6 @@
 
 #include <Logging/LogVerbosity.h>
 
-#include <imgui.h>
-
 class FTBDebugWindowLogOutput : public FOutputDevice
 {
 public:
@@ -32,7 +30,7 @@ public:
 	}
 };
 
-TArray<FTBLogEntry> UTBDebugWindow_Log::LogEntries;
+TArray<FTBLogEntry> UTBDebugWindow_Log::LogBuffer;
 FTBDebugWindowLogOutput UTBDebugWindow_Log::LogOutput;
 
 UTBDebugWindow_Log::UTBDebugWindow_Log()
@@ -40,36 +38,43 @@ UTBDebugWindow_Log::UTBDebugWindow_Log()
 	WindowSettings.WindowTitle = "Log";
 	WindowSettings.MenuTitle = "Log";
 	WindowSettings.MenuCategory = "Engine";
-	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
-	WindowSettings.bEnableMenuBar = true;
 	WindowSettings.MenuTooltip = "Engine output log";
+	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
+	WindowSettings.WindowFlags |= ImGuiWindowFlags_MenuBar;
 }
 
 void UTBDebugWindow_Log::DrawMenuBar()
 {
-	if (ImGui::MenuItem("Clear"))
+	if (ImGui::BeginMenuBar())
 	{
-		ClearLog();
-	}
+		if (ImGui::MenuItem("Clear"))
+		{
+			ClearLog();
+		}
 
-	ImGui::SameLine();
-	ImGui::Dummy(ImVec2(1.0f, 0.0f));
-	ImGui::SameLine();
+		ImGui::SameLine();
+		ImGui::Dummy(ImVec2(1.0f, 0.0f));
+		ImGui::SameLine();
 		
-	ImGui::SetNextItemSpan();
-	SearchFilter.Draw();
+		ImGui::SetNextItemSpan();
+		SearchFilter.Draw();
+
+		ImGui::EndMenuBar();
+	}
 }
 
 void UTBDebugWindow_Log::DrawWindowContents()
 {
+	DrawMenuBar();
+	
 	TArray<FTBLogEntry> FilteredLogEntries;
 	if (!SearchFilter.IsSearchActive())
 	{
-		FilteredLogEntries.Append(LogEntries);
+		FilteredLogEntries.Append(LogBuffer);
 	}
 	else
 	{
-		for (const FTBLogEntry& LogEntry : LogEntries)
+		for (const FTBLogEntry& LogEntry : LogBuffer)
 		{
 			if (LogEntry.Msg.IsEmpty() || !LogEntry.Msg.Contains(SearchFilter.ToString()))
 			{
@@ -96,10 +101,11 @@ void UTBDebugWindow_Log::DrawWindowContents()
 				ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ToImU32(LogEntry.Color.GetValue()));
 			}
 
-			ImGui::PushID(TCHAR_TO_ANSI(*LogEntry.MsgId));
-			ImGui::TextSelectable(TCHAR_TO_ANSI(*LogEntry.Msg));
-			ImGui::PopID();
-
+			{
+				IMGUI_ID_SCOPE(TCHAR_TO_ANSI(*LogEntry.MsgId));
+				ImGui::TextSelectable(TCHAR_TO_ANSI(*LogEntry.Msg));
+			}
+			
 			if (bHasColor)
 			{
 				ImGui::PopStyleColor();
@@ -118,24 +124,24 @@ void UTBDebugWindow_Log::DrawWindowContents()
 	ImGui::EndChild();
 }
 
-void UTBDebugWindow_Log::AddLogMessage(const TCHAR* Msg, const ELogVerbosity::Type Verbosity, const FName& Category)
+void UTBDebugWindow_Log::AddLogMessage(const TCHAR* InMsg, const ELogVerbosity::Type InVerbosity, const FName& InCategory)
 {
-	if (!Msg)
+	if (!InMsg)
 	{
 		return;
 	}
 
 	FString LogMsg;
-	const FString LogCategoryString = Category.ToString();
+	const FString LogCategoryString = InCategory.ToString();
 	LogMsg.Append("[" + LogCategoryString + "] ");
-	LogMsg.Append(ToString(Verbosity));
+	LogMsg.Append(ToString(InVerbosity));
 	LogMsg.Append(": ");
-	LogMsg.Append(Msg);
+	LogMsg.Append(InMsg);
 	
 	FTBLogEntry NewLogEntry = FTBLogEntry(LogMsg);
 	NewLogEntry.MsgId = FGuid::NewGuid().ToString();
 
-	switch (Verbosity)
+	switch (InVerbosity)
 	{
 	case ELogVerbosity::Fatal:
 	case ELogVerbosity::Error:
@@ -147,10 +153,10 @@ void UTBDebugWindow_Log::AddLogMessage(const TCHAR* Msg, const ELogVerbosity::Ty
 	default: break;
 	}
 	
-	LogEntries.Add(NewLogEntry);
+	LogBuffer.Add(NewLogEntry);
 }
 
 void UTBDebugWindow_Log::ClearLog()
 {
-	LogEntries.Empty();
+	LogBuffer.Empty();
 }

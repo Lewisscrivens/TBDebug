@@ -8,6 +8,9 @@
 
 class UTBDebugComponent_Graph;
 
+/// TODO: Going to be rewriting the graph setup in the plugin to be registered to a subsystem.
+/// TODO: Also going to rework the way they are set-up too.
+
 /// @brief Debug Window housing a graph that mirrors the stat UnitGraph command.
 /// Active plots:
 /// - Frame

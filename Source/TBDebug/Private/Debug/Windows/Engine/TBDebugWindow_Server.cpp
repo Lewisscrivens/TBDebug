@@ -2,10 +2,7 @@
 
 #include "Debug/Windows/Engine/TBDebugWindow_Server.h"
 
-#include <imgui.h>
-
 #include "Debug/TBDebugServerLiaison.h"
-#include "Debug/TBDebugSubsystems.h"
 #include "Debug/Library/TBDebugLibrary.h"
 
 UTBDebugWindow_Server::UTBDebugWindow_Server()
@@ -13,8 +10,8 @@ UTBDebugWindow_Server::UTBDebugWindow_Server()
 	WindowSettings.WindowTitle = "Server";
 	WindowSettings.MenuTitle = "Server";
 	WindowSettings.MenuCategory = "Engine";
-	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
 	WindowSettings.MenuTooltip = "Server tools and data for active net connection";
+	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
 }
 
 void UTBDebugWindow_Server::DrawWindowContents()

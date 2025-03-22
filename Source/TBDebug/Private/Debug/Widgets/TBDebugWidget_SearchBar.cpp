@@ -1,6 +1,6 @@
 // Copyright Lewis Scrivens. All Rights Reserved.
 
-#include "Debug/Widgets/TBDebugSearchBar.h"
+#include "Debug/Widgets/TBDebugWidget_SearchBar.h"
 
 #include <imgui.h>
 
@@ -9,28 +9,28 @@ bool FTBSearchBoxDropDownParams::IsDropDownActive() const
 	return !DropDownItems.IsEmpty();
 }
 
-bool FTBSearchBoxResult::HasPressedIndex() const
+bool FTBSearchResult::HasPressedIndex() const
 {
 	return PressedIndex > INDEX_NONE;
 }
 
-bool FTBDebugSearchBar::IsSearchActive() const
+bool FTBDebugWidget_SearchBar::IsSearchActive() const
 {
 	return !FText::FromString(SearchFilter).IsEmptyOrWhitespace();
 }
 
-FString FTBDebugSearchBar::ToString() const
+FString FTBDebugWidget_SearchBar::ToString() const
 {
 	return SearchFilter ? ANSI_TO_TCHAR(SearchFilter) : FString();
 }
 
-FTBSearchBoxResult FTBDebugSearchBar::Draw(const FTBSearchBoxDropDownParams& DropDownParams)
+FTBSearchResult FTBDebugWidget_SearchBar::Draw(const FTBSearchBoxDropDownParams& InParams)
 {
 	const int32 LastSearchFilterLen = strlen(SearchFilter);
 	const bool bTextCommited = ImGui::InputTextWithHint("##SearchBox", "Search...", SearchFilter,
 		IM_ARRAYSIZE(SearchFilter), ImGuiInputTextFlags_EnterReturnsTrue);
 	
-	if (!DropDownParams.IsDropDownActive())
+	if (!InParams.IsDropDownActive())
 	{
 		return bTextCommited;
 	}
@@ -39,7 +39,7 @@ FTBSearchBoxResult FTBDebugSearchBar::Draw(const FTBSearchBoxDropDownParams& Dro
 	const FString SearchString = ToString();
 	
 	TArray<FTBSearchDropDownItem> FilteredDropDownItems;
-	for (const FTBSearchDropDownItem& Item : DropDownParams.DropDownItems)
+	for (const FTBSearchDropDownItem& Item : InParams.DropDownItems)
 	{
 		if (bSearchHasText && !Item.Name.Contains(SearchString))
 		{
@@ -61,9 +61,9 @@ FTBSearchBoxResult FTBDebugSearchBar::Draw(const FTBSearchBoxDropDownParams& Dro
 		bDropDownOpen = false;
 	}
 
-	auto OnSelection = [this, &DropDownParams]
+	auto OnSelection = [this, &InParams]
 	{
-		if (DropDownParams.bClearOnSelection)
+		if (InParams.bClearOnSelection)
 		{
 			ClearSearchFilter();
 		}
@@ -74,13 +74,14 @@ FTBSearchBoxResult FTBDebugSearchBar::Draw(const FTBSearchBoxDropDownParams& Dro
 	};
 	
 	const int32 DropdownItemsNum = FilteredDropDownItems.Num();
-	ImGui::SetNextWindowSizeConstraints(ImVec2(SearchBarSize.x, 0),ImVec2(SearchBarSize.x, DropDownParams.MaxSizeY));
+	ImGui::SetNextWindowSizeConstraints(ImVec2(SearchBarSize.x, 0),ImVec2(SearchBarSize.x, InParams.MaxSizeY));
 	ImGui::SetNextWindowPos(ImVec2(ImGui::GetItemRectMin().x, ImGui::GetItemRectMax().y));
 	
 	if (ImGui::BeginPopup("##SearchBarMenu", ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoMove |
 		ImGuiWindowFlags_NoResize | ImGuiWindowFlags_ChildWindow | ImGuiWindowFlags_NoNav))
 	{
 		HandleDropdownNavigation(DropdownItemsNum - 1);
+		
 		if (bTextCommited && DropDownSelectedIndex.IsSet())
 		{
 			const int32 SelectedIndex = DropDownSelectedIndex.GetValue();
@@ -138,22 +139,22 @@ FTBSearchBoxResult FTBDebugSearchBar::Draw(const FTBSearchBoxDropDownParams& Dro
 		ImGui::EndPopup();
 	}
 
-	return FTBSearchBoxResult();
+	return FTBSearchResult();
 }
 
-void FTBDebugSearchBar::SetSearchFilter(const FString& Input)
+void FTBDebugWidget_SearchBar::SetSearchFilter(const FString& InSearchString)
 {
-	strncpy_s(SearchFilter, TCHAR_TO_ANSI(*Input), sizeof(SearchFilter) - 1);
+	strncpy_s(SearchFilter, TCHAR_TO_ANSI(*InSearchString), sizeof(SearchFilter) - 1);
 	SearchFilter[sizeof(SearchFilter) - 1] = '\0';
 }
 
-void FTBDebugSearchBar::ClearSearchFilter()
+void FTBDebugWidget_SearchBar::ClearSearchFilter()
 {
 	SetSearchFilter("");
 	DropDownSelectedIndex.Reset();
 }
 
-void FTBDebugSearchBar::HandleDropdownNavigation(const int32 MaxItems)
+void FTBDebugWidget_SearchBar::HandleDropdownNavigation(const int32 InNumItems)
 {
 	if (!DropDownSelectedIndex.IsSet())
 	{
@@ -165,9 +166,9 @@ void FTBDebugSearchBar::HandleDropdownNavigation(const int32 MaxItems)
 		return;
 	}
 	
-	if (DropDownSelectedIndex.GetValue() > MaxItems)
+	if (DropDownSelectedIndex.GetValue() > InNumItems)
 	{
-		DropDownSelectedIndex = MaxItems;
+		DropDownSelectedIndex = InNumItems;
 	}
 	
 	TOptional<int32> NavigationOffset = {};
@@ -182,6 +183,6 @@ void FTBDebugSearchBar::HandleDropdownNavigation(const int32 MaxItems)
 
 	if (NavigationOffset.IsSet())
 	{
-		DropDownSelectedIndex = FMath::Clamp(NavigationOffset.GetValue(), 0, MaxItems);
+		DropDownSelectedIndex = FMath::Clamp(NavigationOffset.GetValue(), 0, InNumItems);
 	}
 }

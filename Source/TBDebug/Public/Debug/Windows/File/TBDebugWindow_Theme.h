@@ -4,11 +4,11 @@
 
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
-#include "Debug/Widgets/TBDebugSearchBar.h"
+#include "Debug/Widgets/TBDebugWidget_SearchBar.h"
 
 #include "TBDebugWindow_Theme.generated.h"
 
-/// @brief Debug Window to allow easy manipulation and saving/loading of ImGui themes.
+/// @brief Allows easy manipulation and saving/loading of ImGui themes.
 /// This is a replacement to the default ImGui theme editor.
 UCLASS()
 class TBDEBUG_API UTBDebugWindow_Theme : public UTBDebugWindow_Base
@@ -25,12 +25,17 @@ public:
 	/// End UTBDebugWindow Override
 
 protected:
-	
+
+	/// @brief Draw options tab for the theme editor.
 	void DrawOptions();
-	void DrawSearchBar();
+
+	/// @brief Draw sizes tab for each size option in ImGuiStyle.
 	void DrawSizes();
+
+	/// @brief Draw colors tab for each color option in ImGuiStyle.
 	void DrawColors();
 
-	FTBDebugSearchBar SearchFilter;
+	FTBDebugWidget_SearchBar SearchFilter;
+	
 	char NewThemeName[256] = "";
 };

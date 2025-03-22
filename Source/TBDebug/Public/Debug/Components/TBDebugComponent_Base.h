@@ -6,6 +6,8 @@
 
 #include "TBDebugComponent_Base.generated.h"
 
+/// TODO: Concidering a move to instanced structs instead of UObjects.
+
 UCLASS()
 class TBDEBUG_API UTBDebugComponent_Base : public UObject
 {

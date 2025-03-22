@@ -4,9 +4,12 @@
 
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
-#include "Debug/Widgets/TBDebugSearchBar.h"
+#include "Debug/Widgets/TBDebugWidget_SearchBar.h"
 
 #include "TBDebugWindow_AssetRegistry.generated.h"
+
+// TODO: Update the structure of this window into a form of asset
+// TODO: content browser so it can be a bit more useful in packaged builds.
 
 struct FAssetData;
 
@@ -20,7 +23,7 @@ struct FTBAssetData
 	int32 AssetID = 0;
 };
 
-/// @brief Debug Window that renders a list of the entire asset registry.
+/// @brief Renders a list of the entire asset registry.
 /// Selecting assets from this list will show a detailed view of that asset data. 
 UCLASS()
 class TBDEBUG_API UTBDebugWindow_AssetRegistry : public UTBDebugWindow_Base
@@ -33,7 +36,6 @@ public:
 
 	/// Begin UTBDebugWindow Override
 	virtual void OnWindowCreated() override;
-	virtual void DrawMenuBar() override;
 	virtual void DrawWindowContents() override;
 	/// End UTBDebugWindow Override
 
@@ -41,14 +43,21 @@ public:
 	void SetAssetDataSelection(const FAssetData& SelectedAssetData);
 
 private:
-	
+
+	/// @brief Draw search filter and option to refresh asset list in the menu bar.
+	void DrawMenuBar();
+
+	/// @brief Cache asset list from the asset registry.
 	void RefreshAssetList();
 	
 	TArray<FTBAssetData> AssetList;
+	
 	TOptional<FTBAssetData> SelectedAsset = {};
 	
-	FTBDebugSearchBar SearchFilter;
+	FTBDebugWidget_SearchBar SearchFilter;
+	
 	bool bSearchFilterActive = false;
 	bool bForceSort = false;
+	
 	FString SearchString = "";
 };

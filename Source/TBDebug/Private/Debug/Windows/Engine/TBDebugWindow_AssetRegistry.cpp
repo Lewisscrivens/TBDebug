@@ -4,16 +4,14 @@
 
 #include <AssetRegistry/IAssetRegistry.h>
 
-#include <imgui.h>
-
 UTBDebugWindow_AssetRegistry::UTBDebugWindow_AssetRegistry()
 {
 	WindowSettings.WindowTitle = "Asset Registry";
 	WindowSettings.MenuTitle = "Asset Registry";
 	WindowSettings.MenuCategory = "Engine";
-	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
-	WindowSettings.bEnableMenuBar = true;
 	WindowSettings.MenuTooltip = "Asset registry list";
+	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
+	WindowSettings.WindowFlags |= ImGuiWindowFlags_MenuBar;
 }
 
 void UTBDebugWindow_AssetRegistry::OnWindowCreated()
@@ -23,26 +21,33 @@ void UTBDebugWindow_AssetRegistry::OnWindowCreated()
 
 void UTBDebugWindow_AssetRegistry::DrawMenuBar()
 {
-	if (ImGui::BeginMenu("Options"))
+	if (ImGui::BeginMenuBar())
 	{
-		if (ImGui::MenuItem("Refresh Asset List"))
+		if (ImGui::BeginMenu("Options"))
 		{
-			RefreshAssetList();
-		}
+			if (ImGui::MenuItem("Refresh Asset List"))
+			{
+				RefreshAssetList();
+			}
 			
-		ImGui::EndMenu();
-	}
+			ImGui::EndMenu();
+		}
 
-	ImGui::SameLine();
-	ImGui::Dummy(ImVec2(1.0f, 0.0f));
-	ImGui::SameLine();
+		ImGui::SameLine();
+		ImGui::Dummy(ImVec2(1.0f, 0.0f));
+		ImGui::SameLine();
 		
-	ImGui::SetNextItemSpan();
-	SearchFilter.Draw();
+		ImGui::SetNextItemSpan();
+		SearchFilter.Draw();
+
+		ImGui::EndMenuBar();
+	}
 }
 
 void UTBDebugWindow_AssetRegistry::DrawWindowContents()
 {
+	DrawMenuBar();
+	
 	SearchString = SearchFilter.ToString();
 	bSearchFilterActive = SearchFilter.IsSearchActive();
 
@@ -136,7 +141,7 @@ void UTBDebugWindow_AssetRegistry::DrawWindowContents()
 			
 				ImGui::TableNextRowFirstColumn();
 				
-				ImGui::PushID(AssetData.AssetID);
+				IMGUI_ID_SCOPE(AssetData.AssetID);
 
 				const bool bIsSelected = SelectedAsset.IsSet() ? AssetData.AssetID == SelectedAsset.GetValue().AssetID : false;
 				if (ImGui::Selectable("", bIsSelected, ImGuiSelectableFlags_SpanAllColumns
@@ -153,8 +158,6 @@ void UTBDebugWindow_AssetRegistry::DrawWindowContents()
 				ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ToImU32(LoadedColor));
 				ImGui::Text(AssetData.bIsLoaded ? "Loaded" : "Unloaded");
 				ImGui::PopStyleColor();
-				
-				ImGui::PopID();
 			}
 		}
 

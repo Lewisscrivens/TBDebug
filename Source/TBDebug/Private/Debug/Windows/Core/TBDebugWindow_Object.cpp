@@ -2,8 +2,6 @@
 
 #include "Debug/Windows/Core/TBDebugWindow_Object.h"
 
-#include <imgui.h>
-
 #include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Library/TBDebugWidgetLibrary.h"
 
@@ -12,7 +10,6 @@ UTBDebugWindow_Object::UTBDebugWindow_Object()
 	WindowSettings.WindowTitle = "Object (None)";
 	WindowSettings.bRegisterInMenuBar = false;
 	WindowSettings.WindowSize = FVector2D(600.0f, 600.0f);
-	WindowSettings.bAllowMultipleInstances = true;
 }
 
 void UTBDebugWindow_Object::DrawWindowContents()

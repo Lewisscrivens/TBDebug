@@ -4,7 +4,7 @@
 
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
-#include "Debug/Widgets/TBDebugSearchBar.h"
+#include "Debug/Widgets/TBDebugWidget_SearchBar.h"
 
 #include "TBDebugWindow_Outliner.generated.h"
 
@@ -42,8 +42,8 @@ inline uint32 GetTypeHash(const FTBDebugOutlinerEntry& InToolboxFile)
 	return Hash;
 }
 
-/// @brief Debug Window that shows a list of all actors in the world.
-/// Basically the outliner panel from the editor.
+/// @brief Mirrors the functionality of unreal editors outliner panel in ImGui.
+/// This offers a detailed view of in world actors and objects.
 UCLASS()
 class TBDEBUG_API UTBDebugWindow_Outliner : public UTBDebugWindow_Base
 {
@@ -55,12 +55,14 @@ public:
 
 	/// Begin UTBDebugWindow Override
 	virtual void OnWindowCreated() override;
-	virtual void DrawMenuBar() override;
 	virtual void DrawWindowContents() override;
 	/// End UTBDebugWindow Override
 
 protected:
 
+	/// @brief Renders outliner settings for world type etc.
+	void DrawMenuBar();
+	
 	/// @brief Will clear then populate the outliner entries with the current worlds actors.
 	void RefreshOutlinerList();
 
@@ -73,7 +75,7 @@ protected:
 	UPROPERTY(Transient)
 	TArray<FTBDebugOutlinerEntry> OutlinerEntries;
 	
-	FTBDebugSearchBar SearchFilter;
+	FTBDebugWidget_SearchBar SearchFilter;
 	bool bDrawHovered = true;
 
 #if WITH_EDITOR

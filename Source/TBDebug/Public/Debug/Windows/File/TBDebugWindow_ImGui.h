@@ -8,7 +8,9 @@
 
 class UTBDebugComponent_ObjectSelector;
 
-/// @brief Debug Windows that implement all ImGui example content.
+///========================================================
+///	Debug Windows that implement all ImGui example content.
+///========================================================
 
 UCLASS()
 class TBDEBUG_API UTBDebugWindow_ImGui_Demo : public UTBDebugWindow_Base
@@ -66,18 +68,18 @@ public:
 	/// End UTBDebugWindow Override
 };
 
-//	DISABLED after creation of the UTBDebugWindow_Theme
-//
-// 	UCLASS()
-// 	class TBDEBUG_API UTBDebugWindow_ImGui_StyleEditor : public UTBDebugWindow_Base
-// 	{
-// 		GENERATED_BODY()
-// 	
-// 	public:
-// 	
-// 		UTBDebugWindow_ImGui_StyleEditor();
-// 		
-// 		/// Begin UTBDebugWindow Override
-// 		virtual void DrawWindowContents() override;
-// 		/// End UTBDebugWindow Override
-// 	};
+///	@note DISABLED after creation of the UTBDebugWindow_Theme
+///
+/// 	UCLASS()
+/// 	class TBDEBUG_API UTBDebugWindow_ImGui_StyleEditor : public UTBDebugWindow_Base
+/// 	{
+/// 		GENERATED_BODY()
+/// 	
+/// 	public:
+/// 	
+/// 		UTBDebugWindow_ImGui_StyleEditor();
+/// 		
+/// 		/// Begin UTBDebugWindow Override
+/// 		virtual void DrawWindowContents() override;
+/// 		/// End UTBDebugWindow Override
+/// 	};

@@ -5,9 +5,6 @@
 #include <ShowFlags.h>
 #include <BufferVisualizationData.h>
 
-#include <imgui.h>
-#include <Fonts/FontAwesomeHelpers.h>
-
 #include "Debug/Library/TBDebugLibrary.h"
 
 struct FTBMaterialIteratorWithLambda
@@ -31,8 +28,8 @@ UTBDebugWindow_Rendering::UTBDebugWindow_Rendering()
 	WindowSettings.WindowTitle = "Rendering";
 	WindowSettings.MenuTitle = "Rendering";
 	WindowSettings.MenuCategory = "Engine";
-	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
 	WindowSettings.MenuTooltip = "Unreal engine scalability settings";
+	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
 }
 
 void UTBDebugWindow_Rendering::OnWindowCreated()
@@ -70,10 +67,8 @@ void UTBDebugWindow_Rendering::DrawScalabilityTab()
 	const int32 CurrentQualityLevel = ScalabilityQuality.GetSingleQualityLevel();
 	const FString CurrentQualityLevelString = CurrentQualityLevel == -1 ?
 		"Custom" : Scalability::GetQualityLevelText(CurrentQualityLevel, 5).ToString();
-
-	const char* CurrentQualityLevelText = TCHAR_TO_ANSI(*CurrentQualityLevelString);
 	
-	if (ImGui::BeginTable("##ScalabilityTable", 2))
+	if (ImGui::BeginTable("##ScalabilityTable", 2, ImGuiTableFlags_RowBg))
 	{
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
@@ -93,12 +88,12 @@ void UTBDebugWindow_Rendering::DrawScalabilityTab()
 		ImGui::TableNextColumn();
 
 		ImGui::SetNextItemSpan();
-		if (ImGui::BeginCombo("##QualityLevel", CurrentQualityLevelText))
+		if (ImGui::BeginCombo("##QualityLevel", TCHAR_TO_ANSI(*CurrentQualityLevelString)))
 		{
 			for (int32 i = 0; i < 5; ++i)
 			{
-				const char* QualityLevelText = TCHAR_TO_ANSI(*Scalability::GetQualityLevelText(i, 5).ToString());
-				if (ImGui::Selectable(QualityLevelText, i == CurrentQualityLevel))
+				const FString QualityLevelString = Scalability::GetQualityLevelText(i, 5).ToString();
+				if (ImGui::Selectable(TCHAR_TO_ANSI(*QualityLevelString), i == CurrentQualityLevel))
 				{
 					ScalabilityQuality.SetFromSingleQualityLevel(i);
 					bHasChanged = true;
@@ -214,11 +209,7 @@ void UTBDebugWindow_Rendering::DrawScalabilityTab()
 
 void UTBDebugWindow_Rendering::DrawViewModeTab()
 {
-	ImGui::PushID("UTBDebugWindow_Rendering::DrawViewModeTab");
-	ON_SCOPE_EXIT
-	{
-		ImGui::PopID();
-	};
+	IMGUI_ID_SCOPE("##DrawViewModeTab");
 	
 	check(IsValid(GEngine));
 	if (!ensureMsgf(IsValid(GEngine->GameViewport), TEXT("Trying to set view-mode on non-existant viewport?!")))
@@ -238,12 +229,13 @@ void UTBDebugWindow_Rendering::DrawViewModeTab()
 			ViewModeDisplayName = UEnum::GetValueAsString(ViewMode);
 		}
 
-		ImGui::PushID(TCHAR_TO_ANSI(*ViewModeDisplayName));
-		if (ImGui::Selectable("", false, ImGuiSelectableFlags_SpanAllColumns))
 		{
-			SetViewMode(ViewMode);
+			IMGUI_ID_SCOPE(TCHAR_TO_ANSI(*ViewModeDisplayName));
+			if (ImGui::Selectable("", false, ImGuiSelectableFlags_SpanAllColumns))
+			{
+				SetViewMode(ViewMode);
+			}
 		}
-		ImGui::PopID();
 
 		ImGui::SameLine();
 
@@ -266,7 +258,7 @@ void UTBDebugWindow_Rendering::DrawViewModeTab()
 	ImGui::Separator();
 	ImGui::Spacing();
 	
-	if (ImGui::BeginTable("##GeneralViewModeTable", 2, ImGuiTableFlags_SizingStretchProp))
+	if (ImGui::BeginTable("##GeneralViewModeTable", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_RowBg))
 	{
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 25.0f);
 		ImGui::TableSetupColumn("");
@@ -289,7 +281,7 @@ void UTBDebugWindow_Rendering::DrawViewModeTab()
 	ImGui::Separator();
 	ImGui::Spacing();
 
-	if (ImGui::BeginTable("##OptimizationViewModeTable", 2, ImGuiTableFlags_SizingStretchProp))
+	if (ImGui::BeginTable("##OptimizationViewModeTable", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_RowBg))
 	{
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 25.0f);
 		ImGui::TableSetupColumn("");
@@ -314,7 +306,7 @@ void UTBDebugWindow_Rendering::DrawViewModeTab()
 	ImGui::Separator();
 	ImGui::Spacing();
 
-	if (ImGui::BeginTable("##LODViewModeTable", 2, ImGuiTableFlags_SizingStretchProp))
+	if (ImGui::BeginTable("##LODViewModeTable", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_RowBg))
 	{
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 25.0f);
 		ImGui::TableSetupColumn("");
@@ -330,13 +322,14 @@ void UTBDebugWindow_Rendering::DrawViewModeTab()
 		ImGui::TableNextRowFirstColumn();
 
 		bool bSelected = false;
-			
-		ImGui::PushID(TCHAR_TO_ANSI(*ModeName));
-		if (ImGui::Selectable("", false, ImGuiSelectableFlags_SpanAllColumns))
+
 		{
-			bSelected = true;
+			IMGUI_ID_SCOPE(TCHAR_TO_ANSI(*ModeName));
+			if (ImGui::Selectable("", false, ImGuiSelectableFlags_SpanAllColumns))
+			{
+				bSelected = true;
+			}
 		}
-		ImGui::PopID();
 
 		ImGui::SameLine();
 
@@ -362,7 +355,7 @@ void UTBDebugWindow_Rendering::DrawViewModeTab()
 		ImGui::Separator();
 		ImGui::Spacing();
 
-		if (ImGui::BeginTable("##BufferViewModeTable", 2, ImGuiTableFlags_SizingStretchProp))
+		if (ImGui::BeginTable("##BufferViewModeTable", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_RowBg))
 		{
 			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 25.0f);
 			ImGui::TableSetupColumn("");
@@ -402,7 +395,7 @@ void UTBDebugWindow_Rendering::PopulateVisualizationBuffers()
 	GetBufferVisualizationData().IterateOverAvailableMaterials(Iterator);
 }
 
-bool UTBDebugWindow_Rendering::SetViewMode(const EViewModeIndex ViewMode)
+bool UTBDebugWindow_Rendering::SetViewMode(const EViewModeIndex InViewMode)
 {
 	check(IsValid(GEngine));
 	if (!ensureAlwaysMsgf(IsValid(GEngine->GameViewport), TEXT("Trying to set view-mode on non-existant viewport?!")))
@@ -410,7 +403,7 @@ bool UTBDebugWindow_Rendering::SetViewMode(const EViewModeIndex ViewMode)
 		return false;
 	}
 
-	const int32 NewViewModeIndex = ViewMode;
+	const int32 NewViewModeIndex = InViewMode;
 	if (!FMath::IsWithin(NewViewModeIndex, 0, static_cast<int32>(EViewModeIndex::VMI_Max)))
 	{
 		return false;
@@ -459,12 +452,12 @@ bool UTBDebugWindow_Rendering::SetViewMode(const EViewModeIndex ViewMode)
 	return true;
 }
 
-bool UTBDebugWindow_Rendering::SetBufferVisualizationMode(const FString& BufferModeName)
+bool UTBDebugWindow_Rendering::SetBufferVisualizationMode(const FString& InBufferModeName)
 {
 	APlayerController* PlayerController = FTBDebugLibrary::GetLocalPlayerController();
 	if (IsValid(PlayerController))
 	{
-		const FString BufferCommand = "r.BufferVisualizationTarget " + BufferModeName;
+		const FString BufferCommand = "r.BufferVisualizationTarget " + InBufferModeName;
 		PlayerController->ConsoleCommand(BufferCommand);
 		return true;
 	}

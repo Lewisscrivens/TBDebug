@@ -2,8 +2,6 @@
 
 #include "Debug/Windows/Engine/TBDebugWindow_Client.h"
 
-#include <imgui.h>
-
 #include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Library/TBDebugWidgetLibrary.h"
 
@@ -12,8 +10,8 @@ UTBDebugWindow_Client::UTBDebugWindow_Client()
 	WindowSettings.WindowTitle = "Client";
 	WindowSettings.MenuTitle = "Client";
 	WindowSettings.MenuCategory = "Engine";
-	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
 	WindowSettings.MenuTooltip = "Client tools and data for active net connection";
+	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
 }
 
 void UTBDebugWindow_Client::DrawWindowContents()
@@ -45,7 +43,7 @@ void UTBDebugWindow_Client::DrawWindowContents()
 			ImGui::TableNextColumn();
 			ImGui::Text(TCHAR_TO_ANSI(*PlayerController->GetName()));
 			ImGui::SameLine();
-			FTBDebugWidgetLibrary::DrawViewActorButton(PlayerController);
+			FTBDebugWidgetLibrary::DrawActorButton(PlayerController);
 
 			ImGui::TableNextRowFirstColumn();
 
@@ -66,7 +64,7 @@ void UTBDebugWindow_Client::DrawWindowContents()
 			if (IsValid(ControlledPawn))
 			{
 				ImGui::SameLine();
-				FTBDebugWidgetLibrary::DrawViewActorButton(ControlledPawn);
+				FTBDebugWidgetLibrary::DrawActorButton(ControlledPawn);
 			}
 
 			ImGui::TableNextRowFirstColumn();

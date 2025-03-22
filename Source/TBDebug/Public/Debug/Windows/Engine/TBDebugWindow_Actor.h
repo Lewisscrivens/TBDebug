@@ -4,13 +4,13 @@
 
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
-#include "Debug/Widgets/TBDebugSearchBar.h"
+#include "Debug/Widgets/TBDebugWidget_SearchBar.h"
 
 #include "TBDebugWindow_Actor.generated.h"
 
 class UTBDebugComponent_ActorSelector;
 
-/// @brief Debug Window that mirrors the functionality of unreal editors details panel.
+/// @brief Mirrors the functionality of unreal editors details panel in ImGui.
 /// This offers a detailed view of any actor and it's components.
 UCLASS()
 class TBDEBUG_API UTBDebugWindow_Actor : public UTBDebugWindow_Base
@@ -27,6 +27,8 @@ public:
 	/// End UTBDebugWindow Override
 
 	/// @brief Sets the selected actor and updates the viewport to render that actor.
+	/// @param SelectedActor The actor to be selected/viewed in the window.
+	/// @param bReadOnly Should only allow components/properties to be read only.
 	void SetActorSelection(AActor* SelectedActor, bool bReadOnly = false);
 
 	/// @brief Clears the actor selection view.
@@ -34,7 +36,7 @@ public:
 
 protected:
 	
-	FTBDebugSearchBar SearchFilter;
+	FTBDebugWidget_SearchBar SearchFilter;
 
 	UPROPERTY(Transient)
 	UActorComponent* SelectedComponent = nullptr;

@@ -6,10 +6,10 @@
 
 #include "TBDebugServerLiaison.generated.h"
 
-/// @brief Used as a middle-man for spectrum Client - Server communication.
-/// @note Only created on the server and the autonomous proxy owner.
-/// @note A useful place to put debug ServerRPC's and store any replicated data you want communicated
-/// between a server and client. (This way we avoid making a user rely on a specific APlayerController via inheritance)
+/// @brief Used as a middle-man for TBDebug Client - Server communication.
+/// @note Only created on the authority/autonomous proxies.
+/// @note A useful place to put debug ServerRPC's and store any replicated data you want communicated between a server and client.
+/// (This way we avoid making a user rely on a specific APlayerController via inheritance)
 UCLASS()
 class TBDEBUG_API ATBDebugServerLiaison : public AActor
 {
@@ -19,7 +19,7 @@ public:
 
 	ATBDebugServerLiaison();
 
-	/// Get the servers current frame rate per second.
+	/// @brief Get the servers current frame rate per second.
 	float GetServerFrameRate() const;
 
 protected:

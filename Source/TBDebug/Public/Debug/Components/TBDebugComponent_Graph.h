@@ -11,6 +11,10 @@
 
 #include "TBDebugComponent_Graph.generated.h"
 
+/// TODO: Needs a rework to simplify graph setup.
+/// TODO: Add support for different looking graph types.
+/// TODO: Add graph subsystem to register graphs so they can optionally persist and can update with the window closed.
+
 UENUM()
 enum class ETBDebugTimelineMode : uint8
 {

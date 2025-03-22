@@ -4,11 +4,11 @@
 
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
-#include "Debug/Widgets/TBDebugSearchBar.h"
+#include "Debug/Widgets/TBDebugWidget_SearchBar.h"
 
 #include "TBDebugWindow_GameplayTags.generated.h"
 
-/// @brief Debug Window that renders the list of registered gameplay tags.
+/// @brief Shows the list of registered gameplay tags.
 /// This is akin to the gameplay tags manager in project settings.
 UCLASS()
 class TBDEBUG_API UTBDebugWindow_GameplayTags : public UTBDebugWindow_Base
@@ -25,5 +25,5 @@ public:
 
 private:
 
-	FTBDebugSearchBar SearchFilter;
+	FTBDebugWidget_SearchBar SearchFilter;
 };

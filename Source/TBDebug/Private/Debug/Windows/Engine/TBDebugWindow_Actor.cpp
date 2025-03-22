@@ -2,8 +2,6 @@
 
 #include "Debug/Windows/Engine/TBDebugWindow_Actor.h"
 
-#include <imgui.h>
-
 #include "Debug/Components/TBDebugComponent_ActorSelector.h"
 #include "Debug/Library/TBDebugWidgetLibrary.h"
 
@@ -12,9 +10,8 @@ UTBDebugWindow_Actor::UTBDebugWindow_Actor()
 	WindowSettings.WindowTitle = "Actor";
 	WindowSettings.MenuTitle = "Actor";
 	WindowSettings.MenuCategory = "Engine";
-	WindowSettings.WindowSize = FVector2D(600.0f, 600.0f);
 	WindowSettings.MenuTooltip = "Actor details panel";
-	WindowSettings.bAllowMultipleInstances = true;
+	WindowSettings.WindowSize = FVector2D(600.0f, 600.0f);
 }
 
 void UTBDebugWindow_Actor::OnWindowCreated()

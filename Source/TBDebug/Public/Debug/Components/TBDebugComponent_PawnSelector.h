@@ -6,6 +6,12 @@
 
 #include "TBDebugComponent_PawnSelector.generated.h"
 
+/// TODO: This whole selection components needs a refactor.
+/// TODO: Will be replaced with selection context in the TBDebugSubsystem for select via mouse.
+/// TODO: This component will be replaced with a TBDebugWidget_PawnSelector with a TBDebugWidget_ObjectSelector parent.
+/// TODO: Doesn't really need to be a UObject.
+/// TODO: Also debug components in general are going to be removed and can be registered to a window instead.
+
 class APawn;
 class APlayerController;
 class APlayerState;

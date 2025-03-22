@@ -46,60 +46,60 @@ FString UTBDebugThemeManager::GetActiveThemeName() const
 	return ActiveThemeName;
 }
 
-bool UTBDebugThemeManager::CreateOrOverwriteTheme(const FString& ThemeName, const ImGuiStyle& Style)
+bool UTBDebugThemeManager::CreateOrOverwriteTheme(const FString& InThemeName, const ImGuiStyle& InStyle)
 {
-	if (ThemeName.IsEmpty() || ThemeName == DefaultThemeName || ThemeName == UnrealThemeName)
+	if (InThemeName.IsEmpty() || InThemeName == DefaultThemeName || InThemeName == UnrealThemeName)
 	{
 		UE_LOG(LogTBDebugThemes, Warning, TEXT("Cannot overwrite default themes!"));
 		return false;
 	}
 	
-	ImGuiStyle& NewStyle = DebugThemeData.Themes.FindOrAdd(ThemeName);
-	NewStyle = Style;
+	ImGuiStyle& NewStyle = DebugThemeData.Themes.FindOrAdd(InThemeName);
+	NewStyle = InStyle;
 	SaveConfig();
 	return true;
 }
 
-void UTBDebugThemeManager::TryDeleteTheme(const FString& ThemeName)
+void UTBDebugThemeManager::TryDeleteTheme(const FString& InThemeName)
 {
-	if (!DebugThemeData.Themes.Contains(ThemeName))
+	if (!DebugThemeData.Themes.Contains(InThemeName))
 	{
-		UE_LOG(LogTBDebugThemes, Warning, TEXT("Cannot find theme %s to delete!"), *ThemeName);
+		UE_LOG(LogTBDebugThemes, Warning, TEXT("Cannot find theme %s to delete!"), *InThemeName);
 		return;
 	}
 	
-	if (ThemeName == DefaultThemeName || ThemeName == UnrealThemeName)
+	if (InThemeName == DefaultThemeName || InThemeName == UnrealThemeName)
 	{
 		UE_LOG(LogTBDebugThemes, Warning, TEXT("Cannot delete default themes!"));
 		return;
 	}
 
-	DebugThemeData.Themes.Remove(ThemeName);
+	DebugThemeData.Themes.Remove(InThemeName);
 	SaveConfig();
 }
 
-void UTBDebugThemeManager::ApplyTheme(const FString& ThemeName)
+void UTBDebugThemeManager::ApplyTheme(const FString& InThemeName)
 {
-	if (ThemeName == DefaultThemeName)
+	if (InThemeName == DefaultThemeName)
 	{
 		ImGuiStyle& ImGuiStyle = ImGui::GetStyle();
 		ImGuiStyle = DefaultTheme;
 	}
-	else if (ThemeName ==UnrealThemeName)
+	else if (InThemeName ==UnrealThemeName)
 	{
 		ApplyUnrealTheme();
 	}
-	else if (DebugThemeData.Themes.Contains(ThemeName))
+	else if (DebugThemeData.Themes.Contains(InThemeName))
 	{
 		ImGuiStyle& ImGuiStyle = ImGui::GetStyle();
-		ImGuiStyle = DebugThemeData.Themes.FindRef(ThemeName);;
+		ImGuiStyle = DebugThemeData.Themes.FindRef(InThemeName);;
 	}
 	else
 	{
 		return;
 	}
 	
-	ActiveThemeName = ThemeName;
+	ActiveThemeName = InThemeName;
 	SaveConfig();
 	ThemeChangedEvent.Broadcast();
 }
@@ -127,7 +127,7 @@ void UTBDebugThemeManager::ApplyUnrealTheme()
 	ImGuiStyle.FrameBorderSize = 0.0f;
 	ImGuiStyle.ItemSpacing = ImVec2(8.0f, 4.0f);
 	ImGuiStyle.ItemInnerSpacing = ImVec2(4.0f, 4.0f);
-	ImGuiStyle.CellPadding = ImVec2(4.0f, 2.0f);
+	ImGuiStyle.CellPadding = ImVec2(4.0f, 3.0f);
 	ImGuiStyle.IndentSpacing = 21.0f;
 	ImGuiStyle.ColumnsMinSpacing = 6.0f;
 	ImGuiStyle.ScrollbarSize = 12.0f;

@@ -38,20 +38,18 @@ struct TBDEBUG_API FTBSearchBoxDropDownParams
 	
 	/// The max size in the Y axis for the drop-down popup.
 	float MaxSizeY = 300.0f;
-
-	/// #TODO Add option for vertical drop down?
 };
 
 /// @brief Search result returned when enter is pressed or in the case we have an
 /// active drop down menu, when something is selected.
-struct TBDEBUG_API FTBSearchBoxResult
+struct TBDEBUG_API FTBSearchResult
 {
-	FTBSearchBoxResult() = default;
-	FTBSearchBoxResult(bool bEnterPressed)
+	FTBSearchResult() = default;
+	FTBSearchResult(bool bEnterPressed)
 		: bTextCommited(bEnterPressed)
 	{}
 	
-	FTBSearchBoxResult(int32 PressedIdx)
+	FTBSearchResult(int32 PressedIdx)
 		: bTextCommited(true)
 		, PressedIndex(PressedIdx)
 	{}
@@ -68,7 +66,7 @@ struct TBDEBUG_API FTBSearchBoxResult
 };
 
 /// @brief Search bar helper for unreal to ImGui.
-struct TBDEBUG_API FTBDebugSearchBar
+struct TBDEBUG_API FTBDebugWidget_SearchBar
 {
 	/// @brief Returns true if the search filter has any text input.
 	bool IsSearchActive() const;
@@ -77,16 +75,18 @@ struct TBDEBUG_API FTBDebugSearchBar
 	FString ToString() const;
 
 	/// @brief Draw's the search bar.
-	FTBSearchBoxResult Draw(const FTBSearchBoxDropDownParams& DropDownParams = FTBSearchBoxDropDownParams());
+	FTBSearchResult Draw(const FTBSearchBoxDropDownParams& InParams = FTBSearchBoxDropDownParams());
 
 	/// @brief Set the current search text input.
-	void SetSearchFilter(const FString& Input);
+	/// @param InSearchString Search string to set the text input to.
+	void SetSearchFilter(const FString& InSearchString);
 
 	/// @brief Clears the current search text.
 	void ClearSearchFilter();
 
 	/// @brief Seperated logic for handling drop down input.
-	void HandleDropdownNavigation(const int32 MaxItems);
+	/// @param InNumItems Number of items being navigated.
+	void HandleDropdownNavigation(const int32 InNumItems);
 
 private:
 	

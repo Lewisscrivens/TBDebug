@@ -4,56 +4,29 @@
 
 #include <UObject/Object.h>
 
+#include <imgui.h>
+#include <imgui_internal.h>
+#include <ImGuiContext.h>
+#include <Fonts/FontAwesomeHelpers.h>
+
+#include "Debug/Types/TBDebugWindowTypes.h"
+
 #include "TBDebugWindow_Base.generated.h"
 
 class UTBDebugComponent_Base;
 
-struct FTBDebugWindowSettings
-{
-	/// Initial screen-space size of the window.
-	FVector2D WindowSize = FVector2D(350.0f, 500.0f);
-
-	/// The name that will show up along the top of the ImGui window.
-	FString WindowTitle = "Placeholder Title";
-
-	/// The name that will show up in the ImGui menu.
-	FString MenuTitle = "Placeholder Title";
-
-	/// Category placement within the debug menu.
-	/// @note Submenus are done via . like so Tools.SomeSubCategory
-	FString MenuCategory = "Uncategorized";
-
-	/// The windows menu item's priority for ordering where higher priority means higher to the top of the list in its category.
-	/// @note By default, its 100.
-	int32 MenuPriority = 100;
-
-	/// Menu bar tooltip shown when you hover over this option.
-	TOptional<FString> MenuTooltip = TOptional<FString>();
-	
-	/// Initial screen-space location of the window.
-	TOptional<FVector2D> WindowLocation = TOptional<FVector2D>();
-
-	/// Opacity of the window.
-	TOptional<float> WindowBackgroundAlpha = TOptional<float>();
-
-	/// Should the window be automatically added to the menu bar on startup?
-	bool bRegisterInMenuBar = true;
-	
-	/// Can the window render a menu bar?
-	bool bEnableMenuBar = false;
-
-	/// Can there be multiple instances of this window?
-	bool bAllowMultipleInstances = false;
-};
+DECLARE_MULTICAST_DELEGATE(FTBDebugWindowMulticastEvent);
 
 UCLASS(Abstract)
 class TBDEBUG_API UTBDebugWindow_Base : public UObject
 {
 	GENERATED_BODY()
 
+	friend class UTBDebugWindowManager;
+
 public:
 
-	void Initialise(int32 InstanceID, const TOptional<FTBDebugWindowSettings> WindowParams = {});
+	void Initialise(int32 InInstanceID, const TOptional<FTBDebugWindowSettings> InWindowParams = {});
 	
 	/// @brief Ran when the window is first created.
 	virtual void OnWindowCreated() {}
@@ -74,22 +47,19 @@ public:
 	/// @brief Draws the windows contents, by default it is advised to override this completely.
 	virtual void DrawWindowContents();
 
-	/// @brief Draws the windows menu bar.
-	/// @note You don't need to call BeginMenu and EndMenu!
-	/// @note This will not be called unless the window settings have bEnableMenuBar set to true!
-	virtual void DrawMenuBar() {}
-
 	/// @brief Called when the debugger is enabled / disabled.
 	virtual void OnDebugStateChanged(bool bEnabled);
 
 	/// @brief Rerun true to register the window should be drawn as an option in the debug menu.
 	virtual bool IsWindowEnabled() const; 
 
+	/// TODO: Going to remove these and have them register from the component side to the window.
 	/// @brief Register a debug component of type UTBDebugComponent_Base, so it is ticked and drawn by default.
-	void RegisterDebugComponent(UTBDebugComponent_Base* DebugComponent);
+	void RegisterDebugComponent(UTBDebugComponent_Base* InDebugComponent);
 
+	/// TODO: Going to remove these and have them register from the component side to the window.
 	/// @brief Remove and unregister a debug component of type UTBDebugComponent_Base.
-	void RemoveDebugComponent(UTBDebugComponent_Base* DebugComponent);
+	void RemoveDebugComponent(UTBDebugComponent_Base* InDebugComponent);
 
 	/// @brief Queue this window to be focussed next ImGui draw frame.
 	void FocusWindow();
@@ -104,11 +74,24 @@ public:
 	FString GetWindowID() const;
 
 protected:
+
+	void WindowCreated();
+	void WindowRemoved();
+
+public:
+	
+	/// @brief Ran when this window is initialised.
+	FTBDebugWindowMulticastEvent OnWindowCreatedEvent;
+
+	/// @brief Ran when this window is closed/removed.
+	FTBDebugWindowMulticastEvent OnWindowRemovedEvent;
+
+protected:
 	
 	/// List of debug components registered to this window.
 	TArray<UTBDebugComponent_Base*> DebugComponents;
 	
-	FTBDebugWindowSettings WindowSettings = {};
+	FTBDebugWindowSettings WindowSettings;
 	
 	bool bWindowOpen = true;
 	bool bWantsFocus = false;

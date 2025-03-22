@@ -6,7 +6,7 @@
 
 #include "TBDebugWindow_Rendering.generated.h"
 
-/// @brief Debug window that allows adjustment of the Scalability settings via ImGui.
+/// @brief Allows adjustment of the Scalability settings via ImGui.
 UCLASS()
 class TBDEBUG_API UTBDebugWindow_Rendering : public UTBDebugWindow_Base
 {
@@ -23,10 +23,10 @@ public:
 
 protected:
 
-	/// @brief Draw Unreals default scalability settings.
+	/// @brief Draw application scalability settings.
 	void DrawScalabilityTab();
 
-	/// @brief Draw Unreals view mode settings.
+	/// @brief Draw RHI view mode settings.
 	void DrawViewModeTab();
 
 	/// @brief Populate visualization buffers.
@@ -36,10 +36,10 @@ protected:
 	/// Other areas of the engine rely on a cheat manager being enabled due to networking restrictions.
 	/// We want this functionality via ImGui and disregard the need for a cheat manager.
 	/// @returns True if the view mode was set successfully, false otherwise.
-	bool SetViewMode(const EViewModeIndex ViewMode);
+	bool SetViewMode(const EViewModeIndex InViewMode);
 
 	/// @brief Set the buffer visualization mode by name.
-	bool SetBufferVisualizationMode(const FString& BufferModeName);
+	bool SetBufferVisualizationMode(const FString& InBufferModeName);
 
 	/// Buffer Material names mapped to their UI friendly display names for the Buffer visualization materials modes.
 	UPROPERTY(Transient)

@@ -4,6 +4,34 @@
 
 struct ImGuiWindow;
 
+#define IMGUI_ID_SCOPE(id)	\
+	ImGui::PushID(id);		\
+	ON_SCOPE_EXIT			\
+	{						\
+		ImGui::PopID();		\
+	}
+
+#define IMGUI_DISABLE_SCOPE()	\
+	ImGui::BeginDisabled(true);	\
+	ON_SCOPE_EXIT				\
+	{							\
+		ImGui::EndDisabled();	\
+	}
+
+#define IMGUI_INDENT_SCOPE()	\
+	ImGui::Indent();			\
+	ON_SCOPE_EXIT				\
+	{							\
+		ImGui::Unindent();		\
+	}
+
+#define IMGUI_UNINDENT_SCOPE()	\
+	ImGui::Unindent();			\
+	ON_SCOPE_EXIT				\
+	{							\
+		ImGui::Indent();		\
+	}
+
 namespace ImGui
 {
 	/// @brief Converts ImGui 32-bit color types to Unreal FColor type.
@@ -54,6 +82,9 @@ namespace ImGui
 
 	/// @brief Draws ImGui::Selectable with checkbox functionality.
     IMGUI_API bool CheckboxSelectable(const char* InText, bool& bCheckedState);
+
+	/// @brief Draws ImGui::Button text only unless hovered.
+	IMGUI_API bool TextButton(const char* InText);
 
 	/// @brief Draws ImGui::ColorEdit4 but supports a FColor.
 	IMGUI_API bool FColorEdit(const char* InLabel, FColor& OutColor, ImGuiColorEditFlags InFlags = 0);

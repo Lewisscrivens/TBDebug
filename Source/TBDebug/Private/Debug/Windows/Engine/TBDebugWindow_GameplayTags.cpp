@@ -4,8 +4,6 @@
 
 #include <GameplayTagsManager.h>
 
-#include <imgui.h>
-
 #include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Library/TBDebugWidgetLibrary.h"
 
@@ -14,8 +12,8 @@ UTBDebugWindow_GameplayTags::UTBDebugWindow_GameplayTags()
 	WindowSettings.WindowTitle = "Gameplay Tags";
 	WindowSettings.MenuTitle = "Gameplay Tags";
 	WindowSettings.MenuCategory = "Engine";
-	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
 	WindowSettings.MenuTooltip = "Registered gameplay tags";
+	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
 }
 
 void UTBDebugWindow_GameplayTags::DrawWindowContents()
@@ -29,5 +27,5 @@ void UTBDebugWindow_GameplayTags::DrawWindowContents()
 	const FString SearchString = SearchFilter.ToString();
 	const FGameplayTagContainer RootTags = FTBDebugLibrary::GetAllGameplayRootTags();
 	
-	FTBDebugWidgetLibrary::DrawGameplayTagTreeForTags(RootTags, SelectedTags, false, SearchString);
+	FTBDebugWidgetLibrary::DrawGameplayTagTree_Recursive(RootTags, SelectedTags, false, SearchString);
 }

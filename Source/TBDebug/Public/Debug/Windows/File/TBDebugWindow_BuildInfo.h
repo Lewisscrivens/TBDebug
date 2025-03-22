@@ -6,7 +6,7 @@
 
 #include "TBDebugWindow_BuildInfo.generated.h"
 
-/// @brief Debug Window used to show current build info like CL number, Build date etc.
+/// @brief Shows the current build info like CL number, Build date etc.
 UCLASS()
 class TBDEBUG_API UTBDebugWindow_BuildInfo : public UTBDebugWindow_Base
 {

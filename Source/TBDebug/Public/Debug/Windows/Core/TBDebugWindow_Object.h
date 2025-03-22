@@ -4,13 +4,12 @@
 
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
-#include "Debug/Widgets/TBDebugSearchBar.h"
+#include "Debug/Widgets/TBDebugWidget_SearchBar.h"
 
 #include "TBDebugWindow_Object.generated.h"
 
-/// @brief Debug Window that mirrors the functionality of unreal editors details panel.
-/// This offers a detailed view of any UObject type. This will query for existing templated classes
-/// registered for specific types too.
+/// @brief Mirrors the functionality of unreal editors details panel for UObjects.
+/// Alternatively, this will render an ImGui view registered by the object via // TODO
 UCLASS()
 class TBDEBUG_API UTBDebugWindow_Object : public UTBDebugWindow_Base
 {
@@ -25,6 +24,8 @@ public:
 	/// End UTBDebugWindow Override
 
 	/// @brief Sets the object rendered within this window.
+	/// @param InObject Object being viewed.
+	/// @param bReadOnly Should the objects properties be read only?
 	void SetObject(UObject* InObject, bool bReadOnly = false);
 
 	/// @brief Removes the object being viewed.
@@ -32,7 +33,7 @@ public:
 
 protected:
 	
-	FTBDebugSearchBar SearchFilter;
+	FTBDebugWidget_SearchBar SearchFilter;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UObject> Object = nullptr;

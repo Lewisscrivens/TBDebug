@@ -1,5 +1,4 @@
-﻿#pragma once
-// Copyright Lewis Scrivens. All Rights Reserved.
+﻿// Copyright Lewis Scrivens. All Rights Reserved.
 
 #pragma once
 
@@ -7,8 +6,8 @@
 
 #include "TBDebugWindow_Function.generated.h"
 
-/// @brief Debug Window that renders a given UFunction from an Object.
-/// This allows execution of a UFunction and a way to observe the result.
+/// @brief Debug Window used to render UFunctions via ImGui.
+/// This allows execution of a given UFunction in a way to observe the result.
 UCLASS()
 class TBDEBUG_API UTBDebugWindow_Function : public UTBDebugWindow_Base
 {
@@ -20,17 +19,24 @@ public:
 	~UTBDebugWindow_Function();
 
 	/// Begin UTBDebugWindow Override
-	virtual void DrawMenuBar() override;
 	virtual void DrawWindowContents() override;
 	/// End UTBDebugWindow Override
 
 	/// @brief Sets this window to preview the given function.
+	/// @param InOwner Owner of the function.
+	/// @param InFunction Function to be viewed.
 	void SetFunction(UObject* InOwner, UFunction* InFunction);
 
 	/// @brief Removes the function binding.
 	void Clear();
 
+	/// @brief Checks this function window is valid.
+	bool IsValid() const;
+
 protected:
+	
+	/// @brief Draw function options for resetting params etc.
+	void DrawMenuBar();
 
 	UPROPERTY(Transient)
 	TObjectPtr<UObject> FunctionOwner = nullptr;

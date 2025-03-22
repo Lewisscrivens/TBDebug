@@ -4,9 +4,6 @@
 
 #include <Engine/OverlapResult.h>
 
-#include <imgui.h>
-#include <Fonts/FontAwesomeHelpers.h>
-
 #include "Debug/Library/TBDebugDrawLibrary.h"
 #include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Library/TBDebugWidgetLibrary.h"
@@ -41,9 +38,9 @@ UTBDebugWindow_Collision::UTBDebugWindow_Collision()
 	WindowSettings.WindowTitle = "Collision";
 	WindowSettings.MenuTitle = "Collision";
 	WindowSettings.MenuCategory = "Engine";
-	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
 	WindowSettings.MenuTooltip = "Collision query tool for debugging collision in-game";
-	WindowSettings.bEnableMenuBar = true;
+	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
+	WindowSettings.WindowFlags |= ImGuiWindowFlags_MenuBar;
 }
 
 void UTBDebugWindow_Collision::OnWindowCreated()
@@ -64,108 +61,117 @@ void UTBDebugWindow_Collision::OnWindowCreated()
 
 void UTBDebugWindow_Collision::DrawMenuBar()
 {
-	// Query options.
-	if (ImGui::BeginMenu("Query"))
+	if (ImGui::BeginMenuBar())
 	{
-		if (ImGui::BeginTable("##QueryOptionsTable", 2, ImGuiTableFlags_SizingFixedSame))
+		// Query options.
+		if (ImGui::BeginMenu("Query"))
 		{
-			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
-			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
-			
-			ImGui::TableNextRowFirstColumn();
-
-			ImGui::TextAligned("Query Type:");
-			ImGui::TableNextColumn();
-
-			ImGui::PushID("##QueryType");
-			ImGui::SetNextItemSpan();
-			FTBDebugWidgetLibrary::DrawEnumComboBox(QueryType);
-			ImGui::PopID();
-
-			ImGui::TableNextRowFirstColumn();
-			
-			ImGui::TextAligned("Query Mode:");
-			ImGui::TableNextColumn();
-
-			ImGui::PushID("##QueryMode");
-			ImGui::SetNextItemSpan();
-			if (FTBDebugWidgetLibrary::DrawEnumComboBox(QueryMode))
+			if (ImGui::BeginTable("##QueryOptionsTable", 2, ImGuiTableFlags_SizingFixedSame))
 			{
-				UpdateQueryTypes();
-			}
-			ImGui::PopID();
+				ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
+				ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
+				
+				ImGui::TableNextRowFirstColumn();
 
-			ImGui::TableNextRowFirstColumn();
-			
-			ImGui::TextAligned("Query Distance:");
-			ImGui::TableNextColumn();
-	
-			ImGui::SetNextItemWidth(100.0f);
-			ImGui::DragFloat("##QueryDistance", &QueryDistance, 2, 10.0f, 1000000.0f);
-
-			ImGui::TableNextRowFirstColumn();
-			
-			if (QueryType == ETBDebugCollisionQueryType::Sweep)
-			{
-				ImGui::TextAligned("Query Radius:");
+				ImGui::TextAligned("Query Type:");
 				ImGui::TableNextColumn();
-	
-				ImGui::SetNextItemWidth(100.0f);
-				ImGui::DragFloat("##QueryRadius", &QueryRadius, 0.5f, 0.05f, 100.0f);
+
+				{
+					IMGUI_ID_SCOPE("##QueryType");
+					ImGui::SetNextItemSpan();
+					FTBDebugWidgetLibrary::DrawEnumComboBox(QueryType);
+				}
 
 				ImGui::TableNextRowFirstColumn();
+				
+				ImGui::TextAligned("Query Mode:");
+				ImGui::TableNextColumn();
+
+				{
+					IMGUI_ID_SCOPE("##QueryMode");
+					ImGui::SetNextItemSpan();
+					if (FTBDebugWidgetLibrary::DrawEnumComboBox(QueryMode))
+					{
+						UpdateQueryTypes();
+					}
+				}
+
+				ImGui::TableNextRowFirstColumn();
+				
+				ImGui::TextAligned("Query Distance:");
+				ImGui::TableNextColumn();
+		
+				ImGui::SetNextItemWidth(100.0f);
+				ImGui::DragFloat("##QueryDistance", &QueryDistance, 2, 10.0f, 1000000.0f);
+
+				ImGui::TableNextRowFirstColumn();
+				
+				if (QueryType == ETBDebugCollisionQueryType::Sweep)
+				{
+					ImGui::TextAligned("Query Radius:");
+					ImGui::TableNextColumn();
+		
+					ImGui::SetNextItemWidth(100.0f);
+					ImGui::DragFloat("##QueryRadius", &QueryRadius, 0.5f, 0.05f, 100.0f);
+
+					ImGui::TableNextRowFirstColumn();
+				}
+
+				ImGui::TextAligned("Query Complex:");
+				ImGui::TableNextColumn();
+				
+				ImGui::Checkbox("##QueryComplex", &bQueryComplex);
+
+				ImGui::EndTable();
 			}
-
-			ImGui::TextAligned("Query Complex:");
-			ImGui::TableNextColumn();
 			
-			ImGui::Checkbox("##QueryComplex", &bQueryComplex);
-
-			ImGui::EndTable();
+			ImGui::EndMenu();
 		}
-		
-		ImGui::EndMenu();
-	}
 
-	// Query options.
-	if (ImGui::BeginMenu("Draw"))
-	{
-		if (ImGui::BeginTable("##DrawOptionsTable", 2, ImGuiTableFlags_SizingFixedSame))
+		// Query options.
+		if (ImGui::BeginMenu("Draw"))
 		{
-			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
-			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
+			if (ImGui::BeginTable("##DrawOptionsTable", 2, ImGuiTableFlags_SizingFixedSame))
+			{
+				ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
+				ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
+				
+				ImGui::TableNextRowFirstColumn();
+
+				ImGui::TextAligned("Draw Thickness:");
+				ImGui::TableNextColumn();
+
+				ImGui::SetNextItemWidth(100.0f);
+				ImGui::DragFloat("##DrawThickness", &DrawThickness, 1.0f, 0.05f, 20.0f);
+
+				ImGui::TableNextRowFirstColumn();
+
+				ImGui::TextAligned("Draw Actor Names:");
+				ImGui::TableNextColumn();
+				
+				ImGui::Checkbox("##DrawActorNames", &bDrawActorNames);
+
+				ImGui::TableNextRowFirstColumn();
+
+				ImGui::TextAligned("Draw Query:");
+				ImGui::TableNextColumn();
+				
+				ImGui::Checkbox("##DrawQuery", &bDrawQuery);
+
+				ImGui::EndTable();
+			}
 			
-			ImGui::TableNextRowFirstColumn();
-
-			ImGui::TextAligned("Draw Thickness:");
-			ImGui::TableNextColumn();
-
-			ImGui::SetNextItemWidth(100.0f);
-			ImGui::DragFloat("##DrawThickness", &DrawThickness, 1.0f, 0.05f, 20.0f);
-
-			ImGui::TableNextRowFirstColumn();
-
-			ImGui::TextAligned("Draw Actor Names:");
-			ImGui::TableNextColumn();
-			
-			ImGui::Checkbox("##DrawActorNames", &bDrawActorNames);
-
-			ImGui::TableNextRowFirstColumn();
-
-			ImGui::TextAligned("Draw Query:");
-			ImGui::TableNextColumn();
-			
-			ImGui::Checkbox("##DrawQuery", &bDrawQuery);
-
-			ImGui::EndTable();
+			ImGui::EndMenu();
 		}
-		
-		ImGui::EndMenu();
+
+		ImGui::EndMenuBar();
 	}
 }
 
 void UTBDebugWindow_Collision::DrawWindowContents()
 {
+	DrawMenuBar();
+	
 	if (ImGui::BeginTabBar("##CollisionTabs"))
 	{
 		if (ImGui::BeginTabItem("Channels"))
@@ -199,12 +205,13 @@ void UTBDebugWindow_Collision::DrawChannelsTab()
 	ImGui::Separator();
 	ImGui::Spacing();
 
-	ImGui::PushID("##SelectedProfile");
-	if (FTBDebugWidgetLibrary::DrawNameComboBox(SelectedProfile, CachedProfileNames))
 	{
-		UpdateQueryTypes();
+		IMGUI_ID_SCOPE("##SelectedProfile");
+		if (FTBDebugWidgetLibrary::DrawNameComboBox(SelectedProfile, CachedProfileNames))
+		{
+			UpdateQueryTypes();
+		}
 	}
-	ImGui::PopID();
 
 	ImGui::Spacing();
 	ImGui::Text("Object Types:");
@@ -215,8 +222,7 @@ void UTBDebugWindow_Collision::DrawChannelsTab()
 	{
 		ImGui::TableNextRowFirstColumn();
 
-		const char* ChannelText = TCHAR_TO_ANSI(*ChannelName.ToString());
-		ImGui::PushID(ChannelText);
+		IMGUI_ID_SCOPE(TCHAR_TO_ANSI(*ChannelName.ToString()));
 
 		bool bIsChannelActive = (QueryTypesBitMask & (1 << ChannelIndex)) != 0;
 		
@@ -249,7 +255,7 @@ void UTBDebugWindow_Collision::DrawChannelsTab()
 		}
 		
 		ImGui::TableNextColumn();
-		ImGui::Text(ChannelText);
+		ImGui::Text(TCHAR_TO_ANSI(*ChannelName.ToString()));
 		
 		ImGui::TableNextColumn();
 
@@ -266,7 +272,6 @@ void UTBDebugWindow_Collision::DrawChannelsTab()
 			FColor Color = FColor::Red;
 			ImGui::FColorEdit("", Color, ImGuiColorEditFlags_NoInputs);
 		}
-		ImGui::PopID();
 	};
 	
 	if (ImGui::BeginTable("##GeneralViewModeTable", 3, ImGuiTableFlags_SizingStretchProp))
@@ -351,13 +356,14 @@ void UTBDebugWindow_Collision::DrawResultTab()
 
 	for (int32 i = 0; i < HitResults.Num(); i++)
 	{
-		ImGui::PushID(i);
+		IMGUI_ID_SCOPE(i);
+		
 		if (ImGui::TreeNode(TCHAR_TO_ANSI(*FString::Printf(TEXT("Hit [%i] - %s"), i, *GetNameSafe(HitResults[i].GetActor())))))
 		{
-			FTBDebugWidgetLibrary::DrawHitResult(HitResults[i]);
+			FTBDebugWidgetLibrary::DrawStructByType(&HitResults[i], true);
+			
 			ImGui::TreePop();
 		}
-		ImGui::PopID();
 	}
 }
 

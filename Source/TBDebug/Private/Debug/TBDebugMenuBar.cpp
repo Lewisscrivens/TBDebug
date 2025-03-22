@@ -6,7 +6,7 @@
 
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
-void UTBDebugMenuBar::Initialize()
+void UTBDebugMenuBar::Initialise()
 {
 	// Register default menu commands.
 	FTBDebugMenuItem_Command ExitCommandMenuItem = FTBDebugMenuItem_Command("Exit", "File", "Toolbox.Debug", 0);
@@ -69,11 +69,7 @@ void UTBDebugMenuBar::Draw()
 
 void UTBDebugMenuBar::DrawSearchBox()
 {
-	ImGui::PushID(GetUniqueID());
-	ON_SCOPE_EXIT
-	{
-		ImGui::PopID();
-	};
+	IMGUI_ID_SCOPE(GetUniqueID());
 
 	TArray<FTBSearchDropDownItem> SearchDropDownItems;
 	for (int32 i = 0; i < SearchBarItems.Num(); ++i)
@@ -101,7 +97,7 @@ void UTBDebugMenuBar::DrawSearchBox()
 	}
 
 	ImGui::SetNextItemWidth(SearchBarWidth);
-	if (FTBSearchBoxResult Result = MenuBarSearchBar.Draw(FTBSearchBoxDropDownParams(SearchDropDownItems)); Result.HasPressedIndex())
+	if (FTBSearchResult Result = MenuBarSearchBar.Draw(FTBSearchBoxDropDownParams(SearchDropDownItems)); Result.HasPressedIndex())
 	{
 		if (SearchBarItems.IsValidIndex(Result.PressedIndex))
 		{
@@ -116,15 +112,15 @@ void UTBDebugMenuBar::Tick()
 	//...
 }
 
-FTBDebugMenuCategory& UTBDebugMenuBar::FindOrAddCategory(const FString& CategoryString)
+FTBDebugMenuCategory& UTBDebugMenuBar::FindOrAddCategory(const FString& InCategoryName)
 {
 	// Find main category and its subcategories.
 	FString TopLevelCategoryName = "Uncategorized";
 	TArray<FString> SubCategoryNames = {};
-	if (!CategoryString.IsEmpty())
+	if (!InCategoryName.IsEmpty())
 	{
 		TArray<FString> Categories;
-		CategoryString.ParseIntoArray(Categories, L".", true);
+		InCategoryName.ParseIntoArray(Categories, L".", true);
 		TopLevelCategoryName = Categories[0];
 		Categories.RemoveAt(0);
 		if (!Categories.IsEmpty())
@@ -173,10 +169,10 @@ FTBDebugMenuCategory& UTBDebugMenuBar::FindOrAddCategory(const FString& Category
 	return *Category;
 }
 
-void UTBDebugMenuBar::RegisterMenuItem(const FInstancedStruct& Item)
+void UTBDebugMenuBar::RegisterMenuItem(const FInstancedStruct& InMenuItem)
 {
-	const FTBDebugMenuItem_Base* const BaseItem = Item.GetPtr<FTBDebugMenuItem_Base>();
-	if (!ensureMsgf(BaseItem, TEXT("Invalid type menu item!")))
+	const FTBDebugMenuItem_Base* const BaseItem = InMenuItem.GetPtr<FTBDebugMenuItem_Base>();
+	if (!ensureMsgf(BaseItem, TEXT("Invalid typed menu item! Must be a type of FTBDebugMenuItem_Base!")))
 	{
 		return;
 	}
@@ -184,10 +180,10 @@ void UTBDebugMenuBar::RegisterMenuItem(const FInstancedStruct& Item)
 	FTBDebugMenuCategory& MenuCategory = FindOrAddCategory(BaseItem->CategoryName);
 	if (!MenuCategory.Items.Contains(BaseItem->Name))
 	{
-		MenuCategory.Items.Add(BaseItem->Name, Item);
+		MenuCategory.Items.Add(BaseItem->Name, InMenuItem);
 		MenuCategory.Sort();
 		
-		SearchBarItems.Add(Item);
+		SearchBarItems.Add(InMenuItem);
 		SearchBarItems.Sort([](const FInstancedStruct& First, const FInstancedStruct& Second)
 		{
 			const FTBDebugMenuItem_Base& FirstItem = First.Get<FTBDebugMenuItem_Base>();

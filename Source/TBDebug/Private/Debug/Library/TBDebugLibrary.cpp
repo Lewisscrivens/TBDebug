@@ -20,8 +20,10 @@
 
 #include "Debug/TBDebugSubsystems.h"
 #include "Debug/TBDebugWindowManager.h"
+#include "Debug/Windows/Core/TBDebugWindow_Delegate.h"
 #include "Debug/Windows/Core/TBDebugWindow_Function.h"
 #include "Debug/Windows/Core/TBDebugWindow_Object.h"
+#include "Debug/Windows/Core/TBDebugWindow_Struct.h"
 #include "Debug/Windows/Engine/TBDebugWindow_Actor.h"
 #include "Debug/Windows/Engine/TBDebugWindow_AssetRegistry.h"
 
@@ -221,15 +223,15 @@ void FTBDebugLibrary::FlushPlayerInput()
 	}
 }
 
-FString FTBDebugLibrary::GetObjectNameWithContext(const UObject* Object, ETBNameContextLevel ContextLevel)
+FString FTBDebugLibrary::GetObjectNameWithContext(const UObject* InObject, ETBNameContextLevel InContextLevel)
 {
-	if (!IsValid(Object) || IsStandalone())
+	if (!IsValid(InObject))
 	{
-		return GetNameSafe(Object);
+		return "None";
 	}
 	
 	FString PrefixName;
-	const UWorld* const ObjectWorld = Object->GetWorld();
+	const UWorld* const ObjectWorld = InObject->GetWorld();
 	if (GEngine && GEngine->GetNetMode(ObjectWorld) != NM_Standalone)
 	{
 #if WITH_EDITOR
@@ -252,51 +254,53 @@ FString FTBDebugLibrary::GetObjectNameWithContext(const UObject* Object, ETBName
 			}
 		}
 #endif
+
+		if (InObject->IsAsset())
+		{
+			PrefixName += "[Asset]";
+		}
 	
 		auto GetRoleString = [] (const AActor* const Actor)
 		{
-			if (!Actor->GetIsReplicated())
+			if (IsValid(Actor) && !Actor->GetIsReplicated())
 			{
-				return " ";
-			}
-		
-			switch (Actor->GetLocalRole())
-			{
+				switch (Actor->GetLocalRole())
+				{
 				case ROLE_SimulatedProxy:
-				{
-					return "[Sim] ";
-				}
+					{
+						return "[Sim] ";
+					}
 				case ROLE_AutonomousProxy:
-				{
-					return "[Auto] ";
-				}
+					{
+						return "[Auto] ";
+					}
 				case ROLE_Authority:
-				{
-					return "[Auth] ";
-				}
-				default:
-				{
-					return " ";
+					{
+						return "[Auth] ";
+					}
+				default: break;
 				}
 			}
+			
+			return " ";
 		};
 	
-		if (const AActor* const IsActor = Cast<AActor>(Object))
+		if (const AActor* const IsActor = Cast<AActor>(InObject))
 		{
 			PrefixName += GetRoleString(IsActor);
 		}
-		else if (const UActorComponent* const IsActorComponent = Cast<UActorComponent>(Object))
+		else if (const UActorComponent* const IsActorComponent = Cast<UActorComponent>(InObject))
 		{
 			PrefixName += GetRoleString(IsActorComponent->GetOwner());
 		}
 	}
 	
-	const FString ObjectName = GetNameSafe(Object);
-	switch (ContextLevel)
+	const FString ObjectName = GetNameSafe(InObject);
+	switch (InContextLevel)
 	{
 		case ETBNameContextLevel::Partial:
 		{
-			const FString OwnerName = GetNameSafe(Object->GetOuter());
+			const FString OwnerName = GetNameSafe(InObject->GetOuter());
 			if (OwnerName != ObjectName && OwnerName != "None")
 			{
 				return PrefixName + ObjectName + " (" + OwnerName + ")"; 
@@ -305,7 +309,7 @@ FString FTBDebugLibrary::GetObjectNameWithContext(const UObject* Object, ETBName
 		break;
 		case ETBNameContextLevel::Full:
 		{
-			return PrefixName + Object->GetPathName(Object->GetWorld());
+			return PrefixName + InObject->GetPathName(InObject->GetWorld());
 		}
 		default: break;
 	}
@@ -313,15 +317,15 @@ FString FTBDebugLibrary::GetObjectNameWithContext(const UObject* Object, ETBName
 	return PrefixName + ObjectName;
 }
 
-void FTBDebugLibrary::SortObjectList(TArray<UObject*>& ObjectList)
+void FTBDebugLibrary::SortObjectList(TArray<UObject*>& InObjects)
 {
-	if (ObjectList.IsEmpty())
+	if (InObjects.IsEmpty())
 	{
 		return;
 	}
 
 	// Try to sort by name, if they are the same compare outer names until we can find something to compare. Otherwise, don't swap.
-	ObjectList.Sort([](const UObject& First, const UObject& Second)
+	InObjects.Sort([](const UObject& First, const UObject& Second)
 	{
 		const FString FirstName = First.GetName();
 		const FString SecondName = Second.GetName();
@@ -378,12 +382,12 @@ FGameplayTagContainer FTBDebugLibrary::GetAllGameplayRootTags()
 	return RootTagsContainer;
 }
 
-FGameplayTagContainer FTBDebugLibrary::GetAllGameplayChildTags(const FGameplayTag ParentTag, bool bRecursive)
+FGameplayTagContainer FTBDebugLibrary::GetAllGameplayChildTags(const FGameplayTag InTag, bool bRecursive)
 {
 	FGameplayTagContainer ChildTags;
 	const UGameplayTagsManager& GameplayTagsManager = UGameplayTagsManager::Get();
 	
-	const TSharedPtr<FGameplayTagNode> TagNode = GameplayTagsManager.FindTagNode(ParentTag);
+	const TSharedPtr<FGameplayTagNode> TagNode = GameplayTagsManager.FindTagNode(InTag);
 	if (!TagNode.IsValid())
 	{
 		return ChildTags;
@@ -501,7 +505,7 @@ FString FTBDebugLibrary::GetFunctionString(const UFunction* InFunction)
 	return FString::Printf(TEXT("%s %s(%s)"), *ReturnString, *FunctionName, *FString(ParametersString.ToString()));	
 }
 
-TArray<UObject*> FTBDebugLibrary::GetObjectList(bool bIncludeServer, const TSubclassOf<UObject> ClassType)
+TArray<UObject*> FTBDebugLibrary::GetObjectList(const TSubclassOf<UObject> InClassType, const ETBObjectFilter InFilter)
 {
 	const UWorld* const WorldContext = GetWorld();
 	if (!IsValid(WorldContext))
@@ -513,7 +517,7 @@ TArray<UObject*> FTBDebugLibrary::GetObjectList(bool bIncludeServer, const TSubc
 	for (TObjectIterator<UObject> It; It; ++It)
 	{
 		UObject* const Object = *It;
-		if (!IsValid(Object) || !Object->IsA(ClassType) || Object->GetClass()->HasAnyClassFlags(CLASS_Abstract))
+		if (!IsValid(Object) || (IsValid(InClassType) && !Object->IsA(InClassType)) || Object->GetClass()->HasAnyClassFlags(CLASS_Abstract))
 		{
 			continue;
 		}
@@ -524,30 +528,26 @@ TArray<UObject*> FTBDebugLibrary::GetObjectList(bool bIncludeServer, const TSubc
 			continue;
 		}
 
-#if WITH_EDITOR
-		if (bIncludeServer)
+		switch (InFilter)
 		{
-			if (CurrentWorld->GetNetMode() != NM_DedicatedServer && CurrentWorld != WorldContext)
+			case ETBObjectFilter::All:
 			{
-				continue;
+				if (!CurrentWorld->IsGameWorld())
+				{
+					continue;
+				}
 			}
+			break;
+			case ETBObjectFilter::Current:
+			{
+				if (CurrentWorld != WorldContext)
+				{
+					continue;
+				}
+			}
+			break;
 		}
-		else if (CurrentWorld != WorldContext)
-		{
-			continue;
-		}
-		
-		if (CurrentWorld->WorldType != EWorldType::Game && CurrentWorld->WorldType != EWorldType::PIE)
-		{
-			continue;
-		}
-#else
-		if (CurrentWorld->WorldType != EWorldType::Game)
-		{
-			continue;
-		}
-#endif
-		
+
 		if (ObjectList.Contains(Object))
 		{
 			continue;
@@ -565,7 +565,7 @@ TArray<UClass*> FTBDebugLibrary::GetClassList(const UClass* BaseClass)
 	for (TObjectIterator<UClass> It; It; ++It)
 	{
 		UClass* const Class = *It;
-		if (!IsValid(Class) || (IsValid(BaseClass) && !Class->IsChildOf(BaseClass)))
+		if (IsValid(BaseClass) && !Class->IsChildOf(BaseClass))
 		{
 			continue;
 		}
@@ -576,9 +576,44 @@ TArray<UClass*> FTBDebugLibrary::GetClassList(const UClass* BaseClass)
 	return ClassList;	
 }
 
-void FTBDebugLibrary::OpenActorWindow(AActor* Actor, bool bReadOnly)
+TArray<FString> FTBDebugLibrary::GetMulticastDelegateFunctionNames(FMulticastScriptDelegate* InDelegate)
 {
-	if (!IsValid(Actor))
+	if (!InDelegate)
+	{
+		return {};
+	}
+	
+	const TArray<UObject*> BoundObjects = InDelegate->GetAllObjectsEvenIfUnreachable();
+
+	// Since the invocation list is inaccessible, we have to reconstruct the function names from the string :(
+	// We're basically going to have to undo what ToString does to rebuild them.
+	FString InvocationListAsString = InDelegate->ToString<UObject>();
+	InvocationListAsString.RemoveFromStart("[");
+	InvocationListAsString.RemoveFromEnd("]");
+
+	TArray<FString> BoundFunctionNames;
+	InvocationListAsString.ParseIntoArray(BoundFunctionNames, TEXT(", "));
+	if (BoundObjects.Num() != BoundFunctionNames.Num())
+	{
+		return {};
+	}
+	
+	for (int32 i = 0; i < BoundFunctionNames.Num(); i++)
+	{
+		// Remove object prefix.
+		const FString ObjectPrefix = BoundObjects[i]->GetPathName() + TEXT(".");
+		BoundFunctionNames[i].RemoveFromStart(ObjectPrefix);
+
+		// Remove any left over white-space.
+		BoundFunctionNames[i].TrimStartAndEndInline();
+	}
+
+	return BoundFunctionNames;
+}
+
+void FTBDebugLibrary::OpenActorWindow(AActor* InActor, bool bReadOnly)
+{
+	if (!IsValid(InActor))
 	{
 		return;
 	}
@@ -587,42 +622,70 @@ void FTBDebugLibrary::OpenActorWindow(AActor* Actor, bool bReadOnly)
 	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot open actor window!")))
 	{
 		WindowManager->RequestCreateWindow(UTBDebugWindow_Actor::StaticClass(), {},
-		FTBDebugWindowRequestEvent::CreateLambda([Actor, bReadOnly](UTBDebugWindow_Base* NewWindow)
+		FTBDebugWindowRequestEvent::CreateLambda([InActor, bReadOnly](UTBDebugWindow_Base* NewWindow)
 		{
 			UTBDebugWindow_Actor* const ActorWindow = Cast<UTBDebugWindow_Actor>(NewWindow);
 			if (IsValid(ActorWindow))
 			{
-				ActorWindow->SetActorSelection(Actor, bReadOnly);
+				ActorWindow->SetActorSelection(InActor, bReadOnly);
 			}
 		}));
 	}
 }
 
-void FTBDebugLibrary::OpenObjectWindow(UObject* Object, bool bReadOnly)
+void FTBDebugLibrary::OpenObjectWindow(UObject* InObject, bool bReadOnly)
 {
-	if (!IsValid(Object))
+	if (!IsValid(InObject))
+	{
+		return;
+	}
+
+	if (InObject->IsA(AActor::StaticClass()))
+	{
+		OpenActorWindow(Cast<AActor>(InObject), bReadOnly);
+		return;
+	}
+	
+	UTBDebugWindowManager* const WindowManager = GetWindowManager();
+	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot open object window!")))
+	{
+		WindowManager->RequestCreateWindow(UTBDebugWindow_Object::StaticClass(), {},
+		FTBDebugWindowRequestEvent::CreateLambda([InObject, bReadOnly](UTBDebugWindow_Base* NewWindow)
+		{
+			UTBDebugWindow_Object* const ObjectWindow = Cast<UTBDebugWindow_Object>(NewWindow);
+			if (IsValid(ObjectWindow))
+			{
+				ObjectWindow->SetObject(InObject, bReadOnly);
+			}
+		}));
+	}
+}
+
+void FTBDebugLibrary::OpenStructWindow(const UScriptStruct* InScriptStruct, void* InStructMemory, bool bReadOnly)
+{
+	if (!IsValid(InScriptStruct) || !InStructMemory)
 	{
 		return;
 	}
 
 	UTBDebugWindowManager* const WindowManager = GetWindowManager();
-	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot open object window!")))
+	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot open struct window!")))
 	{
-		WindowManager->RequestCreateWindow(UTBDebugWindow_Object::StaticClass(), {},
-		FTBDebugWindowRequestEvent::CreateLambda([Object, bReadOnly](UTBDebugWindow_Base* NewWindow)
+		WindowManager->RequestCreateWindow(UTBDebugWindow_Struct::StaticClass(), {},
+		FTBDebugWindowRequestEvent::CreateLambda([InScriptStruct, InStructMemory, bReadOnly](UTBDebugWindow_Base* NewWindow)
 		{
-			UTBDebugWindow_Object* const ObjectWindow = Cast<UTBDebugWindow_Object>(NewWindow);
-			if (IsValid(ObjectWindow))
+			UTBDebugWindow_Struct* const StructWindow = Cast<UTBDebugWindow_Struct>(NewWindow);
+			if (IsValid(StructWindow))
 			{
-				ObjectWindow->SetObject(Object, bReadOnly);
+				StructWindow->SetStruct(InScriptStruct, InStructMemory, bReadOnly);
 			}
 		}));
 	}
 }
 
-void FTBDebugLibrary::OpenFunctionWindow(UObject* Owner, UFunction* Function)
+void FTBDebugLibrary::OpenFunctionWindow(UObject* InOwner, UFunction* InFunction)
 {
-	if (!IsValid(Owner) || !IsValid(Function))
+	if (!IsValid(InOwner) || !IsValid(InFunction))
 	{
 		return;
 	}
@@ -631,20 +694,42 @@ void FTBDebugLibrary::OpenFunctionWindow(UObject* Owner, UFunction* Function)
 	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot open function window!")))
 	{
 		WindowManager->RequestCreateWindow(UTBDebugWindow_Function::StaticClass(), {},
-		FTBDebugWindowRequestEvent::CreateLambda([Owner, Function](UTBDebugWindow_Base* NewWindow)
+		FTBDebugWindowRequestEvent::CreateLambda([InOwner, InFunction](UTBDebugWindow_Base* NewWindow)
 		{
 			UTBDebugWindow_Function* const FunctionWindow = Cast<UTBDebugWindow_Function>(NewWindow);
 			if (IsValid(FunctionWindow))
 			{
-				FunctionWindow->SetFunction(Owner, Function);
+				FunctionWindow->SetFunction(InOwner, InFunction);
 			}
 		}));
 	}
 }
 
-void FTBDebugLibrary::OpenAssetInWindow(const FAssetData& AssetData)
+void FTBDebugLibrary::OpenDelegateWindow(FMulticastScriptDelegate* InDelegate, UFunction* InFunction)
 {
-	if (!AssetData.IsValid())
+	if (!InDelegate || !IsValid(InFunction))
+	{
+		return;
+	}
+
+	UTBDebugWindowManager* const WindowManager = GetWindowManager();
+	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot open delegate window!")))
+	{
+		WindowManager->RequestCreateWindow(UTBDebugWindow_Delegate::StaticClass(), {},
+		FTBDebugWindowRequestEvent::CreateLambda([InDelegate, InFunction](UTBDebugWindow_Base* NewWindow)
+		{
+			UTBDebugWindow_Delegate* const DelegateWindow = Cast<UTBDebugWindow_Delegate>(NewWindow);
+			if (IsValid(DelegateWindow))
+			{
+				DelegateWindow->SetMulticastDelegate(InDelegate, InFunction);
+			}
+		}));
+	}
+}
+
+void FTBDebugLibrary::OpenAssetWindow(const FAssetData& InAssetData)
+{
+	if (!InAssetData.IsValid())
 	{
 		return;
 	}
@@ -653,18 +738,18 @@ void FTBDebugLibrary::OpenAssetInWindow(const FAssetData& AssetData)
 	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot open actor window!")))
 	{
 		WindowManager->RequestCreateWindow(UTBDebugWindow_AssetRegistry::StaticClass(), {},
-		FTBDebugWindowRequestEvent::CreateLambda([AssetData](UTBDebugWindow_Base* NewWindow)
+		FTBDebugWindowRequestEvent::CreateLambda([InAssetData](UTBDebugWindow_Base* NewWindow)
 		{
 			UTBDebugWindow_AssetRegistry* const AssetDataWindow = Cast<UTBDebugWindow_AssetRegistry>(NewWindow);
 			if (IsValid(AssetDataWindow))
 			{
-				AssetDataWindow->SetAssetDataSelection(AssetData);
+				AssetDataWindow->SetAssetDataSelection(InAssetData);
 			}
 		}));
 	}
 }
 
-bool FTBDebugLibrary::OpenFileBrowserWindow(const FString& WindowTitle, const FString& StartPath, const FString& FileTypes, TArray<FString>& OutFilePaths)
+bool FTBDebugLibrary::OpenFileBrowserWindow(const FString& InWindowTitle, const FString& InStartPath, const FString& InFileTypes, TArray<FString>& OutFilePaths)
 {
 	IDesktopPlatform* DesktopPlatform = FDesktopPlatformModule::Get();
 	if (!DesktopPlatform)
@@ -684,5 +769,5 @@ bool FTBDebugLibrary::OpenFileBrowserWindow(const FString& WindowTitle, const FS
 	}
 	
 	void* ParentWindowHandle = ViewportWindow->GetNativeWindow()->GetOSWindowHandle();
-	return DesktopPlatform->OpenFileDialog(ParentWindowHandle, WindowTitle, StartPath, FString(""), FileTypes, 1, OutFilePaths);
+	return DesktopPlatform->OpenFileDialog(ParentWindowHandle, InWindowTitle, InStartPath, FString(""), InFileTypes, 1, OutFilePaths);
 }

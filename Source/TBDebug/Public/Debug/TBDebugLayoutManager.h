@@ -28,15 +28,15 @@ struct FTBDebugLayoutConfig
 		return Name != Other.Name;
 	}
 	
-	// ImGui layout name.
+	/// ImGui layout name.
 	UPROPERTY(config)
 	FString Name;
 
-	// ImGui layout config ini path.
+	/// ImGui layout config ini path.
 	UPROPERTY(config)
 	FString ConfigPath;
 	
-	// List of open windows mapped to the number that are open.
+	/// List of open windows mapped to the number that are open.
 	UPROPERTY(config)
 	TArray<TSubclassOf<UTBDebugWindow_Base>> OpenWindows;
 };
@@ -55,19 +55,21 @@ public:
 	void UpdateLayout();
 
 	/// @brief Save the given layout configuration by name.
-	void SaveLayout(const FString& Name);
+	void SaveLayout(const FString& InLayoutName);
 
 	/// @brief Load the given layout configuration by name.
-	void LoadLayout(const FString& Name);
+	void LoadLayout(const FString& InLayoutName);
 
 	/// @brief Delete the given layout configuration by name.
-	void DeleteLayout(const FString& Name);
+	void DeleteLayout(const FString& InLayoutName);
 
 	/// @brief Returns true if the layout name valid, false otherwise.
-	bool IsValidLayoutName(const FString& Name) const;
+	bool IsValidLayoutName(const FString& InLayoutName) const;
 
-	/// @brief Returns the layout config ini file path for the given layout by name.
-	FString GetLayoutConfigPath(const FString& Name) const;
+	/// @brief Get the config ini file path for the given layout by name.
+	/// @param InLayoutName The name of the lay-out to find.
+	/// @returns Returns file system path to the layout config file.
+	FString GetLayoutConfigPath(const FString& InLayoutName) const;
 
 protected:
 
@@ -77,6 +79,7 @@ protected:
 	/// @brief Load, validate and initialise config data.
 	void LoadValidateConfig();
 
+	/// Saved layout data configurations so they can be persisted between play sessions.
 	UPROPERTY(Config)
 	TArray<FTBDebugLayoutConfig> LayoutData;
 

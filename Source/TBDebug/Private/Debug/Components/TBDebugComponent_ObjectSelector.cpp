@@ -14,7 +14,8 @@ void UTBDebugComponent_ObjectSelector::Draw()
 	{
 		bSelectionChanged = false;
 	}
-	
+
+	ImGui::SetNextItemSpan();
 	if (ImGui::BeginCombo("##Combo", TCHAR_TO_ANSI(*FTBDebugLibrary::GetObjectNameWithContext(SelectedObject.Get()))))
 	{
 		ImGui::SetNextItemSpan();
@@ -50,7 +51,7 @@ TArray<UObject*> UTBDebugComponent_ObjectSelector::GetObjectList() const
 		return {};
 	}
 
-	return FTBDebugLibrary::GetObjectList(bShowServerObjects, ObjectClassType);
+	return FTBDebugLibrary::GetObjectList(ObjectClassType, ObjectFilter);
 }
 
 TArray<UObject*> UTBDebugComponent_ObjectSelector::GetSortedObjectList() const
@@ -156,9 +157,9 @@ void UTBDebugComponent_ObjectSelector::SetDrawSelectionEnabled(bool bEnable)
 	bDrawSelection = bEnable;
 }
 
-void UTBDebugComponent_ObjectSelector::SetShowServerObjects(bool bEnable)
+void UTBDebugComponent_ObjectSelector::SetObjectFilter(const ETBObjectFilter Filter)
 {
-	bShowServerObjects = bEnable;
+	ObjectFilter = Filter;
 }
 
 bool UTBDebugComponent_ObjectSelector::HasSelectionChanged() const

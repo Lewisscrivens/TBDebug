@@ -4,7 +4,7 @@
 
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
-#include "Debug/Widgets/TBDebugSearchBar.h"
+#include "Debug/Widgets/TBDebugWidget_SearchBar.h"
 
 #include "TBDebugWindow_Commands.generated.h"
 
@@ -19,8 +19,8 @@ struct FTBDebugConsoleCommandData
 	char Args[256] = "";
 };
 
-/// @brief Debug Window that renders all registered commands of any type into a list.
-/// These can be executed, favourited etc.
+/// @brief Shows all registered commands of any type into a list.
+/// These can be executed, added to favourites etc.
 UCLASS(Config = DebugToolbox)
 class TBDEBUG_API UTBDebugWindow_Commands : public UTBDebugWindow_Base
 {
@@ -32,9 +32,24 @@ public:
 
 	/// Begin UTBDebugWindow Override
 	virtual void OnWindowCreated() override;
-	virtual void DrawMenuBar() override;
 	virtual void DrawWindowContents() override;
 	/// End UTBDebugWindow Override
+
+	/// @brief Exec's command on client or server depending on the value of bServerExec.
+	void ExecCommand(const FString& Command);
+	
+private:
+
+	/// @brief Draw command options and search bar in menu bar.
+	void DrawMenuBar();
+	
+	/// @brief Draw the given console command keys from ConsoleCommands.
+	/// @param InCommandKeys List of ConsoleCommands keys to draw.
+	void DrawCommandList(const TArray<FString>& InCommandKeys);
+	
+	/// @brief Draw the given console variable keys from ConsoleCommands.
+	/// @param InVariableKeys List of ConsoleVariables keys to draw.
+	void DrawVariableList(const TArray<FString>& InVariableKeys);
 
 protected:
 
@@ -45,21 +60,10 @@ protected:
 	/// Saved favourite variables config.
 	UPROPERTY(Config)
 	TArray<FString> FavouriteVariables;
-
-private:
-	
-	/// @brief Draw the given console command keys from ConsoleCommands.
-	void DrawCommandList(const FString& SearchString, const TArray<FString>& CommandKeys);
-
-	/// @brief Draw the given console variable keys from ConsoleCommands.
-	void DrawVariableList(const FString& SearchString, const TArray<FString>& VariableKeys);
-
-	/// @brief Exec's command on client or server depending on the value of bServerExec.
-	void ExecCommand(const FString& Command);
 	
 	TMap<FString, FTBDebugConsoleCommandData> ConsoleCommands;
 	TMap<FString, IConsoleVariable*> ConsoleVariables;
 
-	FTBDebugSearchBar SearchFilter;
+	FTBDebugWidget_SearchBar SearchFilter;
 	bool bServerExec = false;
 };

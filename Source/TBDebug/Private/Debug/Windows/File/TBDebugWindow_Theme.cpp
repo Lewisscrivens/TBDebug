@@ -2,8 +2,6 @@
 
 #include "Debug/Windows/File/TBDebugWindow_Theme.h"
 
-#include <imgui.h>
-
 #include "Debug/TBDebugThemeManager.h"
 #include "Debug/Library/TBDebugLibrary.h"
 
@@ -12,8 +10,8 @@ UTBDebugWindow_Theme::UTBDebugWindow_Theme()
 	WindowSettings.WindowTitle = "Theme";
 	WindowSettings.MenuTitle = "Theme";
 	WindowSettings.MenuCategory = "File";
-	WindowSettings.WindowSize = FVector2D(600.0f, 500.0f);
 	WindowSettings.MenuTooltip = "ImGui theme manipulation tool";
+	WindowSettings.WindowSize = FVector2D(600.0f, 500.0f);
 }
 
 void UTBDebugWindow_Theme::DrawWindowContents()
@@ -27,17 +25,18 @@ void UTBDebugWindow_Theme::DrawWindowContents()
 			DrawOptions();
 			ImGui::EndTabItem();
 		}
+
+		ImGui::SetNextItemSpan();
+		SearchFilter.Draw();
 		
 		if (ImGui::BeginTabItem("Sizes"))
 		{
-			DrawSearchBar();
 			DrawSizes();
 			ImGui::EndTabItem();
 		}
 
 		if (ImGui::BeginTabItem("Colors"))
 		{
-			DrawSearchBar();
 			DrawColors();
 			ImGui::EndTabItem();
 		}
@@ -110,12 +109,6 @@ void UTBDebugWindow_Theme::DrawOptions()
 			Themes->ApplyTheme("Unreal");
 		}
 	}
-}
-
-void UTBDebugWindow_Theme::DrawSearchBar()
-{
-	ImGui::SetNextItemSpan();
-	SearchFilter.Draw();
 }
 
 void UTBDebugWindow_Theme::DrawSizes()
@@ -478,6 +471,8 @@ void UTBDebugWindow_Theme::DrawColors()
 
 		for (int i = 0; i < ImGuiCol_COUNT; i++)
 		{
+			IMGUI_ID_SCOPE(i);
+			
 			const char* ColorText = ImGui::GetStyleColorName(i);
 			const FString ColorString = ANSI_TO_TCHAR(ColorText);
 			if (bSearchFilterActive && !ColorString.Contains(SearchString))
@@ -489,11 +484,9 @@ void UTBDebugWindow_Theme::DrawColors()
 
 			ImGui::Text(ColorText);
 			ImGui::TableNextColumn();
-		
-			ImGui::PushID(i);
+			
 			ImGui::SetNextItemSpan();
 			ImGui::ColorEdit4("##Color", (float*)&EditingImGuiStyle.Colors[i], ImGuiColorEditFlags_AlphaBar);
-			ImGui::PopID();
 		}
 		
 		ImGui::EndTable();

@@ -4,10 +4,10 @@
 
 #include <UObject/Object.h>
 
-#include <InstancedStruct.h>
+#include <StructUtils/InstancedStruct.h>
 
 #include "Types/TBDebugMenuTypes.h"
-#include "Widgets/TBDebugSearchBar.h"
+#include "Widgets/TBDebugWidget_SearchBar.h"
 
 #include "TBDebugMenuBar.generated.h"
 
@@ -21,7 +21,7 @@ class TBDEBUG_API UTBDebugMenuBar : public UObject
 public:
 
 	/// @brief Register initial debug windows derived from UTBDebugWindow.
-	void Initialize();
+	void Initialise();
 
 	/// @brief Called from the debug subsystem to draw the menu bar while active and not hidden.
 	void Draw();
@@ -33,16 +33,17 @@ public:
 	void Tick();
 
 	/// @brief Finds or adds a category based on the category string.
-	FTBDebugMenuCategory& FindOrAddCategory(const FString& CategoryString);
+	/// @param InCategoryName The category name to find or add.
+	FTBDebugMenuCategory& FindOrAddCategory(const FString& InCategoryName);
 	
 	/// @brief Add menu item to the menu bar.
-	/// @note Types of FTBDebugMenuItem_Base
-	void RegisterMenuItem(const FInstancedStruct& Item);
+	/// @param InMenuItem Menu item to register, must be a type of FTBDebugMenuItem_Base!
+	void RegisterMenuItem(const FInstancedStruct& InMenuItem);
 
 	/// @brief Add menu item to the menu bar.
-	/// @note Types of FTBDebugMenuItem_Base
-	template<typename T>
-	void RegisterMenuItem(const T& Item);
+	/// @param InMenuItem Menu item to register of type FTBDebugMenuItem_Base.
+	template<typename T UE_REQUIRES(TIsDerivedFrom<T, FTBDebugMenuItem_Base>::Value)>
+	void RegisterMenuItem(const T& InMenuItem);
 
 protected:
 
@@ -55,12 +56,11 @@ protected:
 	UPROPERTY(Transient)
 	TArray<FInstancedStruct> SearchBarItems;
 	
-	FTBDebugSearchBar MenuBarSearchBar;
+	FTBDebugWidget_SearchBar MenuBarSearchBar;
 };
 
-/// @Tip Instanced structs need direct type struct memory references to correctly support polymorphism.
-template <typename T>
-void UTBDebugMenuBar::RegisterMenuItem(const T& Item)
+template <typename T UE_REQUIRES_DEFINITION(TIsDerivedFrom<T, FTBDebugMenuItem_Base>::Value)>
+void UTBDebugMenuBar::RegisterMenuItem(const T& InMenuItem)
 {
-	RegisterMenuItem(FInstancedStruct::Make(Item));
+	RegisterMenuItem(FInstancedStruct::Make(InMenuItem));
 }

@@ -31,12 +31,13 @@ struct FTBDebugCollisionColorSettings
 
 	/// @brief Returns the color for a given collision channel.
 	FColor FindColor(const ECollisionChannel Channel) const;
-	
+
+	/// Saved channel colors mapped to the index of the given ECollisionChannel.
 	UPROPERTY(Config)
 	TArray<FColor> ChannelColors;
 };
 
-/// @brief Debug Window that allows collision query debugging of anything around the player
+/// @brief Collision query debugging tool for world space queries for anything around the player
 /// or what they are looking at.
 UCLASS(Config = DebugToolbox)
 class TBDEBUG_API UTBDebugWindow_Collision : public UTBDebugWindow_Base
@@ -49,11 +50,21 @@ public:
 
 	/// Begin UTBDebugWindow Override
 	virtual void OnWindowCreated() override;
-	virtual void DrawMenuBar() override;
 	virtual void DrawWindowContents() override;
 	/// End UTBDebugWindow Override
 
+protected:
+
+	/// @brief Update the query object channels bitmask from current selection in the DrawChannelsTab.
+	void UpdateQueryTypes();
+
+	/// @brief Perform query sweep/trace and output to HitResults.
+	void UpdateQueryResult();
+	
 private:
+
+	/// @brief Draw query and debug draw options in a menu bar.
+	void DrawMenuBar();
 
 	/// @brief Draw object channels for selecting what should be considered in the collision query.
 	void DrawChannelsTab();
@@ -61,22 +72,22 @@ private:
 	/// @brief Draw any query hit results found.
 	void DrawResultTab();
 
-	/// @brief Update the query object channels bitmask from current selection in the DrawChannelsTab.
-	void UpdateQueryTypes();
-
-	/// @brief Perform query sweep/trace and output to HitResults.
-	void UpdateQueryResult();
+protected:
 
 	/// Saved color settings for each object channel collision type.
-	UPROPERTY(Config)
-	FTBDebugCollisionColorSettings ColorSettings;
-	
-	UPROPERTY(Transient)
-	TArray<FName> CachedProfileNames;
+    UPROPERTY(Config)
+    FTBDebugCollisionColorSettings ColorSettings;
+    
+    /// Cached list of all collision profiles.
+    UPROPERTY(Transient)
+    TArray<FName> CachedProfileNames;
+    
+    /// List of hit results from active collision query.
+    /// @note Populated from UpdateQueryResult.
+    UPROPERTY(Transient)
+    TArray<FHitResult> HitResults;
 
-	UPROPERTY(Transient)
-	TArray<FHitResult> HitResults;
-
+#pragma region Trace Settings
 	ETBDebugCollisionQueryType QueryType = ETBDebugCollisionQueryType::Overlap;
 	ETBDebugCollisionQueryMode QueryMode = ETBDebugCollisionQueryMode::Blocking;
 
@@ -84,10 +95,16 @@ private:
 	
 	float QueryDistance = 5000.0f;
 	float QueryRadius = 50.0f;
+	
 	bool bQueryComplex = false;
+	
 	int32 QueryTypesBitMask = 0;
+#pragma endregion 
 
+#pragma region Draw Settings
 	float DrawThickness = 2.0f;
+	
 	bool bDrawActorNames = false;
 	bool bDrawQuery = false;
+#pragma endregion
 };

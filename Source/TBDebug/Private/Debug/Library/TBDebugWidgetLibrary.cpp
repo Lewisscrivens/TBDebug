@@ -17,52 +17,52 @@
 
 #define GET_STRUCT_NAME(StructName) ((void)sizeof(StructName), TEXT(#StructName))
 
-FVector2D FTBDebugWidgetLibrary::GetPosition(const EImGuiPosition Position, const FVector2D& Pos, const FVector2D& Size)
+FVector2D FTBDebugWidgetLibrary::GetPosition(const EImGuiPositionOffset InPositionOffset, const FVector2D& InPosition, const FVector2D& InSize)
 {
-	switch (Position)
+	switch (InPositionOffset)
 	{
-		case EImGuiPosition::TopLeft:
+		case EImGuiPositionOffset::TopLeft:
 		{
-			return FVector2D(Pos.X, Pos.Y);
+			return FVector2D(InPosition.X, InPosition.Y);
 		}
-		case EImGuiPosition::TopRight:
+		case EImGuiPositionOffset::TopRight:
 		{
-			return FVector2D(Pos.X + Size.X, Pos.Y);
+			return FVector2D(InPosition.X + InSize.X, InPosition.Y);
 		}
-		case EImGuiPosition::TopMiddle:
+		case EImGuiPositionOffset::TopMiddle:
 		{
-			return FVector2D(Pos.X + (Size.X / 2.0f), Pos.Y);
+			return FVector2D(InPosition.X + (InSize.X / 2.0f), InPosition.Y);
 		}
-		case EImGuiPosition::MiddleLeft:
+		case EImGuiPositionOffset::MiddleLeft:
 		{
-			return FVector2D(Pos.X, Pos.Y + (Size.Y / 2.0f));
+			return FVector2D(InPosition.X, InPosition.Y + (InSize.Y / 2.0f));
 		}
-		case EImGuiPosition::MiddleRight:
+		case EImGuiPositionOffset::MiddleRight:
 		{
-			return FVector2D(Pos.X + Size.X, Pos.Y + (Size.Y / 2.0f));
+			return FVector2D(InPosition.X + InSize.X, InPosition.Y + (InSize.Y / 2.0f));
 		}
-		case EImGuiPosition::Middle:
+		case EImGuiPositionOffset::Middle:
 		{
-			return FVector2D(Pos.X + (Size.X / 2.0f), Pos.Y + (Size.Y / 2.0f));
+			return FVector2D(InPosition.X + (InSize.X / 2.0f), InPosition.Y + (InSize.Y / 2.0f));
 		}
-		case EImGuiPosition::BottomLeft:
+		case EImGuiPositionOffset::BottomLeft:
 		{
-			return FVector2D(Pos.X, Pos.Y + Size.Y);
+			return FVector2D(InPosition.X, InPosition.Y + InSize.Y);
 		}
-		case EImGuiPosition::BottomRight:
+		case EImGuiPositionOffset::BottomRight:
 		{
-			return FVector2D(Pos.X + Size.X, Pos.Y + Size.Y);
+			return FVector2D(InPosition.X + InSize.X, InPosition.Y + InSize.Y);
 		}
-		case EImGuiPosition::BottomMiddle:
+		case EImGuiPositionOffset::BottomMiddle:
 		{
-			return FVector2D(Pos.X + (Size.X / 2.0f), Pos.Y + Size.Y);
+			return FVector2D(InPosition.X + (InSize.X / 2.0f), InPosition.Y + InSize.Y);
 		}
 	}
 	
 	return FVector2D::ZeroVector;
 }
 
-FVector2D FTBDebugWidgetLibrary::GetViewportPosition(const EImGuiPosition ViewportPosition)
+FVector2D FTBDebugWidgetLibrary::GetViewportPosition(const EImGuiPositionOffset InPositionOffset)
 {
 	ImGuiViewport* const Viewport = ImGui::GetMainViewport();
 	if (Viewport == nullptr)
@@ -70,66 +70,66 @@ FVector2D FTBDebugWidgetLibrary::GetViewportPosition(const EImGuiPosition Viewpo
 		return FVector2D::ZeroVector;
 	}
 
-	return GetPosition(ViewportPosition, Viewport->Pos, Viewport->Size);
+	return GetPosition(InPositionOffset, Viewport->Pos, Viewport->Size);
 }
 
-FVector2D FTBDebugWidgetLibrary::GetWindowPosition(const EImGuiPosition WindowPosition)
+FVector2D FTBDebugWidgetLibrary::GetWindowPosition(const EImGuiPositionOffset InPositionOffset)
 {
 	const ImVec2 Pos = ImGui::GetWindowPos();
 	const ImVec2 Size = ImGui::GetWindowSize();
-	return GetPosition(WindowPosition, Pos, Size);
+	return GetPosition(InPositionOffset, Pos, Size);
 }
 
-FVector2D FTBDebugWidgetLibrary::GetTextPosition(const FString& TextString, const FVector2D& TextPosition, const EImGuiPosition ScreenPosition, float EdgePadding)
+FVector2D FTBDebugWidgetLibrary::GetTextPosition(const FString& InText, const FVector2D& InPosition, const EImGuiPositionOffset InPositionOffset, float InEdgePadding)
 {
 	FVector2D TextPositionWithPadding = FVector2D();
-	const ImVec2 TextSize = ImGui::CalcTextSize(TCHAR_TO_UTF8(*TextString));
+	const ImVec2 TextSize = ImGui::CalcTextSize(TCHAR_TO_UTF8(*InText));
 	
-	switch (ScreenPosition)
+	switch (InPositionOffset)
 	{
-		case EImGuiPosition::TopLeft:
+		case EImGuiPositionOffset::TopLeft:
 		{
-			TextPositionWithPadding = FVector2D(TextPosition.X + EdgePadding, TextPosition.Y + EdgePadding);
+			TextPositionWithPadding = FVector2D(InPosition.X + InEdgePadding, InPosition.Y + InEdgePadding);
 			break;
 		}
-		case EImGuiPosition::TopRight:
+		case EImGuiPositionOffset::TopRight:
 		{
-			TextPositionWithPadding = FVector2D(TextPosition.X - TextSize.x - EdgePadding, TextPosition.Y + EdgePadding);
+			TextPositionWithPadding = FVector2D(InPosition.X - TextSize.x - InEdgePadding, InPosition.Y + InEdgePadding);
 			break;
 		}
-		case EImGuiPosition::TopMiddle:
+		case EImGuiPositionOffset::TopMiddle:
 		{
-			TextPositionWithPadding = FVector2D(TextPosition.X - (TextSize.x / 2.0f), TextPosition.Y + EdgePadding);
+			TextPositionWithPadding = FVector2D(InPosition.X - (TextSize.x / 2.0f), InPosition.Y + InEdgePadding);
 			break;
 		}
-		case EImGuiPosition::MiddleLeft:
+		case EImGuiPositionOffset::MiddleLeft:
 		{
-			TextPositionWithPadding = FVector2D(TextPosition.X + EdgePadding, TextPosition.Y - (TextSize.y / 2.0f));
+			TextPositionWithPadding = FVector2D(InPosition.X + InEdgePadding, InPosition.Y - (TextSize.y / 2.0f));
 			break;
 		}
-		case EImGuiPosition::MiddleRight:
+		case EImGuiPositionOffset::MiddleRight:
 		{
-			TextPositionWithPadding = FVector2D(TextPosition.X - TextSize.x - EdgePadding, TextPosition.Y - (TextSize.y / 2.0f));
+			TextPositionWithPadding = FVector2D(InPosition.X - TextSize.x - InEdgePadding, InPosition.Y - (TextSize.y / 2.0f));
 			break;
 		}
-		case EImGuiPosition::Middle:
+		case EImGuiPositionOffset::Middle:
 		{
-			TextPositionWithPadding = FVector2D(TextPosition.X - (TextSize.x / 2.0f), TextPosition.Y - (TextSize.y / 2.0f));
+			TextPositionWithPadding = FVector2D(InPosition.X - (TextSize.x / 2.0f), InPosition.Y - (TextSize.y / 2.0f));
 			break;
 		}
-		case EImGuiPosition::BottomLeft:
+		case EImGuiPositionOffset::BottomLeft:
 		{
-			TextPositionWithPadding = FVector2D(TextPosition.X + EdgePadding, TextPosition.Y - TextSize.y - EdgePadding);
+			TextPositionWithPadding = FVector2D(InPosition.X + InEdgePadding, InPosition.Y - TextSize.y - InEdgePadding);
 			break;
 		}
-		case EImGuiPosition::BottomRight:
+		case EImGuiPositionOffset::BottomRight:
 		{
-			TextPositionWithPadding = FVector2D(TextPosition.X - TextSize.x - EdgePadding, TextPosition.Y - TextSize.y - EdgePadding);
+			TextPositionWithPadding = FVector2D(InPosition.X - TextSize.x - InEdgePadding, InPosition.Y - TextSize.y - InEdgePadding);
 			break;
 		}
-		case EImGuiPosition::BottomMiddle:
+		case EImGuiPositionOffset::BottomMiddle:
 		{
-			TextPositionWithPadding = FVector2D(TextPosition.X - (TextSize.x / 2.0f), TextPosition.Y - TextSize.y - EdgePadding);
+			TextPositionWithPadding = FVector2D(InPosition.X - (TextSize.x / 2.0f), InPosition.Y - TextSize.y - InEdgePadding);
 			break;
 		}
 	}
@@ -137,13 +137,13 @@ FVector2D FTBDebugWidgetLibrary::GetTextPosition(const FString& TextString, cons
 	return TextPositionWithPadding;
 }
 
-void FTBDebugWidgetLibrary::DrawScreenSpaceText(const FString& TextString, const EImGuiPosition ScreenPosition, const FColor& Color, bool bShadow, float EdgePadding)
+void FTBDebugWidgetLibrary::DrawScreenSpaceText(const FString& InText, const EImGuiPositionOffset InPositionOffset, const FColor& InColor, bool bShadow, float InEdgePadding)
 {
-	const ImVec2 TextPositionWithPadding = GetTextPosition(TextString, GetViewportPosition(ScreenPosition), ScreenPosition, EdgePadding);
-	DrawScreenSpaceText(TextString, TextPositionWithPadding, Color, bShadow);
+	const ImVec2 TextPositionWithPadding = GetTextPosition(InText, GetViewportPosition(InPositionOffset), InPositionOffset, InEdgePadding);
+	DrawScreenSpaceText(InText, TextPositionWithPadding, InColor, bShadow);
 }
 
-void FTBDebugWidgetLibrary::DrawScreenSpaceText(const FString& TextString, const FVector2D& TextPosition, const FColor& Color, bool bShadow)
+void FTBDebugWidgetLibrary::DrawScreenSpaceText(const FString& InText, const FVector2D& InPosition, const FColor& InColor, bool bShadow)
 {
 	ImGuiViewport* const Viewport = ImGui::GetMainViewport();
 	if (Viewport == nullptr)
@@ -151,159 +151,289 @@ void FTBDebugWidgetLibrary::DrawScreenSpaceText(const FString& TextString, const
 		return;
 	}
 
-	DrawText(TextString, TextPosition, Color, bShadow, ImGui::GetBackgroundDrawList(Viewport));
+	DrawText(InText, InPosition, InColor, bShadow, ImGui::GetBackgroundDrawList(Viewport));
 }
 
-void FTBDebugWidgetLibrary::DrawWindowSpaceText(const FString& TextString, const EImGuiPosition WindowPosition, const FColor& Color, bool bShadow, float EdgePadding)
+void FTBDebugWidgetLibrary::DrawWindowSpaceText(const FString& InText, const EImGuiPositionOffset WindowPosition, const FColor& InColor, bool bShadow, float InEdgePadding)
 {
-	const ImVec2 TextPositionWithPadding = GetTextPosition(TextString, GetWindowPosition(WindowPosition), WindowPosition, EdgePadding);
-	DrawWindowSpaceText(TextString, TextPositionWithPadding, Color, bShadow);
+	const ImVec2 TextPositionWithPadding = GetTextPosition(InText, GetWindowPosition(WindowPosition), WindowPosition, InEdgePadding);
+	DrawWindowSpaceText(InText, TextPositionWithPadding, InColor, bShadow);
 }
 
-void FTBDebugWidgetLibrary::DrawWindowSpaceText(const FString& TextString, const FVector2D& TextPosition, const FColor& Color, bool bShadow)
+void FTBDebugWidgetLibrary::DrawWindowSpaceText(const FString& InText, const FVector2D& InPosition, const FColor& InColor, bool bShadow)
 {
-	DrawText(TextString, TextPosition, Color, bShadow, ImGui::GetWindowDrawList());
+	DrawText(InText, InPosition, InColor, bShadow, ImGui::GetWindowDrawList());
 }
 
-void FTBDebugWidgetLibrary::DrawText(const FString& TextString, const FVector2D& TextPosition, const FColor& Color, bool bShadow, ImDrawList* DrawList)
+void FTBDebugWidgetLibrary::DrawText(const FString& InText, const FVector2D& InPosition, const FColor& InColor, bool bShadow, ImDrawList* InDrawList)
 {
-	if (!DrawList)
+	if (!InDrawList)
 	{
 		return;
 	}
 
-	const char* const TextChar = TCHAR_TO_UTF8(*TextString);
+	const char* const TextChar = TCHAR_TO_UTF8(*InText);
 	if (bShadow)
 	{
-		DrawList->AddText(ImVec2(TextPosition.X - 1.0f, TextPosition.Y + 1.0f), IM_COL32(0, 0, 0, 128), TextChar);
+		InDrawList->AddText(ImVec2(InPosition.X - 1.0f, InPosition.Y + 1.0f), IM_COL32(0, 0, 0, 128), TextChar);
 	}
 	
-	DrawList->AddText(TextPosition, ImGui::ToImU32(Color), TextChar);
+	InDrawList->AddText(InPosition, ImGui::ToImU32(InColor), TextChar);
 }
 
-bool FTBDebugWidgetLibrary::DrawVector(FVector& Vector, bool bReadOnly)
+FVector2D FTBDebugWidgetLibrary::WorldSpaceToScreenSpace(const FVector& InLocation)
 {
-	double Vector3d[3] = { Vector.X, Vector.Y, Vector.Z };
+	const APlayerController* const PlayerController = FTBDebugLibrary::GetLocalPlayerController();
+	if (!IsValid(PlayerController))
+	{
+		return FVector2D(-1.0f);
+	}
+	
+	FVector2D ScreenLocation = FVector2D::ZeroVector;
+	if (PlayerController->ProjectWorldLocationToScreen(InLocation, ScreenLocation, false))
+	{
+		return ScreenLocation;
+	}
+	
+	return FVector2D(-1.0f);
+}
+
+bool FTBDebugWidgetLibrary::IsValidScreenPosition(const FVector2D& InLocation)
+{
+	ImGuiViewport* const Viewport = ImGui::GetMainViewport();
+	if (!Viewport)
+	{
+		return false;
+	}
+	
+	if (InLocation.X < Viewport->Pos.x
+	||	InLocation.Y < Viewport->Pos.y
+	||	InLocation.X > Viewport->Pos.x + Viewport->Size.x
+	||	InLocation.Y > Viewport->Pos.y + Viewport->Size.y)
+	{
+		return false;
+	}
+	
+	return true;
+}
+
+bool FTBDebugWidgetLibrary::IsPointOnScreen(const FVector& InLocation)
+{
+	return IsValidScreenPosition(WorldSpaceToScreenSpace(InLocation));
+}
+
+void FTBDebugWidgetLibrary::DrawScreenSpaceBox(const FVector& InLocation, const FVector& InExtent, const FColor& InColor, const FString& InContext)
+{
+	ImGuiViewport* const Viewport = ImGui::GetMainViewport();
+	if (!Viewport)
+	{
+		return;
+	}
+	
+	ImDrawList* const BackgroundDrawList = ImGui::GetBackgroundDrawList(Viewport);
+	if (!BackgroundDrawList)
+	{
+		return;
+	}
+	
+	TArray<FVector> BoxVertices;
+	BoxVertices.Add(FVector(InExtent.X, InExtent.Y, InExtent.Z));
+	BoxVertices.Add(FVector(-InExtent.X, InExtent.Y, InExtent.Z));
+	BoxVertices.Add(FVector(-InExtent.X, -InExtent.Y, InExtent.Z));
+	BoxVertices.Add(FVector(-InExtent.X, -InExtent.Y, -InExtent.Z));
+	BoxVertices.Add(FVector(InExtent.X, -InExtent.Y, -InExtent.Z));
+	BoxVertices.Add(FVector(InExtent.X, InExtent.Y, -InExtent.Z));
+	BoxVertices.Add(FVector(-InExtent.X, InExtent.Y, -InExtent.Z));
+	BoxVertices.Add(FVector(InExtent.X, -InExtent.Y, InExtent.Z));
+	
+	FVector2D Min = FVector2D(TNumericLimits<float>::Max());
+	FVector2D Max = FVector2D(TNumericLimits<float>::Min());
+	for (const FVector& Vertex : BoxVertices)
+	{
+		const FVector2D ScreenSpaceLocation = WorldSpaceToScreenSpace(InLocation + Vertex);
+		Min.X = FMath::Min(ScreenSpaceLocation.X, Min.X);
+		Min.Y = FMath::Min(ScreenSpaceLocation.Y, Min.Y);
+		Max.X = FMath::Max(ScreenSpaceLocation.X, Max.X);
+		Max.Y = FMath::Max(ScreenSpaceLocation.Y, Max.Y);
+	}
+
+	if (Min == Max || !IsValidScreenPosition(Min) && !IsValidScreenPosition(Max))
+	{
+		return;
+	}
+
+	const FVector2D ViewportPos = Viewport->Pos;
+	const FVector2D RectMin = Min + ViewportPos;
+	const FVector2D RectMax = Max + ViewportPos;
+	BackgroundDrawList->AddRect(RectMin, RectMax, ImGui::ToImU32(InColor), 0.0f, 0, 1.0f);
+
+	if (!InContext.IsEmpty())
+	{
+		const ImVec2 TextSize = ImGui::CalcTextSize(TCHAR_TO_ANSI(*InContext));
+		DrawScreenSpaceText(InContext, FVector2D(RectMin.X, RectMin.Y - TextSize.y - 2.0f));
+	}
+}
+
+void FTBDebugWidgetLibrary::DrawActorScreenSpaceBox(const AActor* InActor, const FColor& InColor, const FString& InContext)
+{
+	if (!IsValid(InActor))
+	{
+		return;
+	}
+	
+	FVector ActorOrigin;
+	FVector ActorExtent;
+	InActor->GetActorBounds(false, ActorOrigin, ActorExtent);
+	if (!ActorExtent.IsNearlyZero())
+	{
+		DrawScreenSpaceBox(ActorOrigin, ActorExtent, InColor, InContext);
+	}
+}
+
+void FTBDebugWidgetLibrary::DrawActorWorldSpaceBox(const AActor* InActor, const FColor& InColor)
+{
+	if (!IsValid(InActor) || !IsValid(InActor->GetWorld()))
+	{
+		return;
+	}
+	
+	FVector Origin, BoxExtent;
+	InActor->GetActorBounds(true, Origin, BoxExtent);
+	
+	DrawDebugBox(InActor->GetWorld(), Origin, BoxExtent, InActor->GetActorQuat(), InColor, false, -1.0f, 0.0f, 3.0f);
+}
+
+void FTBDebugWidgetLibrary::DrawActorButton(AActor* InActor)
+{
+	if (ImGui::Button("View"))
+	{
+		FTBDebugLibrary::OpenActorWindow(InActor);
+	}
+}
+
+bool FTBDebugWidgetLibrary::DrawVector(FVector& OutVector, bool bReadOnly)
+{
+	double Vector3d[3] = { OutVector.X, OutVector.Y, OutVector.Z };
 	const ImGuiSliderFlags SliderFlags = bReadOnly ? ImGuiSliderFlags_ReadOnly : ImGuiSliderFlags_None;
 	if (ImGui::DragScalarN("", ImGuiDataType_Double, &Vector3d, 3, 1.0f, nullptr, nullptr, "%.3f", SliderFlags))
 	{
-		Vector.X = Vector3d[0];
-		Vector.Y = Vector3d[1];
-		Vector.Z = Vector3d[2];
+		OutVector.X = Vector3d[0];
+		OutVector.Y = Vector3d[1];
+		OutVector.Z = Vector3d[2];
 		return true;
 	}
 
 	return false;
 }
 
-bool FTBDebugWidgetLibrary::DrawVector2D(FVector2D& Vector2D, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawVector2D(FVector2D& OutVector, bool bReadOnly)
 {
-	double Vector2d[2] = { Vector2D.X, Vector2D.Y };
+	double Vector2d[2] = { OutVector.X, OutVector.Y };
 	const ImGuiSliderFlags SliderFlags = bReadOnly ? ImGuiSliderFlags_ReadOnly : ImGuiSliderFlags_None;
 	if (ImGui::DragScalarN("", ImGuiDataType_Double, &Vector2d, 2, 1.0f, nullptr, nullptr, "%.3f", SliderFlags))
 	{
-		Vector2D.X = Vector2d[0];
-		Vector2D.Y = Vector2d[1];
+		OutVector.X = Vector2d[0];
+		OutVector.Y = Vector2d[1];
 		return true;
 	}
 
 	return false;
 }
 
-bool FTBDebugWidgetLibrary::DrawRotator(FRotator& Rotator, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawRotator(FRotator& OutRotator, bool bReadOnly)
 {
-	double Rotator3d[3] = { Rotator.Pitch, Rotator.Yaw, Rotator.Roll };
+	double Rotator3d[3] = { OutRotator.Pitch, OutRotator.Yaw, OutRotator.Roll };
 	const ImGuiSliderFlags SliderFlags = bReadOnly ? ImGuiSliderFlags_ReadOnly : ImGuiSliderFlags_None;
 	if (ImGui::DragScalarN("", ImGuiDataType_Double, &Rotator3d, 3, 1.0f, nullptr, nullptr, "%.3f", SliderFlags))
 	{
-		Rotator.Pitch = Rotator3d[0];
-		Rotator.Yaw = Rotator3d[1];
-		Rotator.Roll = Rotator3d[2];
+		OutRotator.Pitch = Rotator3d[0];
+		OutRotator.Yaw = Rotator3d[1];
+		OutRotator.Roll = Rotator3d[2];
 		return true;
 	}
 
 	return false;
 }
 
-bool FTBDebugWidgetLibrary::DrawQuat(FQuat& Quat, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawQuat(FQuat& OutQuat, bool bReadOnly)
 {
-	double Quat4d[4] = { Quat.X, Quat.Y, Quat.Z, Quat.W };
+	double Quat4d[4] = { OutQuat.X, OutQuat.Y, OutQuat.Z, OutQuat.W };
 	const ImGuiSliderFlags SliderFlags = bReadOnly ? ImGuiSliderFlags_ReadOnly : ImGuiSliderFlags_None;
 	if (ImGui::DragScalarN("", ImGuiDataType_Double, &Quat4d, 4, 1.0f, nullptr, nullptr, "%.3f", SliderFlags))
 	{
-		Quat.X = Quat4d[0];
-		Quat.Y = Quat4d[1];
-		Quat.Z = Quat4d[2];
-		Quat.W = Quat4d[3];
+		OutQuat.X = Quat4d[0];
+		OutQuat.Y = Quat4d[1];
+		OutQuat.Z = Quat4d[2];
+		OutQuat.W = Quat4d[3];
 		return true;
 	}
 
 	return false;
 }
 
-bool FTBDebugWidgetLibrary::DrawTransform(FTransform& Transform, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawTransform(FTransform& OutTransform, bool bReadOnly)
 {
-	bool bWasModified = false;
+	bool bModified = false;
 	if (ImGui::BeginChild("##TransformChild", ImVec2(), ImGuiChildFlags_AutoResizeY))
 	{
 		if (ImGui::TreeNode("FTransform"))
 		{
-			if (ImGui::BeginTable("##TransformTable", 2, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable))
+			if (ImGui::BeginTable("##TransformTable", 2, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable | ImGuiTableFlags_BordersInnerH))
 			{
 				ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.25f);
 				ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.75f);
 				
 				ImGui::TableNextRowFirstColumn();
 
-				ImGui::PushID("TransformLocation");
-
-				ImGui::Text("Location");
-				ImGui::TableNextColumn();
-
-				FVector Location = Transform.GetLocation();
-				ImGui::SetNextItemSpan();
-				if (DrawVector(Location, bReadOnly))
 				{
-					Transform.SetLocation(Location);
-					bWasModified = true;
-				}
+					IMGUI_ID_SCOPE("TransformLocation");
 
-				ImGui::PopID();
+					ImGui::Text("Location");
+					ImGui::TableNextColumn();
+
+					FVector Location = OutTransform.GetLocation();
+					ImGui::SetNextItemSpan();
+					if (DrawVector(Location, bReadOnly))
+					{
+						OutTransform.SetLocation(Location);
+						bModified = true;
+					}
+				}
 
 				ImGui::TableNextRowFirstColumn();
 
-				ImGui::PushID("TransformRotation");
-				
-				ImGui::Text("Rotation");
-				ImGui::TableNextColumn();
-
-				FRotator Rotation = Transform.GetRotation().Rotator();
-				ImGui::SetNextItemSpan();
-				if (DrawRotator(Rotation, bReadOnly))
 				{
-					Transform.SetRotation(Rotation.Quaternion());
-					bWasModified = true;
-				}
+					IMGUI_ID_SCOPE("TransformRotation");
 
-				ImGui::PopID();
+					ImGui::Text("Rotation");
+					ImGui::TableNextColumn();
+
+					FRotator Rotation = OutTransform.GetRotation().Rotator();
+					ImGui::SetNextItemSpan();
+					if (DrawRotator(Rotation, bReadOnly))
+					{
+						OutTransform.SetRotation(Rotation.Quaternion());
+						bModified = true;
+					}
+				}
 				
 				ImGui::TableNextRowFirstColumn();
 
-				ImGui::PushID("TransformScale");
-
-				ImGui::Text("Scale");
-				ImGui::TableNextColumn();
-
-				FVector Scale = Transform.GetScale3D();
-				ImGui::SetNextItemSpan();
-				if (DrawVector(Scale, bReadOnly))
 				{
-					Transform.SetScale3D(Scale);
-					bWasModified = true;
+					IMGUI_ID_SCOPE("TransformScale");
+
+					ImGui::Text("Scale");
+					ImGui::TableNextColumn();
+
+					FVector Scale = OutTransform.GetScale3D();
+					ImGui::SetNextItemSpan();
+					if (DrawVector(Scale, bReadOnly))
+					{
+						OutTransform.SetScale3D(Scale);
+						bModified = true;
+					}
 				}
 
-				ImGui::PopID();
-				
 				ImGui::EndTable();
 			}
 
@@ -313,28 +443,30 @@ bool FTBDebugWidgetLibrary::DrawTransform(FTransform& Transform, bool bReadOnly)
 
 	ImGui::EndChild();
 	
-	return bWasModified;
+	return bModified;
 }
 
-bool FTBDebugWidgetLibrary::DrawObjectTransform(UObject* Object, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawObjectTransform(UObject* InObject, bool bReadOnly)
 {
 	USceneComponent* TransformComponent = nullptr;
-	if (AActor* const IsActor = GetValid(Cast<AActor>(Object)))
+	if (AActor* const IsActor = GetValid(Cast<AActor>(InObject)))
 	{
 		TransformComponent = IsActor->GetRootComponent();
 	}
-	else if (USceneComponent* const IsScene = GetValid(Cast<USceneComponent>(Object)))
+	else if (USceneComponent* const IsScene = GetValid(Cast<USceneComponent>(InObject)))
 	{
 		TransformComponent = IsScene;
 	}
-	else
+	
+	if (!IsValid(TransformComponent))
 	{
-		return false;
+		ImGui::Text("No transform component found...");
+		return false;	
 	}
 
 	bool bModified = false;
 
-	if (ImGui::BeginTable("##ObjectTransformTable", 2, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable))
+	if (ImGui::BeginTable("##ObjectTransformTable", 2, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable | ImGuiTableFlags_BordersV))
 	{
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.3f);
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.7f);
@@ -381,6 +513,8 @@ bool FTBDebugWidgetLibrary::DrawObjectTransform(UObject* Object, bool bReadOnly)
 		}
 				
 		TEnumAsByte<EComponentMobility::Type> Mobility = TransformComponent->Mobility;
+
+		ImGui::SetNextItemSpan();
 		if (DrawEnumComboBox(Mobility))
 		{
 			TransformComponent->SetMobility(Mobility);
@@ -398,11 +532,11 @@ bool FTBDebugWidgetLibrary::DrawObjectTransform(UObject* Object, bool bReadOnly)
 	return bModified;
 }
 
-bool FTBDebugWidgetLibrary::DrawGameplayTag(FGameplayTag& Tag, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawGameplayTag(FGameplayTag& OutTag, bool bReadOnly)
 {
-	FString CurrentTag = Tag.ToString();
+	FString CurrentTag = OutTag.ToString();
 	const TArray<FString> TagStrings = FTBDebugLibrary::GetAllGameplayTagStrings();
-	static FTBDebugSearchBar TagSearchFilter;
+	static FTBDebugWidget_SearchBar TagSearchFilter;
 
 	if (bReadOnly)
 	{
@@ -412,7 +546,7 @@ bool FTBDebugWidgetLibrary::DrawGameplayTag(FGameplayTag& Tag, bool bReadOnly)
 	bool bSelectionChanged = false;
 	if (DrawStringComboBox(CurrentTag, TagStrings, TagSearchFilter))
 	{
-		Tag = UGameplayTagsManager::Get().RequestGameplayTag(*CurrentTag, false);
+		OutTag = UGameplayTagsManager::Get().RequestGameplayTag(*CurrentTag, false);
 		bSelectionChanged = true;
 	}
 	
@@ -424,10 +558,10 @@ bool FTBDebugWidgetLibrary::DrawGameplayTag(FGameplayTag& Tag, bool bReadOnly)
 	return bSelectionChanged;
 }
 
-bool FTBDebugWidgetLibrary::DrawGameplayTagContainer(FGameplayTagContainer& TagContainer, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawGameplayTagContainer(FGameplayTagContainer& OutTagContainer, bool bReadOnly)
 {
 	TArray<FString> SelectedTags;
-	for (const FGameplayTag& Tag : TagContainer.GetGameplayTagArray())
+	for (const FGameplayTag& Tag : OutTagContainer.GetGameplayTagArray())
 	{
 		SelectedTags.Add(Tag.ToString());
 	}
@@ -436,7 +570,7 @@ bool FTBDebugWidgetLibrary::DrawGameplayTagContainer(FGameplayTagContainer& TagC
 	const FString TagContainerText = FString::Printf(TEXT("%i Tags Selected"), SelectedTags.Num());
 	if (ImGui::BeginCombo("", TCHAR_TO_ANSI(*TagContainerText), ImGuiComboFlags_HeightLarge))
 	{
-		static FTBDebugSearchBar TagSearchFilter;
+		static FTBDebugWidget_SearchBar TagSearchFilter;
 		ImGui::SetNextItemSpan();
 		TagSearchFilter.Draw();
 		
@@ -449,7 +583,7 @@ bool FTBDebugWidgetLibrary::DrawGameplayTagContainer(FGameplayTagContainer& TagC
 				NewTagContainer.AddTagFast(UGameplayTagsManager::Get().RequestGameplayTag(*TagString, false));
 			}
 
-			TagContainer = NewTagContainer;
+			OutTagContainer = NewTagContainer;
 		}
 
 		ImGui::EndCombo();
@@ -459,7 +593,7 @@ bool FTBDebugWidgetLibrary::DrawGameplayTagContainer(FGameplayTagContainer& TagC
 	{
 		if (ImGui::BeginTooltipEx(ImGuiTooltipFlags_None, ImGuiWindowFlags_NoFocusOnAppearing))
 		{
-			for (const FGameplayTag& Tag : TagContainer.GetGameplayTagArray())
+			for (const FGameplayTag& Tag : OutTagContainer.GetGameplayTagArray())
 			{
 				ImGui::Text(TCHAR_TO_ANSI(*Tag.ToString()));
 			}
@@ -471,21 +605,21 @@ bool FTBDebugWidgetLibrary::DrawGameplayTagContainer(FGameplayTagContainer& TagC
 	return bEdited;
 }
 
-bool FTBDebugWidgetLibrary::DrawGameplayTagTree(TArray<FString>& SelectedTags, bool bReadOnly, const FString& SearchString)
+bool FTBDebugWidgetLibrary::DrawGameplayTagTree(TArray<FString>& OutSelectedTags, bool bReadOnly, const FString& InSearchString)
 {
 	const FGameplayTagContainer RootTags = FTBDebugLibrary::GetAllGameplayRootTags();
-	return DrawGameplayTagTreeForTags(RootTags, SelectedTags, bReadOnly, SearchString);
+	return DrawGameplayTagTree_Recursive(RootTags, OutSelectedTags, bReadOnly, InSearchString);
 }
 
-bool FTBDebugWidgetLibrary::DrawGameplayTagTreeForTags(const FGameplayTagContainer& ParentTags, TArray<FString>& SelectedTags, bool bReadOnly, const FString& SearchString)
+bool FTBDebugWidgetLibrary::DrawGameplayTagTree_Recursive(const FGameplayTagContainer& InTags, TArray<FString>& OutSelectedTags, bool bReadOnly, const FString& InSearchString)
 {
-	if (ParentTags.IsEmpty())
+	if (InTags.IsEmpty())
 	{
 		return false;
 	}
 	
-	bool bEdited = false;
-	for (const FGameplayTag Tag : ParentTags)
+	bool bModified = false;
+	for (const FGameplayTag Tag : InTags)
 	{
 		if (!Tag.IsValid())
 		{
@@ -498,10 +632,10 @@ bool FTBDebugWidgetLibrary::DrawGameplayTagTreeForTags(const FGameplayTagContain
 		
 		const FString TagString = Tag.ToString();
 		const FString TagSimpleString = TagNode->GetSimpleTagName().ToString();
-		const char* TagText = TCHAR_TO_ANSI(*TagString);
-		ImGui::PushID(TagText);
 
-		if (FilterTag(Tag, SearchString))
+		IMGUI_ID_SCOPE(TCHAR_TO_ANSI(*TagString));
+
+		if (FilterTag_Recursive(Tag, InSearchString))
 		{
 			ImGuiTreeNodeFlags NodeFlags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick |
 			ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth;
@@ -514,7 +648,7 @@ bool FTBDebugWidgetLibrary::DrawGameplayTagTreeForTags(const FGameplayTagContain
 			}
 
 			const bool bNodeOpen = ImGui::TreeNodeEx("##TagNode", NodeFlags);
-			ImGui::HoveredTooltip(TagText);
+			ImGui::HoveredTooltip(TCHAR_TO_ANSI(*TagString));
 
 			if (ImGui::BeginPopupContextItem())
 			{
@@ -528,19 +662,19 @@ bool FTBDebugWidgetLibrary::DrawGameplayTagTreeForTags(const FGameplayTagContain
 			
 			if (bReadOnly == false)
 			{
-				const bool bSelected = SelectedTags.Contains(TagString);
+				const bool bSelected = OutSelectedTags.Contains(TagString);
 				if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
 				{
 					if (!bSelected)
 					{
-						SelectedTags.Add(TagString);
+						OutSelectedTags.Add(TagString);
 					}
 					else
 					{
-						SelectedTags.Remove(TagString);
+						OutSelectedTags.Remove(TagString);
 					}
 
-					bEdited = true;
+					bModified = true;
 				}
 
 				ImGui::SameLine(0, ImGui::GetStyle().ItemInnerSpacing.x);
@@ -559,71 +693,238 @@ bool FTBDebugWidgetLibrary::DrawGameplayTagTreeForTags(const FGameplayTagContain
 		
 			if (bNodeOpen && bHasChildren)
 			{
-				if (DrawGameplayTagTreeForTags(ChildTags, SelectedTags, bReadOnly, SearchString))
+				if (DrawGameplayTagTree_Recursive(ChildTags, OutSelectedTags, bReadOnly, InSearchString))
 				{
-					bEdited = true;
+					bModified = true;
 				}
 
 				ImGui::TreePop();
 			}
 		}
-		
-		ImGui::PopID();
 	}
 	
-	return bEdited;
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawObject(UObject* Object, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawObject(UObject*& OutObject, const TSubclassOf<UObject> InClassType, bool bReadOnly)
 {
-	const bool bValidObject = IsValid(Object);
-	const bool bButtonDisabled = bReadOnly || !bValidObject;
-	if (bButtonDisabled)
+	bool bModified = false;
+	
+	if (bReadOnly)
 	{
-		ImGui::BeginDisabled();
+		DrawObject(OutObject, bReadOnly);
+	}
+	else
+	{
+		static FTBDebugWidget_SearchBar EditObjectSearchBar;
+		if (DrawObjectComboBox(OutObject, InClassType, EditObjectSearchBar))
+		{
+			bModified = true;
+		}
+
+		ImGui::HoveredTooltip(TCHAR_TO_ANSI(*OutObject->GetPathName()));
 	}
 	
-	if (ImGui::Button(TCHAR_TO_ANSI(*GetNameSafe(Object))))
-	{
-		if (Object->IsA(AActor::StaticClass()))
-		{
-			FTBDebugLibrary::OpenActorWindow(Cast<AActor>(Object), bReadOnly);
-			
-		}
-		else
-		{
-			FTBDebugLibrary::OpenObjectWindow(Object, bReadOnly);
-			
-		}
-	}
+	return bModified;
+}
+
+bool FTBDebugWidgetLibrary::DrawObject(UObject* InObject, bool bReadOnly)
+{
+	const bool bIsValid = IsValid(InObject);
+	bool bPressed = false;
 	
-	if (bButtonDisabled)
+	if (ImGui::Button(TCHAR_TO_ANSI(*GetNameSafe(InObject))))
 	{
-		ImGui::EndDisabled();
+		FTBDebugLibrary::OpenObjectWindow(InObject, bReadOnly);
+		bPressed = true;
 	}
 
-	if (bValidObject)
+	if (bIsValid)
 	{
 		if (ImGui::BeginPopupContextItem())
 		{
 			if (ImGui::Selectable("Copy Path"))
 			{
-				FPlatformApplicationMisc::ClipboardCopy(*Object->GetFullName());
+				FPlatformApplicationMisc::ClipboardCopy(*InObject->GetFullName());
 			}
 			
 			ImGui::EndPopup();
 		}
 
-		ImGui::HoveredTooltip(TCHAR_TO_ANSI(*Object->GetPathName()));
+		ImGui::HoveredTooltip(TCHAR_TO_ANSI(*InObject->GetPathName()));
 	}
 
-	// TODO: Add ability to modify the object?
-	// Could do this by making a TBDebugWindow_AssetManager?
-	// This would be like a file manager but allow you to navigate through the projects files based off the paths.
-	// It would also have a drop down to select an object of that class type from the world?
+	return bPressed;
 }
 
-bool FTBDebugWidgetLibrary::FilterTag(const FGameplayTag Tag, const FString& SearchString, bool bSearchChildren)
+bool FTBDebugWidgetLibrary::DrawClass(UClass*& OutClass, const TSubclassOf<UObject> InClassType, bool bReadOnly)
+{
+	bool bModified = false;
+	
+	if (bReadOnly)
+	{
+		const bool bValidClass = IsValid(OutClass);
+		const FString ClassString = bValidClass ? OutClass->GetFullName() : "None";
+		ImGui::Text(TCHAR_TO_ANSI(*ClassString));
+
+		if (bValidClass)
+		{
+			const FString PopupStringId = OutClass->GetPathName();
+			if (ImGui::BeginPopupContextItem(TCHAR_TO_ANSI(*PopupStringId)))
+			{
+				if (ImGui::Selectable("Copy Path"))
+				{
+					FPlatformApplicationMisc::ClipboardCopy(*ClassString);
+				}
+
+				ImGui::EndPopup();
+			}
+
+			ImGui::HoveredTooltip(TCHAR_TO_ANSI(*OutClass->GetPathName()));
+		}
+	}
+	else
+	{
+		static FTBDebugWidget_SearchBar ClassSearchBar;
+		if (DrawClassComboBox(OutClass, InClassType, ClassSearchBar))
+		{
+			bModified = true;
+		}
+
+		ImGui::HoveredTooltip(TCHAR_TO_ANSI(*OutClass->GetPathName()));
+	}
+	
+	return bModified;
+}
+
+bool FTBDebugWidgetLibrary::DrawDelegate(FScriptDelegate* InDelegate, bool bReadOnly)
+{
+	if (!InDelegate || !InDelegate->IsBound())
+	{
+		ImGui::Text("Unbound");
+		return false;
+	}
+
+	UObject* const BoundObject = InDelegate->GetUObjectEvenIfUnreachable();
+	const FName BoundFunctionName = InDelegate->GetFunctionName();
+	bool bModified = false;
+
+	const bool bViewingDelegate = ImGui::TreeNode("FScriptDelegate");
+
+	if (!bReadOnly && ImGui::BeginPopupContextItem())
+	{
+		if (ImGui::Selectable("Clear"))
+		{
+			InDelegate->Clear();
+			bModified = true;
+		}
+
+		ImGui::EndPopup();
+	}
+	
+	if (bViewingDelegate)
+	{
+		if (ImGui::BeginTable("##DelegateTable", 2, ImGuiTableFlags_SizingStretchSame |
+				ImGuiTableFlags_Resizable | ImGuiTableFlags_BordersInnerH))
+		{
+			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.5f);
+			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.5f);
+
+			ImGui::TableNextRowFirstColumn();
+			DrawObject(BoundObject, bReadOnly);
+
+			ImGui::TableNextColumn();
+			UFunction* const BoundFunction = BoundObject->FindFunction(BoundFunctionName);
+			DrawFunction(BoundFunction, BoundObject, bReadOnly);
+
+			ImGui::EndTable();
+		}
+	}
+
+	return bModified;
+}
+
+bool FTBDebugWidgetLibrary::DrawMulticastDelegate(FMulticastScriptDelegate* InDelegate, bool bReadOnly)
+{
+	if (!InDelegate || !InDelegate->IsBound())
+	{
+		ImGui::Text("Unbound");
+		return false;
+	}
+
+	const TArray<UObject*> BoundObjects = InDelegate->GetAllObjectsEvenIfUnreachable();
+	const TArray<FString> BoundFunctionNames = FTBDebugLibrary::GetMulticastDelegateFunctionNames(InDelegate);
+	if (BoundObjects.Num() != BoundFunctionNames.Num())
+	{
+		// This should never happen, but just in case at least it's handled.
+		ImGui::Text(TCHAR_TO_ANSI(*FString::Printf(TEXT("Bound (%i)"), BoundObjects.Num())));
+		return false;
+	}
+
+	const bool bViewingDelegate = ImGui::TreeNode("FMulticastScriptDelegate");
+	bool bModified = false;
+
+	if (!bReadOnly && ImGui::BeginPopupContextItem())
+	{
+		if (ImGui::Selectable("Clear"))
+		{
+			InDelegate->Clear();
+			bModified = true;
+		}
+
+		ImGui::EndPopup();
+	}
+	
+	if (bViewingDelegate && ImGui::BeginTable("##MulticastDelegateTable", bReadOnly ? 3 : 4, ImGuiTableFlags_SizingStretchSame |
+				ImGuiTableFlags_Resizable | ImGuiTableFlags_BordersInnerH))
+	{
+		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
+		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
+		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
+
+		if (!bReadOnly)
+		{
+			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
+		}
+
+		for (int32 i = 0; i < BoundObjects.Num(); i++)
+		{
+			UObject* const BoundObject = BoundObjects[i];
+			const FName BoundFunctionName = FName(BoundFunctionNames[i]);
+
+			if (!ensureMsgf(InDelegate->Contains(BoundObject, BoundFunctionName), TEXT("Invalid list of bound objects/names!")))
+			{
+				continue;
+			}
+				
+			ImGui::TableNextRowFirstColumn();
+			ImGui::TextAligned("[%i]", i);
+
+			ImGui::TableNextColumn();
+			DrawObject(BoundObject, bReadOnly);
+
+			ImGui::TableNextColumn();
+			UFunction* const BoundFunction = BoundObject->FindFunction(BoundFunctionName);
+			DrawFunction(BoundFunction, BoundObject, bReadOnly);
+
+			if (!bReadOnly)
+			{
+				ImGui::TableNextColumn();
+				if (ImGui::TextButton(ICON_FA_TRASH_CAN))
+				{
+					InDelegate->Remove(BoundObject, BoundFunctionName);
+					bModified = true;
+				}
+			}
+		}
+			
+		ImGui::EndTable();
+	}
+
+	return bModified;
+}
+
+bool FTBDebugWidgetLibrary::FilterTag_Recursive(const FGameplayTag Tag, const FString& SearchString, bool bSearchChildren)
 {
 	if (FText::FromString(SearchString).IsEmptyOrWhitespace() || Tag.ToString().Contains(SearchString))
 	{
@@ -648,7 +949,7 @@ bool FTBDebugWidgetLibrary::FilterTag(const FGameplayTag Tag, const FString& Sea
 			continue;
 		}
 
-		if (FilterTag(ChildTag, SearchString, true))
+		if (FilterTag_Recursive(ChildTag, SearchString, true))
 		{
 			return true;
 		}
@@ -657,14 +958,159 @@ bool FTBDebugWidgetLibrary::FilterTag(const FGameplayTag Tag, const FString& Sea
 	return false;
 }
 
-void FTBDebugWidgetLibrary::DrawActorHierarchyPanel(AActor* Actor, UActorComponent*& SelectedComponent)
+bool FTBDebugWidgetLibrary::DrawStruct(const UScriptStruct* InScriptStruct, void* InStructMemory, bool bReadOnly)
 {
-	if (!IsValid(Actor))
+	if (!InScriptStruct || !InStructMemory)
+	{
+		ImGui::Text("Invalid struct");
+		return false;
+	}
+	
+	const FString StructName = InScriptStruct->GetStructCPPName();
+	bool bModified = false;
+	
+	if (StructName.Contains(GET_STRUCT_NAME(FVector)))
+	{
+		if (FVector* const VectorValue = static_cast<FVector*>(InStructMemory))
+		{
+			bModified = DrawVector(*VectorValue, bReadOnly);
+		}
+	}
+	else if (StructName.Contains(GET_STRUCT_NAME(FVector2D)))
+	{
+		if (FVector2D* const Vector2dValue = static_cast<FVector2D*>(InStructMemory))
+		{
+			bModified = DrawVector2D(*Vector2dValue, bReadOnly);
+		}
+	}
+	else if (StructName.Contains(GET_STRUCT_NAME(FRotator)))
+	{
+		if (FRotator* const RotatorValue = static_cast<FRotator*>(InStructMemory))
+		{
+			bModified = DrawRotator(*RotatorValue, bReadOnly);
+		}
+	}
+	else if (StructName.Contains(GET_STRUCT_NAME(FQuat)))
+	{
+		if (FQuat* const QuatValue = static_cast<FQuat*>(InStructMemory))
+		{
+			bModified = DrawQuat(*QuatValue, bReadOnly);
+		}
+	}
+	else if (StructName.Contains(GET_STRUCT_NAME(FTransform)))
+	{
+		if (FTransform* const TransformValue = static_cast<FTransform*>(InStructMemory))
+		{
+			bModified = DrawTransform(*TransformValue, bReadOnly);
+		}
+	}
+	else if (InScriptStruct == FGameplayTag::StaticStruct())
+	{
+		if (FGameplayTag* const GameplayTagValue = static_cast<FGameplayTag*>(InStructMemory))
+		{
+			bModified = DrawGameplayTag(*GameplayTagValue, bReadOnly);
+		}
+	}
+	else if (InScriptStruct == FGameplayTagContainer::StaticStruct())
+	{
+		if (FGameplayTagContainer* const GameplayTagContainerValue = static_cast<FGameplayTagContainer*>(InStructMemory))
+		{
+			bModified = DrawGameplayTagContainer(*GameplayTagContainerValue, bReadOnly);
+		}
+	}
+	else if (InScriptStruct == FInstancedStruct::StaticStruct())
+	{
+		if (FInstancedStruct* const InstancedStructContainerValue = static_cast<FInstancedStruct*>(InStructMemory))
+		{
+			bModified = DrawInstancedStruct(InstancedStructContainerValue, bReadOnly);
+		}
+	}
+	else
+	{
+		const bool bViewingStruct = ImGui::TreeNode(TCHAR_TO_ANSI(*StructName));
+
+		if (ImGui::BeginPopupContextItem())
+		{
+			if (ImGui::Selectable("Open"))
+			{
+				FTBDebugLibrary::OpenStructWindow(InScriptStruct, InStructMemory, bReadOnly);
+				bModified = true;
+			}
+		
+			if (!bReadOnly)
+			{
+				if (ImGui::Selectable("Clear"))
+				{
+					InScriptStruct->InitializeDefaultValue(static_cast<uint8*>(InStructMemory));
+					bModified = true;
+				}
+			}
+
+			ImGui::EndPopup();
+		}
+		
+		if (bViewingStruct)
+		{
+			bModified = DrawStructProperties(InScriptStruct, InStructMemory, bReadOnly);
+			ImGui::TreePop();
+		}
+	}
+
+	return bModified;
+}
+
+bool FTBDebugWidgetLibrary::DrawInstancedStruct(FInstancedStruct* InStructData, bool bReadOnly)
+{
+	if (!InStructData || !InStructData->IsValid())
+	{
+		ImGui::Text("Invalid struct");
+		return false;
+	}
+	
+	return DrawStruct(InStructData->GetScriptStruct(), InStructData->GetMutableMemory(), bReadOnly);
+}
+
+bool FTBDebugWidgetLibrary::DrawStructProperties(const UScriptStruct* InScriptStruct, void* InStructMemory, bool bReadOnly)
+{
+	bool bModified = false;
+	
+	if (ImGui::BeginTable("##StructTable", 2, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable
+		| ImGuiTableFlags_BordersInnerH))
+	{
+		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.4f);
+		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.6f);
+					
+		for (TFieldIterator<FProperty> It(InScriptStruct); It; ++It)
+		{
+			FProperty* const InnerStructProperty = *It;
+			if (!InnerStructProperty)
+			{
+				continue;
+			}
+						
+			ImGui::TableNextRowFirstColumn();
+							
+			ImGui::Text(TCHAR_TO_ANSI(*InnerStructProperty->GetName()));
+			ImGui::Spacing();
+
+			ImGui::TableNextColumn();
+			bModified |= DrawProperty(InnerStructProperty, InStructMemory, bReadOnly);
+		}
+				
+		ImGui::EndTable();
+	}
+
+	return bModified;
+}
+
+void FTBDebugWidgetLibrary::DrawActorHierarchyPanel(AActor* InActor, UActorComponent*& OutComponent)
+{
+	if (!IsValid(InActor))
 	{
 		return;
 	}
-	
-	ImGui::PushID(Actor->GetUniqueID());
+
+	IMGUI_ID_SCOPE(InActor->GetUniqueID());
 
 	ImVec2 HierarchySize = ImVec2(ImGui::GetContentRegionAvail().x, 100.0f);
 	if (ImGui::BeginChild("##ActorHierarchy", HierarchySize, ImGuiChildFlags_Borders | ImGuiChildFlags_ResizeY, ImGuiWindowFlags_AlwaysHorizontalScrollbar | ImGuiChildFlags_Borders))
@@ -673,28 +1119,28 @@ void FTBDebugWidgetLibrary::DrawActorHierarchyPanel(AActor* Actor, UActorCompone
 			ImGuiTreeNodeFlags_SpanAvailWidth | ImGuiTreeNodeFlags_DefaultOpen;
 
 		ImGuiTreeNodeFlags ActorNodeFlags = NodeFlags;
-		if (SelectedComponent == nullptr)
+		if (OutComponent == nullptr)
 		{
 			ActorNodeFlags |= ImGuiTreeNodeFlags_Selected;
 		}
 		
-		if (ImGui::TreeNodeEx(TCHAR_TO_ANSI(*Actor->GetName()), ActorNodeFlags))
+		if (ImGui::TreeNodeEx(TCHAR_TO_ANSI(*InActor->GetName()), ActorNodeFlags))
 		{
 			if (ImGui::IsItemClicked())
 			{
-				SelectedComponent = nullptr;
+				OutComponent = nullptr;
 			}
 
-			USceneComponent* const RootComponent = Actor->GetRootComponent();
+			USceneComponent* const RootComponent = InActor->GetRootComponent();
 			if (IsValid(RootComponent))
 			{
-				DrawActorHierarchyPanel_SceneComponentTree(RootComponent, SelectedComponent);
+				DrawActorHierarchyPanel_SceneComponent_Recursive(RootComponent, OutComponent);
 			}
 
 			ImGui::Separator();
 
-			Actor->ForEachComponent(false,
-			[NodeFlags, &SelectedComponent](UActorComponent* Component)
+			InActor->ForEachComponent(false,
+			[NodeFlags, &OutComponent](UActorComponent* Component)
 			{
 				if (!IsValid(Component) || Component->IsA(USceneComponent::StaticClass()))
 				{
@@ -703,7 +1149,7 @@ void FTBDebugWidgetLibrary::DrawActorHierarchyPanel(AActor* Actor, UActorCompone
 				
 				ImGuiTreeNodeFlags ActorComponentNodeFlags = NodeFlags;
 				ActorComponentNodeFlags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
-				if (Component == SelectedComponent)
+				if (Component == OutComponent)
 				{
 					ActorComponentNodeFlags |= ImGuiTreeNodeFlags_Selected;
 				}
@@ -711,7 +1157,7 @@ void FTBDebugWidgetLibrary::DrawActorHierarchyPanel(AActor* Actor, UActorCompone
 				ImGui::TreeNodeEx(TCHAR_TO_ANSI(*Component->GetName()), ActorComponentNodeFlags);
 				if (ImGui::IsItemClicked())
 				{
-					SelectedComponent = Component;
+					OutComponent = Component;
 				}
 			});
 
@@ -720,92 +1166,89 @@ void FTBDebugWidgetLibrary::DrawActorHierarchyPanel(AActor* Actor, UActorCompone
 	}
 
 	ImGui::EndChild();
-	ImGui::PopID();
 }
 
-void FTBDebugWidgetLibrary::DrawActorDetailsPanel(AActor* Actor, FTBDebugSearchBar& SearchFilter, bool bReadOnly)
+void FTBDebugWidgetLibrary::DrawActorDetailsPanel(AActor* InActor, FTBDebugWidget_SearchBar& InSearchFilter, bool bReadOnly)
 {
-	if (!IsValid(Actor))
+	if (!IsValid(InActor))
 	{
 		return;
 	}
 
-	UClass* const ActorClass = Actor->GetClass();
+	UClass* const ActorClass = InActor->GetClass();
 	if (!IsValid(ActorClass))
 	{
 		return;
 	}
 
-	DrawClassDetailsPanel(ActorClass, Actor, SearchFilter, bReadOnly);
-	FTBDebugDrawLibrary::DrawActor(Actor->GetWorld(), Actor, { .Color = FColor::Blue, .Thickness = 3.0f });
+	DrawClassDetailsPanel(ActorClass, InActor, InSearchFilter, bReadOnly);
+	FTBDebugDrawLibrary::DrawActor(InActor->GetWorld(), InActor, { .Color = FColor::Blue, .Thickness = 3.0f });
 }
 
-void FTBDebugWidgetLibrary::DrawComponentDetailsPanel(UActorComponent* Component, FTBDebugSearchBar& SearchFilter, bool bReadOnly)
+void FTBDebugWidgetLibrary::DrawComponentDetailsPanel(UActorComponent* InComponent, FTBDebugWidget_SearchBar& InSearchFilter, bool bReadOnly)
 {
-	if (!IsValid(Component))
+	if (!IsValid(InComponent))
 	{
 		return;
 	}
 	
-	UClass* const ComponentClass = Component->GetClass();
+	UClass* const ComponentClass = InComponent->GetClass();
 	if (!IsValid(ComponentClass))
 	{
 		return;
 	}
 	
-	DrawClassDetailsPanel(ComponentClass, Component, SearchFilter, bReadOnly);
+	DrawClassDetailsPanel(ComponentClass, InComponent, InSearchFilter, bReadOnly);
 
-	if (const UPrimitiveComponent* const IsPrimitiveComponent = Cast<UPrimitiveComponent>(Component))
+	if (const UPrimitiveComponent* const IsPrimitiveComponent = Cast<UPrimitiveComponent>(InComponent))
 	{
-		FTBDebugDrawLibrary::DrawPrimitiveComponent(Component->GetWorld(), IsPrimitiveComponent,
+		FTBDebugDrawLibrary::DrawPrimitiveComponent(InComponent->GetWorld(), IsPrimitiveComponent,
 			{ .Color = FColor::Blue, .Thickness = 3.0f });
 	}
 }
 
-void FTBDebugWidgetLibrary::DrawClassDetailsPanel(UClass* Class, UObject* Object, FTBDebugSearchBar& SearchFilter, bool bReadOnly)
+void FTBDebugWidgetLibrary::DrawClassDetailsPanel(UClass* InClass, UObject* InObject, FTBDebugWidget_SearchBar& InSearchFilter, bool bReadOnly)
 {
-	if (!IsValid(Class))
+	if (!IsValid(InClass))
 	{
 		return;
 	}
 	
-	ImGui::PushID(Class->GetUniqueID());
+	IMGUI_ID_SCOPE(InClass->GetUniqueID());
 	
 	ImGui::SetNextItemSpan();
-	SearchFilter.Draw();
+	InSearchFilter.Draw();
 	ImGui::Separator();
 
 	if (ImGui::BeginTabBar("##ClassDetailsTabBar"))
 	{
 		if (ImGui::BeginTabItem("Properties"))
 		{
-			DrawClassProperties(Class, Object, SearchFilter, bReadOnly);
+			DrawClassProperties(InClass, InObject, InSearchFilter, bReadOnly);
 			ImGui::EndTabItem();
 		}
 
 		if (ImGui::BeginTabItem("Functions"))
 		{
-			DrawClassFunctions(Class, Object, SearchFilter, bReadOnly);
+			DrawClassFunctions(InClass, InObject, InSearchFilter, bReadOnly);
 			ImGui::EndTabItem();
 		}
 
-		const bool bHasTransform = IsValid(Object) && (Object->IsA(AActor::StaticClass()) || Object->IsA(USceneComponent::StaticClass()));
+		const bool bHasTransform = IsValid(InObject) && (InObject->IsA(AActor::StaticClass()) || InObject->IsA(USceneComponent::StaticClass()));
 		if (bHasTransform && ImGui::BeginTabItem("Transform"))
 		{
-			DrawObjectTransform(Object);
+			DrawObjectTransform(InObject, bReadOnly);
 			ImGui::EndTabItem();
 		}
 		
 		ImGui::EndTabBar();
 	}
-
-	ImGui::PopID();
 }
 
-void FTBDebugWidgetLibrary::DrawClassProperties(UClass* Class, UObject* Object, FTBDebugSearchBar& SearchFilter, bool bReadOnly)
+void FTBDebugWidgetLibrary::DrawClassProperties(UClass* InClass, UObject* InObject, FTBDebugWidget_SearchBar& InSearchFilter, bool bReadOnly)
 {
 	TMap<FString, TArray<FProperty*>> FilteredProperties;
-	for (TFieldIterator<FProperty> It(Class); It; ++It)
+	for (TFieldIterator<FProperty> It(InClass); It; ++It)
 	{
 		FProperty* const Property = *It;
 		if (!Property)
@@ -820,8 +1263,8 @@ void FTBDebugWidgetLibrary::DrawClassProperties(UClass* Class, UObject* Object, 
 #endif
 		
 		const FString Category = FoundCategory.IsEmpty() ? "Uncategorized" : FoundCategory;
-		const bool bFailedCategoryFilter = SearchFilter.IsSearchActive() && !Category.Contains(SearchFilter.ToString());
-		const bool bFailedPropertyFilter = SearchFilter.IsSearchActive() && !Property->GetName().Contains(SearchFilter.ToString());
+		const bool bFailedCategoryFilter = InSearchFilter.IsSearchActive() && !Category.Contains(InSearchFilter.ToString());
+		const bool bFailedPropertyFilter = InSearchFilter.IsSearchActive() && !Property->GetName().Contains(InSearchFilter.ToString());
 		if (bFailedCategoryFilter && bFailedPropertyFilter)
 		{
 			continue;
@@ -833,7 +1276,8 @@ void FTBDebugWidgetLibrary::DrawClassProperties(UClass* Class, UObject* Object, 
 
 	if (!FilteredProperties.IsEmpty())
 	{
-		if (ImGui::BeginTable("##OutlinerTable", 2, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable | ImGuiTableFlags_Borders))
+		if (ImGui::BeginTable("##OutlinerTable", 2, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable |
+			ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_BordersInnerV))
 		{
 			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.4f);
 			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.6f);
@@ -869,7 +1313,7 @@ void FTBDebugWidgetLibrary::DrawClassProperties(UClass* Class, UObject* Object, 
 							ImGui::Spacing();
 
 							ImGui::TableNextColumn();
-							DrawProperty(Property, Object, bReadOnly);
+							DrawProperty(Property, InObject, bReadOnly);
 						}
 					}
 				
@@ -882,10 +1326,10 @@ void FTBDebugWidgetLibrary::DrawClassProperties(UClass* Class, UObject* Object, 
 	}
 }
 
-void FTBDebugWidgetLibrary::DrawClassFunctions(UClass* Class, UObject* Object, FTBDebugSearchBar& SearchFilter, bool bReadOnly)
+void FTBDebugWidgetLibrary::DrawClassFunctions(UClass* InClass, UObject* InObject, FTBDebugWidget_SearchBar& InSearchFilter, bool bReadOnly)
 {
 	TArray<UFunction*> FilteredFunctions;
-	for (TFieldIterator<UFunction> It(Class); It; ++It)
+	for (TFieldIterator<UFunction> It(InClass); It; ++It)
 	{
 		UFunction* const Function = *It;
 		if (!Function)
@@ -894,7 +1338,7 @@ void FTBDebugWidgetLibrary::DrawClassFunctions(UClass* Class, UObject* Object, F
 		}
 
 		const FString FunctionString = FTBDebugLibrary::GetFunctionString(Function);
-		if (SearchFilter.IsSearchActive() && !FunctionString.Contains(SearchFilter.ToString()))
+		if (InSearchFilter.IsSearchActive() && !FunctionString.Contains(InSearchFilter.ToString()))
 		{
 			continue;
 		}
@@ -912,12 +1356,12 @@ void FTBDebugWidgetLibrary::DrawClassFunctions(UClass* Class, UObject* Object, F
 	{
 		for (UFunction* const Function : FilteredFunctions)
 		{
-			DrawFunction(Object, Function, true);
+			DrawFunction(Function, InObject, true);
 		}
 	}
 	else
 	{
-		if (ImGui::BeginTable("##ClassFunctionsTable", 2, ImGuiTableFlags_SizingStretchSame))
+		if (ImGui::BeginTable("##ClassFunctionsTable", 2, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_RowBg))
 		{
 			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 1.0f);
 			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
@@ -934,14 +1378,12 @@ void FTBDebugWidgetLibrary::DrawClassFunctions(UClass* Class, UObject* Object, F
 
 				ImGui::TableNextColumn();
 
-				ImGui::PushID(Function->GetUniqueID());
+				IMGUI_ID_SCOPE(Function->GetUniqueID());
+				
+				if (ImGui::Button("Open"))
 				{
-					if (ImGui::Button("Open"))
-					{
-						FTBDebugLibrary::OpenFunctionWindow(Object, Function);
-					}	
+					FTBDebugLibrary::OpenFunctionWindow(InObject, Function);
 				}
-				ImGui::PopID();
 			}
 		
 			ImGui::EndTable();
@@ -949,353 +1391,377 @@ void FTBDebugWidgetLibrary::DrawClassFunctions(UClass* Class, UObject* Object, F
 	}
 }
 
-void FTBDebugWidgetLibrary::DrawProperty(const FProperty* Property, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawProperty(const FProperty* InProperty, void* Container, bool bReadOnly)
 {
-	if (!Property || !Container)
+	if (!InProperty || !Container)
 	{
-		return;
+		return false;
 	}
-
-	ImGui::PushID(TCHAR_TO_ANSI(*Property->GetPathName()));
-
-	ON_SCOPE_EXIT
-	{
-		ImGui::PopID();
-	};
-
+	
+	IMGUI_ID_SCOPE(TCHAR_TO_ANSI(*InProperty->GetPathName()));
+	
 	ImGui::SetNextItemSpan();
 	
-	if (const FBoolProperty* const BoolProperty = CastField<FBoolProperty>(Property))
+	if (const FBoolProperty* const BoolProperty = CastField<FBoolProperty>(InProperty))
 	{
-		DrawBoolProperty(BoolProperty, Container, bReadOnly);
-		return;
+		return DrawBoolProperty(BoolProperty, Container, bReadOnly);
 	}
 
-	if (const FIntProperty* const IntProperty = CastField<FIntProperty>(Property))
+	if (const FIntProperty* const IntProperty = CastField<FIntProperty>(InProperty))
 	{
-		DrawIntProperty(IntProperty, Container, bReadOnly);
-		return;
+		return DrawIntProperty(IntProperty, Container, bReadOnly);
 	}
 
-	if (const FFloatProperty* FloatProperty = CastField<FFloatProperty>(Property))
+	if (const FFloatProperty* FloatProperty = CastField<FFloatProperty>(InProperty))
 	{
-		DrawFloatProperty(FloatProperty, Container, bReadOnly);
-		return;
+		return DrawFloatProperty(FloatProperty, Container, bReadOnly);
 	}
 
-	if (const FDoubleProperty* const DoubleProperty = CastField<FDoubleProperty>(Property))
+	if (const FDoubleProperty* const DoubleProperty = CastField<FDoubleProperty>(InProperty))
 	{
-		DrawDoubleProperty(DoubleProperty, Container, bReadOnly);
-		return;
+		return DrawDoubleProperty(DoubleProperty, Container, bReadOnly);
 	}
 	
-	if (const FInt8Property* const Int8Property = CastField<FInt8Property>(Property))
+	if (const FInt8Property* const Int8Property = CastField<FInt8Property>(InProperty))
 	{
-		DrawInt8Property(Int8Property, Container, bReadOnly);
-		return;
+		return DrawInt8Property(Int8Property, Container, bReadOnly);
 	}
 
-	if (const FInt16Property* const Int16Property = CastField<FInt16Property>(Property))
+	if (const FInt16Property* const Int16Property = CastField<FInt16Property>(InProperty))
 	{
-		DrawInt16Property(Int16Property, Container, bReadOnly);
-		return;
+		return DrawInt16Property(Int16Property, Container, bReadOnly);
 	}
 
-	if (const FInt64Property* const Int64Property = CastField<FInt64Property>(Property))
+	if (const FInt64Property* const Int64Property = CastField<FInt64Property>(InProperty))
 	{
-		DrawInt64Property(Int64Property, Container, bReadOnly);
-		return;
+		return DrawInt64Property(Int64Property, Container, bReadOnly);
 	}
 
-	if (const FUInt16Property* const UInt16Property = CastField<FUInt16Property>(Property))
+	if (const FUInt16Property* const UInt16Property = CastField<FUInt16Property>(InProperty))
 	{
-		DrawUInt16Property(UInt16Property, Container, bReadOnly);
-		return;
+		return DrawUInt16Property(UInt16Property, Container, bReadOnly);
 	}
 	
-	if (const FUInt32Property* const UInt32Property = CastField<FUInt32Property>(Property))
+	if (const FUInt32Property* const UInt32Property = CastField<FUInt32Property>(InProperty))
 	{
-		DrawUInt32Property(UInt32Property, Container, bReadOnly);
-		return;
+		return DrawUInt32Property(UInt32Property, Container, bReadOnly);
 	}
 
-	if (const FUInt64Property* const UInt64Property = CastField<FUInt64Property>(Property))
+	if (const FUInt64Property* const UInt64Property = CastField<FUInt64Property>(InProperty))
 	{
-		DrawUInt64Property(UInt64Property, Container, bReadOnly);
-		return;
+		return DrawUInt64Property(UInt64Property, Container, bReadOnly);
 	}
 	
-	if (const FByteProperty* const ByteProperty = CastField<FByteProperty>(Property))
+	if (const FByteProperty* const ByteProperty = CastField<FByteProperty>(InProperty))
 	{
-		DrawByteProperty(ByteProperty, Container, bReadOnly);
-		return;
+		return DrawByteProperty(ByteProperty, Container, bReadOnly);
 	}
 	
-	if (const FStrProperty* const StringProperty = CastField<FStrProperty>(Property))
+	if (const FStrProperty* const StringProperty = CastField<FStrProperty>(InProperty))
 	{
-		DrawStrProperty(StringProperty, Container, bReadOnly);
-		return;
+		return DrawStrProperty(StringProperty, Container, bReadOnly);
 	}
 
-	if (const FNameProperty* const NameProperty = CastField<FNameProperty>(Property))
+	if (const FNameProperty* const NameProperty = CastField<FNameProperty>(InProperty))
 	{
-		DrawNameProperty(NameProperty, Container, bReadOnly);
-		return;
+		return DrawNameProperty(NameProperty, Container, bReadOnly);
 	}
 
-	if (const FTextProperty* const TextProperty = CastField<FTextProperty>(Property))
+	if (const FTextProperty* const TextProperty = CastField<FTextProperty>(InProperty))
 	{
-		DrawTextProperty(TextProperty, Container, bReadOnly);
-		return;
+		return DrawTextProperty(TextProperty, Container, bReadOnly);
 	}
 
-	if (const FEnumProperty* const EnumProperty = CastField<FEnumProperty>(Property))
+	if (const FEnumProperty* const EnumProperty = CastField<FEnumProperty>(InProperty))
 	{
-		DrawEnumProperty(EnumProperty, Container, bReadOnly);
-		return;
+		return DrawEnumProperty(EnumProperty, Container, bReadOnly);
 	}
 
-	if (const FObjectProperty* const ObjectProperty = CastField<FObjectProperty>(Property))
+	if (const FClassProperty* const ClassProperty = CastField<FClassProperty>(InProperty))
 	{
-		DrawObjectProperty(ObjectProperty, Container);
-		return;
+		return DrawClassProperty(ClassProperty, Container, bReadOnly);
+	}
+
+	if (const FSoftClassProperty* const SoftClassProperty = CastField<FSoftClassProperty>(InProperty))
+	{
+		return DrawSoftClassProperty(SoftClassProperty, Container, bReadOnly);
+	}
+
+	if (const FObjectProperty* const ObjectProperty = CastField<FObjectProperty>(InProperty))
+	{
+		return DrawObjectProperty(ObjectProperty, Container, bReadOnly);
 	}
 		
-	if (const FWeakObjectProperty* const WeakObjectProperty = CastField<FWeakObjectProperty>(Property))
+	if (const FWeakObjectProperty* const WeakObjectProperty = CastField<FWeakObjectProperty>(InProperty))
 	{
-		DrawWeakObjectProperty(WeakObjectProperty, Container);
-		return;
+		return DrawWeakObjectProperty(WeakObjectProperty, Container, bReadOnly);
 	}
 		
-	if (const FSoftObjectProperty* const SoftObjectProperty = CastField<FSoftObjectProperty>(Property))
+	if (const FSoftObjectProperty* const SoftObjectProperty = CastField<FSoftObjectProperty>(InProperty))
 	{
-		DrawSoftObjectProperty(SoftObjectProperty, Container);
-		return;
+		return DrawSoftObjectProperty(SoftObjectProperty, Container, bReadOnly);
 	}
 	
-	if (const FArrayProperty* const ArrayProperty = CastField<FArrayProperty>(Property))
+	if (const FArrayProperty* const ArrayProperty = CastField<FArrayProperty>(InProperty))
 	{
-		DrawArrayProperty(ArrayProperty, Container, bReadOnly);
-		return;
+		return DrawArrayProperty(ArrayProperty, Container, bReadOnly);
 	}
 	
-	if (const FMapProperty* const MapProperty = CastField<FMapProperty>(Property))
+	if (const FMapProperty* const MapProperty = CastField<FMapProperty>(InProperty))
 	{
-		DrawMapProperty(MapProperty, Container, bReadOnly);
-		return;
+		return DrawMapProperty(MapProperty, Container, bReadOnly);
 	}
 
-	if (const FSetProperty* const SetProperty = CastField<FSetProperty>(Property))
+	if (const FSetProperty* const SetProperty = CastField<FSetProperty>(InProperty))
 	{
-		DrawSetProperty(SetProperty, Container, bReadOnly);
-		return;
+		return DrawSetProperty(SetProperty, Container, bReadOnly);
 	}
 	
-	if (const FDelegateProperty* const DelegateProperty = CastField<FDelegateProperty>(Property))
+	if (const FDelegateProperty* const DelegateProperty = CastField<FDelegateProperty>(InProperty))
 	{
-		DrawDelegateProperty(DelegateProperty, Container, bReadOnly);
-		return;
+		return DrawDelegateProperty(DelegateProperty, Container, bReadOnly);
 	}
 
-	if (const FMulticastDelegateProperty* const MulticastDelegateProperty = CastField<FMulticastDelegateProperty>(Property))
+	if (const FMulticastDelegateProperty* const MulticastDelegateProperty = CastField<FMulticastDelegateProperty>(InProperty))
 	{
-		DrawMulticastDelegateProperty(MulticastDelegateProperty, Container, bReadOnly);
-		return;
+		return DrawMulticastDelegateProperty(MulticastDelegateProperty, Container, bReadOnly);
 	}
 	
-	if (const FStructProperty* const StructProperty = CastField<FStructProperty>(Property))
+	if (const FStructProperty* const StructProperty = CastField<FStructProperty>(InProperty))
 	{
-		DrawStructProperty(StructProperty, Container, bReadOnly);
-		return;
+		return DrawStructProperty(StructProperty, Container, bReadOnly);
 	}
 	
-	ImGui::Text(TCHAR_TO_ANSI(*FString::Printf(TEXT("Type %s not implemented!"), *Property->GetClass()->GetName())));
+	ImGui::Text(TCHAR_TO_ANSI(*FString::Printf(TEXT("Type %s not implemented!"), *InProperty->GetClass()->GetName())));
+	return false;
 }
 
-void FTBDebugWidgetLibrary::DrawBoolProperty(const FBoolProperty* BoolProperty, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawBoolProperty(const FBoolProperty* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!BoolProperty)
+	if (!InProperty)
 	{
-		return;
+		return false;
 	}
 	
-	bool Value = BoolProperty->GetPropertyValue_InContainer(Container);
+	bool Value = InProperty->GetPropertyValue_InContainer(InContainer);
 
 	if (bReadOnly)
 	{
 		ImGui::Text(BOOL_TEXT(Value));
-		return;
+		return false;
 	}
 
-	if (ImGui::Checkbox("", &Value))
+	const bool bModified = ImGui::Checkbox("", &Value);
+	if (bModified)
 	{
-		BoolProperty->SetPropertyValue_InContainer(Container, Value);
+		InProperty->SetPropertyValue_InContainer(InContainer, Value);
 	}
+
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawIntProperty(const FIntProperty* IntProperty, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawIntProperty(const FIntProperty* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!IntProperty)
+	if (!InProperty)
 	{
-		return;
+		return false;
 	}
 	
-	int Value = IntProperty->GetPropertyValue_InContainer(Container);
-
+	int32 Value = InProperty->GetPropertyValue_InContainer(InContainer);
 	const ImGuiSliderFlags ScalarFlags = bReadOnly ? ImGuiSliderFlags_ReadOnly : ImGuiSliderFlags_None;
-	if (ImGui::DragScalar("", ImGuiDataType_S32, &Value, 1.0f, nullptr, nullptr, "%d", ScalarFlags))
+	const bool bModified = ImGui::DragScalar("", ImGuiDataType_S32, &Value, 1.0f, nullptr,
+		nullptr, "%d", ScalarFlags);
+	
+	if (bModified)
 	{
-		IntProperty->SetPropertyValue_InContainer(Container, Value);
+		InProperty->SetPropertyValue_InContainer(InContainer, Value);
 	}
+
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawFloatProperty(const FFloatProperty* FloatProperty, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawFloatProperty(const FFloatProperty* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!FloatProperty)
+	if (!InProperty)
 	{
-		return;
+		return false;
 	}
 
-	float Value = FloatProperty->GetPropertyValue_InContainer(Container);
-
+	float Value = InProperty->GetPropertyValue_InContainer(InContainer);
 	const ImGuiSliderFlags ScalarFlags = bReadOnly ? ImGuiSliderFlags_ReadOnly : ImGuiSliderFlags_None;
-	if (ImGui::DragScalar("", ImGuiDataType_Float, &Value, 1.0f, nullptr, nullptr, "%.3f", ScalarFlags))
+	const bool bModified = ImGui::DragScalar("", ImGuiDataType_Float, &Value, 1.0f, nullptr,
+		nullptr, "%.3f", ScalarFlags);
+	
+	if (bModified)
 	{
-		FloatProperty->SetPropertyValue_InContainer(Container, Value);
+		InProperty->SetPropertyValue_InContainer(InContainer, Value);
 	}
+
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawDoubleProperty(const FDoubleProperty* DoubleProperty, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawDoubleProperty(const FDoubleProperty* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!DoubleProperty)
+	if (!InProperty)
 	{
-		return;
+		return false;
 	}
 
-	double Value = DoubleProperty->GetPropertyValue_InContainer(Container);
-
+	double Value = InProperty->GetPropertyValue_InContainer(InContainer);
 	const ImGuiSliderFlags ScalarFlags = bReadOnly ? ImGuiSliderFlags_ReadOnly : ImGuiSliderFlags_None;
-	if (ImGui::DragScalar("", ImGuiDataType_Double, &Value, 1.0f, nullptr, nullptr, "%.6f", ScalarFlags))
+	const bool bModified = ImGui::DragScalar("", ImGuiDataType_Double, &Value, 1.0f, nullptr,
+		nullptr, "%.6f", ScalarFlags);
+	
+	if (bModified)
 	{
-		DoubleProperty->SetPropertyValue_InContainer(Container, Value);
+		InProperty->SetPropertyValue_InContainer(InContainer, Value);
 	}
+
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawInt8Property(const FInt8Property* Int8Property, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawInt8Property(const FInt8Property* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!Int8Property)
+	if (!InProperty)
 	{
-		return;
+		return false;
 	}
 
-	int8 Value = Int8Property->GetPropertyValue_InContainer(Container);
-
+	int8 Value = InProperty->GetPropertyValue_InContainer(InContainer);
 	const ImGuiSliderFlags ScalarFlags = bReadOnly ? ImGuiSliderFlags_ReadOnly : ImGuiSliderFlags_None;
-	if (ImGui::DragScalar("", ImGuiDataType_S8, &Value, 1.0f, nullptr, nullptr, "%d", ScalarFlags))
+	const bool bModified = ImGui::DragScalar("", ImGuiDataType_S8, &Value, 1.0f, nullptr,
+		nullptr, "%d", ScalarFlags);
+	
+	if (bModified)
 	{
-		Int8Property->SetPropertyValue_InContainer(Container, Value);
+		InProperty->SetPropertyValue_InContainer(InContainer, Value);
 	}
+
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawInt16Property(const FInt16Property* Int16Property, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawInt16Property(const FInt16Property* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!Int16Property)
+	if (!InProperty)
 	{
-		return;
+		return false;
 	}
 	
-	int16 Value = Int16Property->GetPropertyValue_InContainer(Container);
-
+	int16 Value = InProperty->GetPropertyValue_InContainer(InContainer);
 	const ImGuiSliderFlags ScalarFlags = bReadOnly ? ImGuiSliderFlags_ReadOnly : ImGuiSliderFlags_None;
-	if (ImGui::DragScalar("", ImGuiDataType_S16, &Value, 1.0f, nullptr, nullptr, "%d", ScalarFlags))
+	const bool bModified = ImGui::DragScalar("", ImGuiDataType_S16, &Value, 1.0f, nullptr,
+		nullptr, "%d", ScalarFlags);
+	
+	if (bModified)
 	{
-		Int16Property->SetPropertyValue_InContainer(Container, Value);
+		InProperty->SetPropertyValue_InContainer(InContainer, Value);
 	}
+
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawInt64Property(const FInt64Property* Int64Property, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawInt64Property(const FInt64Property* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!Int64Property)
+	if (!InProperty)
 	{
-		return;
+		return false;
 	}
 	
-	int64 Value = Int64Property->GetPropertyValue_InContainer(Container);
-
+	int64 Value = InProperty->GetPropertyValue_InContainer(InContainer);
 	const ImGuiSliderFlags ScalarFlags = bReadOnly ? ImGuiSliderFlags_ReadOnly : ImGuiSliderFlags_None;
-	if (ImGui::DragScalar("", ImGuiDataType_S64, &Value, 1.0f, nullptr, nullptr, "%d", ScalarFlags))
+	const bool bModified = ImGui::DragScalar("", ImGuiDataType_S64, &Value, 1.0f, nullptr,
+		nullptr, "%d", ScalarFlags);
+	
+	if (bModified)
 	{
-		Int64Property->SetPropertyValue_InContainer(Container, Value);
+		InProperty->SetPropertyValue_InContainer(InContainer, Value);
 	}
+
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawUInt16Property(const FUInt16Property* UInt16Property, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawUInt16Property(const FUInt16Property* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!UInt16Property)
+	if (!InProperty)
 	{
-		return;
+		return false;
 	}
 	
-	uint16 Value = UInt16Property->GetPropertyValue_InContainer(Container);
-		
+	uint16 Value = InProperty->GetPropertyValue_InContainer(InContainer);
 	const ImGuiSliderFlags ScalarFlags = bReadOnly ? ImGuiSliderFlags_ReadOnly : ImGuiSliderFlags_None;
-	if (ImGui::DragScalar("", ImGuiDataType_U16, &Value, 1.0f, nullptr, nullptr, "%d", ScalarFlags))
+	const bool bModified = ImGui::DragScalar("", ImGuiDataType_U16, &Value, 1.0f, nullptr,
+		nullptr, "%d", ScalarFlags);
+	
+	if (bModified)
 	{
-		UInt16Property->SetPropertyValue_InContainer(Container, Value);
+		InProperty->SetPropertyValue_InContainer(InContainer, Value);
 	}
+
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawUInt32Property(const FUInt32Property* UInt32Property, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawUInt32Property(const FUInt32Property* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!UInt32Property)
+	if (!InProperty)
 	{
-		return;
+		return false;
 	}
 	
-	uint32 Value = UInt32Property->GetPropertyValue_InContainer(Container);
-
+	uint32 Value = InProperty->GetPropertyValue_InContainer(InContainer);
 	const ImGuiSliderFlags ScalarFlags = bReadOnly ? ImGuiSliderFlags_ReadOnly : ImGuiSliderFlags_None;
-	if (ImGui::DragScalar("", ImGuiDataType_U32, &Value, 1.0f, nullptr, nullptr, "%d", ScalarFlags))
+	const bool bModified = ImGui::DragScalar("", ImGuiDataType_U32, &Value, 1.0f, nullptr,
+		nullptr, "%d", ScalarFlags);
+	
+	if (bModified)
 	{
-		UInt32Property->SetPropertyValue_InContainer(Container, Value);
+		InProperty->SetPropertyValue_InContainer(InContainer, Value);
 	}
+
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawUInt64Property(const FUInt64Property* UInt64Property, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawUInt64Property(const FUInt64Property* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!UInt64Property)
+	if (!InProperty)
 	{
-		return;
+		return false;
 	}
 	
-	uint64 Value = UInt64Property->GetPropertyValue_InContainer(Container);
-
+	uint64 Value = InProperty->GetPropertyValue_InContainer(InContainer);
 	const ImGuiSliderFlags ScalarFlags = bReadOnly ? ImGuiSliderFlags_ReadOnly : ImGuiSliderFlags_None;
-	if (ImGui::DragScalar("", ImGuiDataType_U64, &Value, 1.0f, nullptr, nullptr, "%d", ScalarFlags))
+	const bool bModified = ImGui::DragScalar("", ImGuiDataType_U64, &Value, 1.0f, nullptr,
+		nullptr, "%d", ScalarFlags);
+	
+	if (bModified)
 	{
-		UInt64Property->SetPropertyValue_InContainer(Container, Value);
+		InProperty->SetPropertyValue_InContainer(InContainer, Value);
 	}
+
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawByteProperty(const FByteProperty* ByteProperty, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawByteProperty(const FByteProperty* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!ByteProperty)
+	if (!InProperty)
 	{
-		return;
+		return false;
 	}
+
+	bool bModified = false;
 	
-	int64 Value = ByteProperty->GetPropertyValue_InContainer(Container);
-	if (ByteProperty->IsEnum())
+	int64 Value = InProperty->GetPropertyValue_InContainer(InContainer);
+	if (InProperty->IsEnum())
 	{
 		if (bReadOnly)
 		{
 			ImGui::BeginDisabled();
 		}
 			
-		ImGui::SetNextItemWidth(180.0f);
-		if (DrawEnumComboBox(Value, ByteProperty->Enum))
+		ImGui::SetNextItemSpan();
+		if (DrawEnumComboBox(Value, InProperty->Enum))
 		{
-			ByteProperty->SetPropertyValue_InContainer(Container, Value);
+			InProperty->SetPropertyValue_InContainer(InContainer, Value);
+			bModified = true;
 		}
 
 		if (bReadOnly)
@@ -1303,470 +1769,761 @@ void FTBDebugWidgetLibrary::DrawByteProperty(const FByteProperty* ByteProperty, 
 			ImGui::EndDisabled();
 		}
 
-		return;
+		return bModified;
 	}
 
 	const ImGuiSliderFlags ScalarFlags = bReadOnly ? ImGuiSliderFlags_ReadOnly : ImGuiSliderFlags_None;
-	if (ImGui::DragScalar("", ImGuiDataType_U8, &Value, 1.0f, nullptr, nullptr, "%d", ScalarFlags))
+	bModified = ImGui::DragScalar("", ImGuiDataType_U8, &Value, 1.0f, nullptr,
+		nullptr, "%d", ScalarFlags);
+	
+	if (bModified)
 	{
-		ByteProperty->SetPropertyValue_InContainer(Container, Value);
+		InProperty->SetPropertyValue_InContainer(InContainer, Value);
 	}
+
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawStrProperty(const FStrProperty* StringProperty, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawStrProperty(const FStrProperty* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!StringProperty)
+	if (!InProperty)
 	{
-		return;
+		return false;
 	}
 	
-	const FString Value = StringProperty->GetPropertyValue_InContainer(Container);
+	const FString Value = InProperty->GetPropertyValue_InContainer(InContainer);
 
 	static char Buffer[256] = "";
-	const char* ValueAsChar = TCHAR_TO_ANSI(*Value);
-	ImStrncpy(Buffer, ValueAsChar, IM_ARRAYSIZE(Buffer));
+	ImStrncpy(Buffer, TCHAR_TO_ANSI(*Value), IM_ARRAYSIZE(Buffer));
 
 	const ImGuiInputTextFlags InputTextFlags = bReadOnly ? ImGuiInputTextFlags_ReadOnly : ImGuiInputTextFlags_None;
-	if (ImGui::InputText("", Buffer, IM_ARRAYSIZE(Buffer), InputTextFlags))
+	const bool bModified = ImGui::InputText("", Buffer, IM_ARRAYSIZE(Buffer), InputTextFlags);
+	
+	if (bModified)
 	{
-		StringProperty->SetPropertyValue_InContainer(Container, ANSI_TO_TCHAR(Buffer));
+		InProperty->SetPropertyValue_InContainer(InContainer, ANSI_TO_TCHAR(Buffer));
 	}
+
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawNameProperty(const FNameProperty* NameProperty, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawNameProperty(const FNameProperty* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!NameProperty)
+	if (!InProperty)
 	{
-		return;
+		return false;
 	}
 	
-	const FName Value = NameProperty->GetPropertyValue_InContainer(Container);
+	const FName Value = InProperty->GetPropertyValue_InContainer(InContainer);
 
 	static char Buffer[256] = "";
-	const char* ValueAsChar = TCHAR_TO_ANSI(*Value.ToString());
-	ImStrncpy(Buffer, ValueAsChar, IM_ARRAYSIZE(Buffer));
+	ImStrncpy(Buffer, TCHAR_TO_ANSI(*Value.ToString()), IM_ARRAYSIZE(Buffer));
 
 	const ImGuiInputTextFlags InputTextFlags = bReadOnly ? ImGuiInputTextFlags_ReadOnly : ImGuiInputTextFlags_None;
-	if (ImGui::InputText("", Buffer, IM_ARRAYSIZE(Buffer), InputTextFlags))
+	const bool bModified = ImGui::InputText("", Buffer, IM_ARRAYSIZE(Buffer), InputTextFlags);
+	
+	if (bModified)
 	{
-		NameProperty->SetPropertyValue_InContainer(Container, FName(ANSI_TO_TCHAR(Buffer)));
+		InProperty->SetPropertyValue_InContainer(InContainer, FName(ANSI_TO_TCHAR(Buffer)));
 	}
+
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawTextProperty(const FTextProperty* TextProperty, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawTextProperty(const FTextProperty* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!TextProperty)
+	if (!InProperty)
 	{
-		return;
+		return false;
 	}
 	
-	const FText Value = TextProperty->GetPropertyValue_InContainer(Container);
+	const FText Value = InProperty->GetPropertyValue_InContainer(InContainer);
 		
 	static char Buffer[256] = "";
-	const char* ValueAsChar = TCHAR_TO_ANSI(*Value.ToString());
-	ImStrncpy(Buffer, ValueAsChar, IM_ARRAYSIZE(Buffer));
+	ImStrncpy(Buffer, TCHAR_TO_ANSI(*Value.ToString()), IM_ARRAYSIZE(Buffer));
 
 	const ImGuiInputTextFlags InputTextFlags = bReadOnly ? ImGuiInputTextFlags_ReadOnly : ImGuiInputTextFlags_None;
-	if (ImGui::InputText("", Buffer, IM_ARRAYSIZE(Buffer), InputTextFlags))
+	const bool bModified = ImGui::InputText("", Buffer, IM_ARRAYSIZE(Buffer), InputTextFlags);
+	
+	if (bModified)
 	{
-		TextProperty->SetPropertyValue_InContainer(Container, FText::FromString(ANSI_TO_TCHAR(Buffer)));
+		InProperty->SetPropertyValue_InContainer(InContainer, FText::FromString(ANSI_TO_TCHAR(Buffer)));
 	}
+
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawEnumProperty(const FEnumProperty* EnumProperty, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawEnumProperty(const FEnumProperty* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!EnumProperty)
+	if (!InProperty)
 	{
-		return;
+		return false;
 	}
 	
-	FNumericProperty* const EnumNumericProperty = EnumProperty->GetUnderlyingProperty();
+	FNumericProperty* const EnumNumericProperty = InProperty->GetUnderlyingProperty();
 	ensure(EnumNumericProperty);
 		
 	int64 EnumValue = EnumNumericProperty->GetSignedIntPropertyValue_InContainer(
-		EnumProperty->ContainerPtrToValuePtr<void>(Container));
+		InProperty->ContainerPtrToValuePtr<void>(InContainer));
 
 	if (bReadOnly)
 	{
 		ImGui::BeginDisabled();
 	}
 		
-	ImGui::SetNextItemWidth(180.0f);
-	if (DrawEnumComboBox(EnumValue, EnumProperty->GetEnum()))
+	ImGui::SetNextItemSpan();
+	const bool bModified = DrawEnumComboBox(EnumValue, InProperty->GetEnum());
+	if (bModified)
 	{
-		EnumNumericProperty->SetIntPropertyValue(EnumProperty->ContainerPtrToValuePtr<void>(Container), EnumValue);
+		EnumNumericProperty->SetIntPropertyValue(InProperty->ContainerPtrToValuePtr<void>(InContainer), EnumValue);
 	}
 
 	if (bReadOnly)
 	{
 		ImGui::EndDisabled();
 	}
+
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawObjectProperty(const FObjectProperty* ObjectProperty, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawObjectProperty(const FObjectProperty* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!ObjectProperty)
+	if (!InProperty)
 	{
-		return;
+		return false;
 	}
 	
-	UObject* Object = ObjectProperty->GetPropertyValue_InContainer(Container);
-	DrawObject(Object, bReadOnly);
+	UObject* Object = InProperty->GetPropertyValue_InContainer(InContainer);
+	const bool bModified = DrawObject(Object, InProperty->PropertyClass, bReadOnly);
+	if (bModified)
+	{
+		InProperty->SetObjectPropertyValue(InProperty->ContainerPtrToValuePtr<void>(InContainer), Object);
+	}
 
-	// NOTE: We could add in a way to modify an object from a drop-down list here.
-	// But I don't really see a use case for it for runtime? 
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawWeakObjectProperty(const FWeakObjectProperty* WeakObjectProperty, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawWeakObjectProperty(const FWeakObjectProperty* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!WeakObjectProperty)
+	if (!InProperty)
 	{
-		return;
+		return false;
 	}
 	
-	const FWeakObjectPtr& WeakObject = WeakObjectProperty->GetPropertyValue_InContainer(Container);
+	const FWeakObjectPtr& WeakObject = InProperty->GetPropertyValue_InContainer(InContainer);
 	UObject* Object = WeakObject.Get();
-	DrawObject(Object, bReadOnly);
+	const bool bModified = DrawObject(Object, InProperty->PropertyClass, bReadOnly);
+	if (bModified)
+	{
+		InProperty->SetObjectPropertyValue(InProperty->ContainerPtrToValuePtr<void>(InContainer), Object);
+	}
 
-	// NOTE: We could add in a way to modify an object from a drop-down list here.
-	// But I don't really see a use case for it for runtime? 
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawSoftObjectProperty(const FSoftObjectProperty* SoftObjectProperty, void* Container)
+bool FTBDebugWidgetLibrary::DrawSoftObjectProperty(const FSoftObjectProperty* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!SoftObjectProperty)
+	if (!InProperty)
 	{
-		return;
+		return false;
 	}
 	
-	const FSoftObjectPtr& SoftObject = SoftObjectProperty->GetPropertyValue_InContainer(Container);
-	ImGui::Text(TCHAR_TO_ANSI(*GetNameSafe(SoftObject.Get())));
-	ImGui::HoveredTooltip(TCHAR_TO_ANSI(*SoftObject.ToSoftObjectPath().ToString()));
+	const FSoftObjectPtr& SoftObject = InProperty->GetPropertyValue_InContainer(InContainer);
+	UObject* Object = SoftObject.Get();
+	const bool bModified = DrawObject(Object, InProperty->PropertyClass, bReadOnly);
+	if (bModified)
+    {
+    	InProperty->SetValue_InContainer(InProperty->ContainerPtrToValuePtr<void>(InContainer), FSoftObjectPtr(Object));
+    }
 
-	// NOTE: We could add in a way to modify an object from a drop-down list here.
-	// But I don't really see a use case for it for runtime? 
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawArrayProperty(const FArrayProperty* ArrayProperty, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawClassProperty(const FClassProperty* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!ArrayProperty)
+	if (!InProperty)
 	{
-		return;
+		return false;
 	}
 	
-	ensure(ArrayProperty->Inner);
-	if (ImGui::TreeNode("TArray"))
+	UClass* Class = Cast<UClass>(InProperty->GetPropertyValue_InContainer(InContainer));
+	const bool bModified = DrawClass(Class, InProperty->MetaClass, bReadOnly);
+	if (bModified)
 	{
-		FScriptArrayHelper_InContainer ArrayHelper(ArrayProperty, Container);
+		InProperty->SetObjectPropertyValue(InProperty->ContainerPtrToValuePtr<void>(InContainer), Class);
+	}
+
+	return bModified;
+}
+
+bool FTBDebugWidgetLibrary::DrawSoftClassProperty(const FSoftClassProperty* InProperty, void* InContainer, bool bReadOnly)
+{
+	if (!InProperty)
+	{
+		return false;
+	}
+	
+	const FSoftObjectPtr& SoftClass = InProperty->GetPropertyValue_InContainer(InContainer);
+	UClass* Class = Cast<UClass>(SoftClass.Get());
+	const bool bModified = DrawClass(Class, InProperty->MetaClass, bReadOnly);
+	if (bModified)
+	{
+		InProperty->SetValue_InContainer(InProperty->ContainerPtrToValuePtr<void>(InContainer), FSoftObjectPtr(Class));
+	}
+
+	return bModified;
+}
+
+bool FTBDebugWidgetLibrary::DrawArrayProperty(const FArrayProperty* InProperty, void* InContainer, bool bReadOnly)
+{
+	if (!InProperty)
+	{
+		return false;
+	}
+	
+	check(InProperty->Inner);
+	const bool bViewingArray = ImGui::TreeNode(TCHAR_TO_ANSI(*FString::Printf(TEXT("TArray<%s>"), *InProperty->Inner->GetCPPType())));
+
+	FScriptArrayHelper ArrayHelper(InProperty, InProperty->ContainerPtrToValuePtr<void>(InContainer));
+	bool bModified = false;
+	
+	if (!bReadOnly && ImGui::BeginPopupContextItem())
+	{
+		if (ImGui::Selectable("Add Item"))
+		{
+			ArrayHelper.AddValue();
+			bModified = true;
+		}
+
+		if (ImGui::Selectable("Clear"))
+		{
+			ArrayHelper.EmptyValues();
+			bModified = true;
+		}
+		
+		ImGui::EndPopup();
+	}
+	
+	if (bViewingArray)
+	{
 		if (ArrayHelper.Num() <= 0)
 		{
 			ImGui::Text("Empty");
 		}
 		else
 		{
-			for (int32 i = 0; i < ArrayHelper.Num(); ++i)
+			if (ImGui::BeginTable("##ArrayTable", bReadOnly ? 2 : 3, ImGuiTableFlags_SizingStretchSame |
+				ImGuiTableFlags_Resizable | ImGuiTableFlags_BordersInnerH))
 			{
-				void* ValuePtr = ArrayHelper.GetRawPtr(i);
+				if (bReadOnly)
+				{
+					ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
+					ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
+				}
+				else
+				{
+					ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
+					ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
+					ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
+				}
 
-				const FString ArrayIndexString = FString::FromInt(i) + ":";
-				const char* ArrayIndexText = TCHAR_TO_ANSI(*ArrayIndexString);
-				ImGui::PushID(ArrayIndexText);
-				ImGui::Text(ArrayIndexText);
+				TArray<int32> RemovedIndices;
+				for (int32 i = 0; i < ArrayHelper.Num(); ++i)
+				{
+					IMGUI_ID_SCOPE(i);
 
-				const float TextSize = ImGui::CalcTextSize(ArrayIndexText).x;
-				ImGui::SameLine(0, 50.0f - TextSize);
+					void* const ValuePtr = ArrayHelper.GetRawPtr(i);
+
+					ImGui::TableNextRowFirstColumn();
+					ImGui::Text(TCHAR_TO_ANSI(*FString::Printf(TEXT("[%i]"), i)));
+
+					ImGui::TableNextColumn();
+					bModified |= DrawProperty(InProperty->Inner, ValuePtr, bReadOnly);
+
+					if (!bReadOnly)
+					{
+						ImGui::TableNextColumn();
+						if (ImGui::TextButton(ICON_FA_TRASH_CAN))
+						{
+							RemovedIndices.Add(i);
+							bModified = true;
+						}
+					}
+				}
+
+				for (const int32 i : RemovedIndices)
+				{
+					if (!ArrayHelper.IsValidIndex(i))
+					{
+						continue;
+					}
 					
-				DrawProperty(ArrayProperty->Inner, ValuePtr, bReadOnly);
-				ImGui::PopID();
-
-				// TODO: Add array add and removal?
+					ArrayHelper.RemoveValues(i);
+				}
+				
+				ImGui::EndTable();
 			}
 		}
 				
 		ImGui::TreePop();
 	}
+
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawMapProperty(const FMapProperty* MapProperty, void* Container, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawMapProperty(const FMapProperty* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!MapProperty)
+	if (!InProperty)
 	{
-		return;
-	}
-
-	// TODO: Implement TMap property reading/writing from ImGui.
-	
-	ImGui::Text("TMap properties not implemented!");
-}
-
-void FTBDebugWidgetLibrary::DrawSetProperty(const FSetProperty* SetProperty, void* Container, bool bReadOnly)
-{
-	if (!SetProperty)
-	{
-		return;
-	}
-
-	// TODO: Implement TSet property reading/writing from ImGui.
-
-	ImGui::Text("TSet properties not implemented!");
-}
-
-void FTBDebugWidgetLibrary::DrawDelegateProperty(const FDelegateProperty* DelegateProperty, void* Container, bool bReadOnly)
-{
-	if (!DelegateProperty)
-	{
-		return;
+		return false;
 	}
 	
-	FScriptDelegate* const ScriptDelegate = DelegateProperty->GetPropertyValuePtr_InContainer(Container);
+	check(InProperty->KeyProp && InProperty->ValueProp);
+	const bool bViewingMap = ImGui::TreeNode(TCHAR_TO_ANSI(*FString::Printf(TEXT("TMap<%s, %s>"),
+		*InProperty->KeyProp->GetCPPType(), *InProperty->ValueProp->GetCPPType())));
 
-	if (bReadOnly)
-	{
-		ImGui::BeginDisabled();
-	}
-		
-	if (ImGui::Button("Clear") && ScriptDelegate)
-	{
-		ScriptDelegate->Clear();
-	}
-
-	if (bReadOnly)
-	{
-		ImGui::EndDisabled();
-	}
-		
-	// TODO: Show bound function / event type.
-}
-
-void FTBDebugWidgetLibrary::DrawMulticastDelegateProperty(const FMulticastDelegateProperty* MulticastDelegateProperty, void* Container, bool bReadOnly)
-{
-	if (!MulticastDelegateProperty)
-	{
-		return;
-	}
+	FScriptMapHelper MapHelper(InProperty, InProperty->ContainerPtrToValuePtr<void>(InContainer));
+	bool bModified = false;
 	
-	if (bReadOnly)
+	if (!bReadOnly && ImGui::BeginPopupContextItem())
 	{
-		ImGui::BeginDisabled();
-	}
-		
-	if (ImGui::Button("Clear"))
-	{
-		MulticastDelegateProperty->ClearDelegate(nullptr, MulticastDelegateProperty->ContainerPtrToValuePtr<void>(Container));
-	}
-		
-	if (bReadOnly)
-	{
-		ImGui::EndDisabled();
-	}
-
-	// TODO: Show bound functions / event types list.
-}
-
-void FTBDebugWidgetLibrary::DrawStructProperty(const FStructProperty* StructProperty, void* Container, bool bReadOnly)
-{
-	if (!StructProperty)
-	{
-		return;
-	}
-	
-	ensure(StructProperty->Struct);
-	const FString StructName = StructProperty->Struct->GetStructCPPName();
-
-	if (StructName.Contains(GET_STRUCT_NAME(FVector)))
-	{
-		if (FVector* const VectorValue = StructProperty->ContainerPtrToValuePtr<FVector>(Container))
+		if (ImGui::Selectable("Add Item"))
 		{
-			DrawVector(*VectorValue, bReadOnly);
+			MapHelper.AddDefaultValue_Invalid_NeedsRehash();
+			MapHelper.Rehash();
+			bModified = true;
+		}
+
+		if (ImGui::Selectable("Clear"))
+		{
+			MapHelper.EmptyValues();
+			bModified = true;
 		}
 		
-		return;
+		ImGui::EndPopup();
 	}
 
-	if (StructName.Contains(GET_STRUCT_NAME(FVector2D)))
+	if (bViewingMap)
 	{
-		if (FVector2D* const Vector2dValue = StructProperty->ContainerPtrToValuePtr<FVector2D>(Container))
+		if (ImGui::BeginTable("##MapTable", bReadOnly ? 2 : 3, ImGuiTableFlags_SizingStretchSame |
+				ImGuiTableFlags_Resizable | ImGuiTableFlags_BordersInnerH))
 		{
-			DrawVector2D(*Vector2dValue, bReadOnly);
-		}
-		
-		return;
-	}
-
-	if (StructName.Contains(GET_STRUCT_NAME(FRotator)))
-	{
-		if (FRotator* const RotatorValue = StructProperty->ContainerPtrToValuePtr<FRotator>(Container))
-		{
-			DrawRotator(*RotatorValue, bReadOnly);
-		}
-		
-		return;
-	}
-
-	if (StructName.Contains(GET_STRUCT_NAME(FQuat)))
-	{
-		if (FQuat* const QuatValue = StructProperty->ContainerPtrToValuePtr<FQuat>(Container))
-		{
-			DrawQuat(*QuatValue, bReadOnly);
-		}
-		
-		return;
-	}
-
-	if (StructName.Contains(GET_STRUCT_NAME(FTransform)))
-	{
-		if (FTransform* const TransformValue = StructProperty->ContainerPtrToValuePtr<FTransform>(Container))
-		{
-			DrawTransform(*TransformValue, bReadOnly);
-		}
-		
-		return;
-	}
-
-	if (StructProperty->Struct == FGameplayTag::StaticStruct())
-	{
-		if (FGameplayTag* const GameplayTagValue = StructProperty->ContainerPtrToValuePtr<FGameplayTag>(Container))
-		{
-			DrawGameplayTag(*GameplayTagValue, bReadOnly);
-		}
-		
-		return;
-	}
-
-	if (StructProperty->Struct == FGameplayTagContainer::StaticStruct())
-	{
-		if (FGameplayTagContainer* const GameplayTagContainerValue = StructProperty->ContainerPtrToValuePtr<FGameplayTagContainer>(Container))
-		{
-			DrawGameplayTagContainer(*GameplayTagContainerValue, bReadOnly);
-		}
-		
-		return;
-	}
-
-	if (StructProperty->Struct == FInstancedStruct::StaticStruct())
-	{
-		if (FInstancedStruct* const InstancedStructContainerValue = StructProperty->ContainerPtrToValuePtr<FInstancedStruct>(Container))
-		{
-			if (!InstancedStructContainerValue->IsValid())
+			if (bReadOnly)
 			{
-				ImGui::Text("Invalid Data Entry...");
-				return;
+				ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.5f);
+				ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.5f);
+			}
+			else
+			{
+				ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.5f);
+				ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.5f);
+				ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
 			}
 
-			const FString InstancedStructName = StructProperty->Struct->GetStructCPPName();
+			TArray<int32> RemovedIndices;
 
-			if (ImGui::TreeNode(TCHAR_TO_ANSI(*InstancedStructName)))
+			for (FScriptMapHelper::FIterator It = MapHelper.CreateIterator(); It; ++It)
 			{
-				const UScriptStruct* const InstancedStructType = InstancedStructContainerValue->GetScriptStruct();
-				void* const InstancedStructMemory = InstancedStructContainerValue->GetMutableMemory();
+				const int32 Index = It.GetInternalIndex();
+				
+				IMGUI_ID_SCOPE(Index);
+				
+				void* const PairPtr = MapHelper.GetPairPtr(Index);
+				check(PairPtr);
+				
+				ImGui::TableNextRowFirstColumn();
+				bModified |= DrawProperty(InProperty->KeyProp, PairPtr, bReadOnly);
 
-				for (TFieldIterator<FProperty> StructPropIt(InstancedStructType); StructPropIt; ++StructPropIt)
+				ImGui::TableNextColumn();
+				bModified |= DrawProperty(InProperty->ValueProp, PairPtr, bReadOnly);
+				
+				if (!bReadOnly)
 				{
-					FProperty* InstancedStructProperty = *StructPropIt;
-					if (!InstancedStructProperty)
+					ImGui::TableNextColumn();
+					if (ImGui::TextButton(ICON_FA_TRASH_CAN))
+					{
+						RemovedIndices.Add(Index);
+					}
+				}
+			}
+
+			if (!RemovedIndices.IsEmpty())
+			{
+				for (const int32 i : RemovedIndices)
+				{
+					if (!MapHelper.IsValidIndex(i))
 					{
 						continue;
 					}
-		
-					DrawProperty(InstancedStructProperty, InstancedStructMemory, bReadOnly);
-				}
 
-				ImGui::TreePop();
+					MapHelper.RemoveAt(i);
+				}
+				
+				MapHelper.Rehash();
+				bModified = true;
 			}
+			
+			ImGui::EndTable();
 		}
 		
-		return;
+		ImGui::TreePop();
+	}
+
+	return bModified;
+}
+
+bool FTBDebugWidgetLibrary::DrawSetProperty(const FSetProperty* InProperty, void* InContainer, bool bReadOnly)
+{
+	if (!InProperty)
+	{
+		return false;
 	}
 	
-	// @note Draw generic struct now as a fallback. Cannot realistically implement every single struct type.
-	if (ImGui::BeginChild("##StructChild", ImVec2(), ImGuiChildFlags_AutoResizeY))
+	check(InProperty->ElementProp);
+	const bool bViewingArray = ImGui::TreeNode(TCHAR_TO_ANSI(*FString::Printf(TEXT("TSet<%s>"), *InProperty->ElementProp->GetCPPType())));
+
+	FScriptSetHelper SetHelper(InProperty, InProperty->ContainerPtrToValuePtr<void>(InContainer));
+	bool bModified = false;
+	
+	if (!bReadOnly && ImGui::BeginPopupContextItem())
 	{
-		if (ImGui::TreeNode(TCHAR_TO_ANSI(*StructName)))
+		if (ImGui::Selectable("Add Item"))
 		{
-			if (void* const StructPtr = StructProperty->ContainerPtrToValuePtr<void>(Container))
+			SetHelper.AddDefaultValue_Invalid_NeedsRehash();
+			SetHelper.Rehash();
+			bModified = true;
+		}
+
+		if (ImGui::Selectable("Clear"))
+		{
+			SetHelper.EmptyElements();
+			bModified = true;
+		}
+		
+		ImGui::EndPopup();
+	}
+	
+	if (bViewingArray)
+	{
+		if (SetHelper.Num() <= 0)
+		{
+			ImGui::Text("Empty");
+		}
+		else
+		{
+			if (ImGui::BeginTable("##SetTable", bReadOnly ? 2 : 3, ImGuiTableFlags_SizingStretchSame |
+				ImGuiTableFlags_Resizable | ImGuiTableFlags_BordersInnerH))
 			{
-				if (ImGui::BeginTable("##StructTable", 2, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable))
+				if (bReadOnly)
 				{
-					ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.4f);
-					ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.6f);
+					ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
+					ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
+				}
+				else
+				{
+					ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
+					ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
+					ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
+				}
+
+				TArray<int32> RemovedIndices;
+				for (FScriptSetHelper::FIterator It = SetHelper.CreateIterator(); It; ++It)
+				{
+					const int32 Index = It.GetInternalIndex();
 					
-					for (TFieldIterator<FProperty> It(StructProperty->Struct); It; ++It)
+					IMGUI_ID_SCOPE(Index);
+					
+					void* const ElementPtr = SetHelper.GetElementPtr(Index);
+
+					ImGui::TableNextRowFirstColumn();
+					ImGui::Text(TCHAR_TO_ANSI(*FString::Printf(TEXT("[%i]"), Index)));
+
+					ImGui::TableNextColumn();
+					bModified |= DrawProperty(InProperty->ElementProp, ElementPtr, bReadOnly);
+
+					if (!bReadOnly)
 					{
-						FProperty* const InnerStructProperty = *It;
-						if (!InnerStructProperty)
+						ImGui::TableNextColumn();
+						if (ImGui::TextButton(ICON_FA_TRASH_CAN))
+						{
+							RemovedIndices.Add(Index);
+						}
+					}
+				}
+				
+				if (!RemovedIndices.IsEmpty())
+				{
+					for (const int32 i : RemovedIndices)
+					{
+						if (!SetHelper.IsValidIndex(i))
 						{
 							continue;
 						}
-						
-						ImGui::TableNextRowFirstColumn();
-							
-						ImGui::Text(TCHAR_TO_ANSI(*InnerStructProperty->GetName()));
-						ImGui::Spacing();
 
-						ImGui::TableNextColumn();
-						DrawProperty(InnerStructProperty, StructPtr, bReadOnly);
+						SetHelper.RemoveAt(i);
 					}
 				
-					ImGui::EndTable();
+					SetHelper.Rehash();
+					bModified = true;
 				}
-			}
 
-			ImGui::TreePop();
+				ImGui::EndTable();
+			}
 		}
+				
+		ImGui::TreePop();
 	}
-	
-	ImGui::EndChild();
+
+	return bModified;
 }
 
-void FTBDebugWidgetLibrary::DrawFunction(UObject* Object, UFunction* Function, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawDelegateProperty(const FDelegateProperty* InProperty, void* InContainer, bool bReadOnly)
 {
-	if (!IsValid(Object) || !IsValid(Function))
+	if (!InProperty)
 	{
-		ImGui::Text("Invalid!");
+		return false;
+	}
+	
+	FScriptDelegate* const ScriptDelegate = InProperty->GetPropertyValuePtr_InContainer(InContainer);
+	
+	if (!ScriptDelegate || !ScriptDelegate->IsBound())
+	{
+		ImGui::Text("Unbound");
+		return false;
+	}
+	
+	IMGUI_ID_SCOPE(TCHAR_TO_ANSI(*InProperty->GetName()));
+	
+	return DrawDelegate(ScriptDelegate, bReadOnly);
+}
+
+bool FTBDebugWidgetLibrary::DrawMulticastDelegateProperty(const FMulticastDelegateProperty* InProperty, void* InContainer, bool bReadOnly)
+{
+	if (!InProperty)
+	{
+		return false;
+	}
+
+	void* const PropertyValuePtr = InProperty->ContainerPtrToValuePtr<void>(InContainer);
+	FMulticastScriptDelegate* const MulticastScriptDelegate = const_cast<FMulticastScriptDelegate*>(
+		InProperty->GetMulticastDelegate(PropertyValuePtr));
+
+	if (!MulticastScriptDelegate || !MulticastScriptDelegate->IsBound())
+	{
+		ImGui::Text("Unbound");
+		return false;
+	}
+	
+	if (bReadOnly)
+	{
+		const int32 NumBindings = MulticastScriptDelegate->GetAllObjectsEvenIfUnreachable().Num();
+		if (ImGui::TreeNode(TCHAR_TO_ANSI(*FString::Printf(TEXT("FMulticastDelegateProperty (%i)"), NumBindings))))
+		{
+			DrawMulticastDelegate(MulticastScriptDelegate, bReadOnly);
+			ImGui::TreePop();
+		}
+
+		return false;
+	}
+
+	bool bModified = false;
+
+	IMGUI_ID_SCOPE(TCHAR_TO_ANSI(*InProperty->GetName()));
+	
+	if (ImGui::Button("Open"))
+	{
+		FTBDebugLibrary::OpenDelegateWindow(MulticastScriptDelegate, InProperty->SignatureFunction);
+	}
+
+	if (ImGui::BeginPopupContextItem())
+	{
+		if (ImGui::Selectable("Clear"))
+		{
+			InProperty->ClearDelegate(nullptr, PropertyValuePtr);
+			bModified = true;
+		}
+
+		ImGui::EndPopup();
+	}
+
+	return bModified;
+}
+
+bool FTBDebugWidgetLibrary::DrawStructProperty(const FStructProperty* InProperty, void* InContainer, bool bReadOnly)
+{
+	if (!InProperty || !InProperty->Struct)
+	{
+		return false;
+	}
+	
+	if (void* const StructValuePtr = InProperty->ContainerPtrToValuePtr<void>(InContainer))
+	{
+		return DrawStruct(InProperty->Struct, StructValuePtr, bReadOnly);
+	}
+
+	return false;
+}
+
+void FTBDebugWidgetLibrary::DrawFunction(UFunction* InFunction, UObject* InObject, bool bReadOnly)
+{
+	if (!IsValid(InFunction))
+	{
+		ImGui::Text("Invalid function!");
 		return;
 	}
 
-	const FString FunctionString = FTBDebugLibrary::GetFunctionString(Function);
-	const char* FunctionText = TCHAR_TO_ANSI(*FunctionString);
+	const FString FunctionString = FTBDebugLibrary::GetFunctionString(InFunction);
 
 	if (bReadOnly)
 	{
-		ImGui::Text(FunctionText);
+		ImGui::Text(TCHAR_TO_ANSI(*FunctionString));
 	}
 	else
 	{
-		if (ImGui::Button(FunctionText))
+		if (!IsValid(InObject))
 		{
-			FTBDebugLibrary::OpenFunctionWindow(Object, Function);
+			ImGui::Text("No function object!");
+			return;
+		}
+		
+		if (ImGui::Button("Open"))
+		{
+			FTBDebugLibrary::OpenFunctionWindow(InObject, InFunction);
 		}
 	}
 }
 
-void FTBDebugWidgetLibrary::DrawActorHierarchyPanel_SceneComponentTree(USceneComponent* RootComponent, UActorComponent*& SelectedComponent)
+void FTBDebugWidgetLibrary::DrawFunctionTable(UFunction* InFunction, void* InFunctionParams)
 {
-	if (!IsValid(RootComponent))
+	TArray<FProperty*> InputProperties;
+	TArray<FProperty*> OutputProperties;
+
+	for (TFieldIterator<FProperty> PropIt(InFunction); PropIt && (PropIt->PropertyFlags & CPF_Parm); ++PropIt)
+	{
+		FProperty* const Property = *PropIt;
+		if (!Property)
+		{
+			continue;
+		}
+
+		// If the param has some sort of output, add it to the output properties.
+		if ((Property->PropertyFlags & (CPF_OutParm | CPF_ReturnParm)) != 0)
+		{
+			const bool bIsReferenceParam = (Property->PropertyFlags & CPF_ReferenceParm) != 0;
+			const bool bIsConstParam = (Property->PropertyFlags & CPF_ConstParm) != 0;
+			if (bIsReferenceParam)
+			{
+				// Add to both input and output properties if the parameter is a non-const reference.
+				// If it is, it should only be used as input.
+				if (!bIsConstParam)
+				{
+					OutputProperties.Add(Property);
+				}
+			}
+			else
+			{
+				OutputProperties.Add(Property);
+				continue;
+			}
+		}
+
+		InputProperties.Add(Property);
+	}
+
+	if (!InputProperties.IsEmpty() && ImGui::TreeNodeEx("Input", ImGuiTreeNodeFlags_Framed | ImGuiTreeNodeFlags_DefaultOpen))
+	{
+		IMGUI_UNINDENT_SCOPE();
+			
+		if (ImGui::BeginTable("##FunctionInputTable", 3, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable | ImGuiTableFlags_Borders))
+		{
+			ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthStretch, 0.2f);
+			ImGui::TableSetupColumn("Type", ImGuiTableColumnFlags_WidthStretch, 0.3f);
+			ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch, 0.5f);
+			ImGui::TableHeadersRow();
+			
+			for (const FProperty* const Property : InputProperties)
+			{
+				if (!Property)
+				{
+					continue;
+				}
+
+				ImGui::TableNextRowFirstColumn();
+				ImGui::Text(TCHAR_TO_ANSI(*Property->GetName()));
+				
+				ImGui::TableNextColumn();
+				ImGui::Text(TCHAR_TO_ANSI(*Property->GetCPPType()));
+	
+				ImGui::TableNextColumn();
+				DrawProperty(Property, InFunctionParams, false);
+			}
+			
+			ImGui::EndTable();
+		}
+
+		ImGui::TreePop();
+	}
+
+	if (!OutputProperties.IsEmpty() && ImGui::TreeNodeEx("Output", ImGuiTreeNodeFlags_Framed | ImGuiTreeNodeFlags_DefaultOpen))
+	{
+		IMGUI_UNINDENT_SCOPE();
+				
+		if (ImGui::BeginTable("##FunctionOutputTable", 3, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable | ImGuiTableFlags_Borders))
+		{
+			ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthStretch, 0.2f);
+			ImGui::TableSetupColumn("Type", ImGuiTableColumnFlags_WidthStretch, 0.3f);
+			ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch, 0.5f);
+			ImGui::TableHeadersRow();
+			
+			for (const FProperty* const Property : OutputProperties)
+			{
+				if (!Property)
+				{
+					continue;
+				}
+	
+				ImGui::TableNextRowFirstColumn();
+				ImGui::Text(TCHAR_TO_ANSI(*Property->GetName()));
+	
+				ImGui::TableNextColumn();
+				ImGui::Text(TCHAR_TO_ANSI(*Property->GetCPPType()));
+	
+				ImGui::TableNextColumn();
+				DrawProperty(Property, InFunctionParams, true);
+			}
+			
+			ImGui::EndTable();
+		}
+		
+		ImGui::TreePop();
+	}
+}
+
+void FTBDebugWidgetLibrary::DrawActorHierarchyPanel_SceneComponent_Recursive(USceneComponent* InRootComponent, UActorComponent*& OutSelectedComponent)
+{
+	if (!IsValid(InRootComponent))
 	{
 		return;
 	}
 
 	ImGuiTreeNodeFlags NodeFlags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick |
 		ImGuiTreeNodeFlags_SpanAvailWidth | ImGuiTreeNodeFlags_DefaultOpen;
-	if (RootComponent == SelectedComponent)
+	if (InRootComponent == OutSelectedComponent)
 	{
 		NodeFlags |= ImGuiTreeNodeFlags_Selected;
 	}
 
-	const TArray<USceneComponent*>& AttachChildren = RootComponent->GetAttachChildren();
+	const TArray<USceneComponent*>& AttachChildren = InRootComponent->GetAttachChildren();
 	const bool bHasChildren = !AttachChildren.IsEmpty();
 	if (!bHasChildren)
 	{
 		NodeFlags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
 	}
 
-	const bool bNodeOpen = ImGui::TreeNodeEx(TCHAR_TO_ANSI(*RootComponent->GetName()), NodeFlags);
+	const bool bNodeOpen = ImGui::TreeNodeEx(TCHAR_TO_ANSI(*InRootComponent->GetName()), NodeFlags);
 	if (ImGui::IsItemClicked())
 	{
-		SelectedComponent = RootComponent;
+		OutSelectedComponent = InRootComponent;
 	}
 	
 	if (bNodeOpen && bHasChildren)
@@ -1778,143 +2535,18 @@ void FTBDebugWidgetLibrary::DrawActorHierarchyPanel_SceneComponentTree(USceneCom
 				continue;
 			}
 						
-			DrawActorHierarchyPanel_SceneComponentTree(AttachChild, SelectedComponent);
+			DrawActorHierarchyPanel_SceneComponent_Recursive(AttachChild, OutSelectedComponent);
 		}
 		
 		ImGui::TreePop();
 	}
 }
 
-FVector2D FTBDebugWidgetLibrary::GetScreenPositionFromWorldLocation(const FVector& WorldLocation)
-{
-	const APlayerController* const PlayerController = FTBDebugLibrary::GetLocalPlayerController();
-	if (!IsValid(PlayerController))
-	{
-		return FVector2D(-1.0f);
-	}
-	
-	FVector2D ScreenLocation = FVector2D::ZeroVector;
-	if (PlayerController->ProjectWorldLocationToScreen(WorldLocation, ScreenLocation, false))
-	{
-		return ScreenLocation;
-	}
-	
-	return FVector2D(-1.0f);
-}
-
-bool FTBDebugWidgetLibrary::IsValidScreenPosition(const FVector2D& ScreenSpaceLocation)
-{
-	ImGuiViewport* const Viewport = ImGui::GetMainViewport();
-	if (!Viewport)
-	{
-		return false;
-	}
-	
-	if (ScreenSpaceLocation.X < Viewport->Pos.x
-	||	ScreenSpaceLocation.Y < Viewport->Pos.y
-	||	ScreenSpaceLocation.X > Viewport->Pos.x + Viewport->Size.x
-	||	ScreenSpaceLocation.Y > Viewport->Pos.y + Viewport->Size.y)
-	{
-		return false;
-	}
-	
-	return true;
-}
-
-void FTBDebugWidgetLibrary::DrawScreenSpaceBox(const FVector& WorldLocation, const FVector& Extent, const FColor& Color, const FString& Context)
-{
-	ImGuiViewport* const Viewport = ImGui::GetMainViewport();
-	if (!Viewport)
-	{
-		return;
-	}
-	
-	ImDrawList* const BackgroundDrawList = ImGui::GetBackgroundDrawList(Viewport);
-	if (!BackgroundDrawList)
-	{
-		return;
-	}
-	
-	TArray<FVector> BoxVertices;
-	BoxVertices.Add(FVector(Extent.X, Extent.Y, Extent.Z));
-	BoxVertices.Add(FVector(-Extent.X, Extent.Y, Extent.Z));
-	BoxVertices.Add(FVector(-Extent.X, -Extent.Y, Extent.Z));
-	BoxVertices.Add(FVector(-Extent.X, -Extent.Y, -Extent.Z));
-	BoxVertices.Add(FVector(Extent.X, -Extent.Y, -Extent.Z));
-	BoxVertices.Add(FVector(Extent.X, Extent.Y, -Extent.Z));
-	BoxVertices.Add(FVector(-Extent.X, Extent.Y, -Extent.Z));
-	BoxVertices.Add(FVector(Extent.X, -Extent.Y, Extent.Z));
-	
-	FVector2D Min = FVector2D(TNumericLimits<float>::Max());
-	FVector2D Max = FVector2D(TNumericLimits<float>::Min());
-	for (const FVector& Vertex : BoxVertices)
-	{
-		const FVector2D ScreenSpaceLocation = GetScreenPositionFromWorldLocation(WorldLocation + Vertex);
-		Min.X = FMath::Min(ScreenSpaceLocation.X, Min.X);
-		Min.Y = FMath::Min(ScreenSpaceLocation.Y, Min.Y);
-		Max.X = FMath::Max(ScreenSpaceLocation.X, Max.X);
-		Max.Y = FMath::Max(ScreenSpaceLocation.Y, Max.Y);
-	}
-
-	if (Min == Max || !IsValidScreenPosition(Min) && !IsValidScreenPosition(Max))
-	{
-		return;
-	}
-
-	const FVector2D ViewportPos = Viewport->Pos;
-	const FVector2D RectMin = Min + ViewportPos;
-	const FVector2D RectMax = Max + ViewportPos;
-	BackgroundDrawList->AddRect(RectMin, RectMax, ImGui::ToImU32(Color), 0.0f, 0, 1.0f);
-
-	if (!Context.IsEmpty())
-	{
-		const char* ContextChar = TCHAR_TO_ANSI(*Context);
-		const ImVec2 TextSize = ImGui::CalcTextSize(ContextChar);
-		DrawScreenSpaceText(ContextChar, FVector2D(RectMin.X, RectMin.Y - TextSize.y - 2.0f));
-	}
-}
-
-void FTBDebugWidgetLibrary::DrawActorScreenSpaceBox(const AActor* Actor, const FColor& Color, const FString& Context)
-{
-	if (!IsValid(Actor))
-	{
-		return;
-	}
-	
-	FVector ActorOrigin;
-	FVector ActorExtent;
-	Actor->GetActorBounds(false, ActorOrigin, ActorExtent);
-	if (!ActorExtent.IsNearlyZero())
-	{
-		DrawScreenSpaceBox(ActorOrigin, ActorExtent, Color, Context);
-	}
-}
-
-void FTBDebugWidgetLibrary::DrawActorWorldSpaceBox(const AActor* Actor, const FColor& Color)
-{
-	if (!IsValid(Actor) || !IsValid(Actor->GetWorld()))
-	{
-		return;
-	}
-	
-	FVector Origin, BoxExtent;
-	Actor->GetActorBounds(true, Origin, BoxExtent);
-	
-	DrawDebugBox(Actor->GetWorld(), Origin, BoxExtent, Actor->GetActorQuat(), Color, false, -1.0f, 0.0f, 3.0f);
-}
-
-void FTBDebugWidgetLibrary::DrawViewActorButton(AActor* Actor)
-{
-	if (ImGui::Button("View"))
-	{
-		FTBDebugLibrary::OpenActorWindow(Actor);
-	}
-}
-
-bool FTBDebugWidgetLibrary::DrawStringComboBox(FString& StringValue, const TArray<FString>& Strings, TOptional<FTBDebugSearchBar> SearchFilter)
+bool FTBDebugWidgetLibrary::DrawStringComboBox(FString& OutStringValue, const TArray<FString>& InStrings, TOptional<FTBDebugWidget_SearchBar> SearchFilter)
 {
 	bool bSelectionChanged = false;
-	if (ImGui::BeginCombo("##StringCombo", TCHAR_TO_ANSI(*StringValue)))
+	
+	if (ImGui::BeginCombo("##StringCombo", TCHAR_TO_ANSI(*OutStringValue)))
 	{
 		FString SearchString = "";
 		bool bSearchFilterActive = false;
@@ -1926,73 +2558,75 @@ bool FTBDebugWidgetLibrary::DrawStringComboBox(FString& StringValue, const TArra
 			bSearchFilterActive = SearchFilter->IsSearchActive();
 		}
 
-		for (const FString String : Strings)
+		for (const FString String : InStrings)
 		{
 			if (bSearchFilterActive && !String.Contains(SearchString))
 			{
 				continue;
 			}
 			
-			if (ImGui::Selectable(TCHAR_TO_ANSI(*String), StringValue == String))
+			if (ImGui::Selectable(TCHAR_TO_ANSI(*String), OutStringValue == String))
 			{
-				StringValue = String;
+				OutStringValue = String;
 				bSelectionChanged = true;
-			}
-
-			if (ImGui::BeginPopupContextItem())
-			{
-				if (ImGui::Selectable("Copy"))
-				{
-					FPlatformApplicationMisc::ClipboardCopy(*String);
-				}
-				
-				ImGui::EndPopup();
 			}
 		}
 
 		ImGui::EndCombo();
 	}
 
+	if (ImGui::BeginPopupContextItem())
+	{
+		if (ImGui::Selectable("Copy"))
+		{
+			FPlatformApplicationMisc::ClipboardCopy(*OutStringValue);
+		}
+				
+		ImGui::EndPopup();
+	}
+
 	return bSelectionChanged;
 }
 
-bool FTBDebugWidgetLibrary::DrawNameComboBox(FName& NameValue, const TArray<FName>& Names, TOptional<FTBDebugSearchBar> SearchFilter)
+bool FTBDebugWidgetLibrary::DrawNameComboBox(FName& OutNameValue, const TArray<FName>& InNames, TOptional<FTBDebugWidget_SearchBar> InSearchFilter)
 {
 	TArray<FString> Strings;
-	for (const FName Name : Names)
+	for (const FName Name : InNames)
 	{
 		Strings.Add(Name.ToString());
 	}
 
-	FString ValueAsString = NameValue.ToString();
-	const bool bSelectionChanged = DrawStringComboBox(ValueAsString, Strings, SearchFilter);
+	FString ValueAsString = OutNameValue.ToString();
+	const bool bSelectionChanged = DrawStringComboBox(ValueAsString, Strings, InSearchFilter);
 	if (bSelectionChanged)
 	{
-		NameValue = FName(ValueAsString);
+		OutNameValue = FName(ValueAsString);
 	}
 
 	return bSelectionChanged;
 }
 
-bool FTBDebugWidgetLibrary::DrawObjectComboBox(UObject*& ObjectValue, const TArray<UObject*>& Objects, TOptional<FTBDebugSearchBar> SearchFilter)
+bool FTBDebugWidgetLibrary::DrawObjectComboBox(UObject*& OutObjectValue, const TArray<UObject*>& InObjects, TOptional<FTBDebugWidget_SearchBar> InSearchFilter)
 {
 	bool bSelectionChanged = false;
 	
-	if (ImGui::BeginCombo("##ObjectCombo", TCHAR_TO_ANSI(*GetNameSafe(ObjectValue))))
+	const FString SelectedObjectName = FTBDebugLibrary::GetObjectNameWithContext(OutObjectValue, ETBNameContextLevel::Partial);
+	
+	if (ImGui::BeginCombo("##ObjectCombo", TCHAR_TO_ANSI(*SelectedObjectName)))
 	{
 		FString SearchString = "";
 		bool bSearchFilterActive = false;
-		if (SearchFilter.IsSet())
+		if (InSearchFilter.IsSet())
 		{
 			ImGui::SetNextItemSpan();
-			SearchFilter.GetValue().Draw();
-			SearchString = SearchFilter->ToString();
-			bSearchFilterActive = SearchFilter->IsSearchActive();
+			InSearchFilter.GetValue().Draw();
+			SearchString = InSearchFilter->ToString();
+			bSearchFilterActive = InSearchFilter->IsSearchActive();
 		}
 
-		const FString SelectedObjectPath = IsValid(ObjectValue) ? ObjectValue->GetFullName() : "";
+		const FString SelectedObjectPath = IsValid(OutObjectValue) ? OutObjectValue->GetFullName() : "";
 		
-		for (UObject* Object : Objects)
+		for (UObject* const Object : InObjects)
 		{
 			if (!IsValid(Object))
 			{
@@ -2007,18 +2641,8 @@ bool FTBDebugWidgetLibrary::DrawObjectComboBox(UObject*& ObjectValue, const TArr
 			
 			if (ImGui::Selectable(TCHAR_TO_ANSI(*ObjectName), Object->GetFullName() == SelectedObjectPath))
 			{
-				ObjectValue = Object;
+				OutObjectValue = Object;
 				bSelectionChanged = true;
-			}
-
-			if (ImGui::BeginPopupContextItem())
-			{
-				if (ImGui::Selectable("Copy Path"))
-				{
-					FPlatformApplicationMisc::ClipboardCopy(*Object->GetFullName());
-				}
-				
-				ImGui::EndPopup();
 			}
 		}
 
@@ -2027,45 +2651,170 @@ bool FTBDebugWidgetLibrary::DrawObjectComboBox(UObject*& ObjectValue, const TArr
 
 	if (ImGui::BeginPopupContextItem())
 	{
+		if (IsValid(OutObjectValue))
+		{
+			if (ImGui::Selectable("Open"))
+			{
+				FTBDebugLibrary::OpenObjectWindow(OutObjectValue);
+			}
+			
+			if (ImGui::Selectable("Copy Path"))
+			{
+				FPlatformApplicationMisc::ClipboardCopy(*OutObjectValue->GetFullName());
+			}
+		}
+		
 		if (ImGui::Selectable("Clear Value"))
 		{
-			ObjectValue = nullptr;
+			OutObjectValue = nullptr;
 			bSelectionChanged = true;
 		}
-				
+	
 		ImGui::EndPopup();
 	}
 
 	return bSelectionChanged;
 }
 
-bool FTBDebugWidgetLibrary::DrawAssetComboBox(FAssetData& AssetValue, const FARFilter& AssetFilter, TOptional<FTBDebugSearchBar> SearchFilter)
+bool FTBDebugWidgetLibrary::DrawObjectComboBox(UObject*& OutObjectValue, const TSubclassOf<UObject>& InClassType, TOptional<FTBDebugWidget_SearchBar> InSearchFilter)
 {
 	bool bSelectionChanged = false;
 	
-	if (ImGui::BeginCombo("##AssetCombo", TCHAR_TO_ANSI(*AssetValue.AssetName.ToString())))
+	const FString SelectedObjectName = FTBDebugLibrary::GetObjectNameWithContext(OutObjectValue, ETBNameContextLevel::Partial);
+	
+	if (ImGui::BeginCombo("##ObjectComboByType", TCHAR_TO_ANSI(*SelectedObjectName)))
 	{
 		FString SearchString = "";
 		bool bSearchFilterActive = false;
-		if (SearchFilter.IsSet())
+		if (InSearchFilter.IsSet())
 		{
 			ImGui::SetNextItemSpan();
-			SearchFilter.GetValue().Draw();
-			SearchString = SearchFilter->ToString();
-			bSearchFilterActive = SearchFilter->IsSearchActive();
+			InSearchFilter.GetValue().Draw();
+			SearchString = InSearchFilter->ToString();
+			bSearchFilterActive = InSearchFilter->IsSearchActive();
 		}
 
-		const FString SelectedAssetPath = AssetValue.GetFullName();
+		const FString SelectedObjectPath = IsValid(OutObjectValue) ? OutObjectValue->GetFullName() : "";
+		const TArray<UObject*> WorldObjects = FTBDebugLibrary::GetObjectList(InClassType, ETBObjectFilter::All);
+		
+		for (UObject* const Object : WorldObjects)
+		{
+			if (!IsValid(Object))
+			{
+				continue;
+			}
+			
+			const FString ObjectName = FTBDebugLibrary::GetObjectNameWithContext(Object, ETBNameContextLevel::Partial);
+			if (bSearchFilterActive && !ObjectName.Contains(SearchString))
+			{
+				continue;
+			}
+
+			IMGUI_ID_SCOPE(TCHAR_TO_ANSI(*ObjectName));
+
+			if (ImGui::Selectable(TCHAR_TO_ANSI(*ObjectName), Object->GetFullName() == SelectedObjectPath))
+			{
+				OutObjectValue = Object;
+				bSelectionChanged = true;
+			}
+		}
+		
+		TArray<FAssetData> Assets;
+		const IAssetRegistry& AssetRegistry = IAssetRegistry::GetChecked();
+		
+		if (IsValid(InClassType))
+		{
+			FARFilter AssetFilter;
+			AssetFilter.ClassPaths.Add(InClassType->GetClassPathName());
+			AssetRegistry.GetAssets(AssetFilter, Assets);
+		}
+		else
+		{
+			AssetRegistry.GetAllAssets(Assets);
+		}
+		
+		const FString SelectedAssetPath = FAssetData(OutObjectValue).GetFullName();
+
+		for (const FAssetData& AssetData : Assets)
+		{
+			if (!AssetData.IsValid())
+			{
+				continue;
+			}
+			
+			const FString AssetPath = AssetData.GetFullName();
+			const FString AssetName = "[Asset] " + AssetData.AssetName.ToString();
+			if (bSearchFilterActive && !AssetPath.Contains(SearchString) && !AssetName.Contains(SearchString))
+			{
+				continue;
+			}
+
+			IMGUI_ID_SCOPE(TCHAR_TO_ANSI(*AssetPath));
+
+			if (ImGui::Selectable(TCHAR_TO_ANSI(*AssetName), AssetPath == SelectedAssetPath))
+			{
+				OutObjectValue = AssetData.GetAsset();
+				bSelectionChanged = true;
+			}
+		}
+
+		ImGui::EndCombo();
+	}
+
+	if (ImGui::BeginPopupContextItem())
+	{
+		if (IsValid(OutObjectValue))
+		{
+			if (ImGui::Selectable("Open"))
+			{
+				FTBDebugLibrary::OpenObjectWindow(OutObjectValue);
+			}
+			
+			if (ImGui::Selectable("Copy Path"))
+			{
+				FPlatformApplicationMisc::ClipboardCopy(*OutObjectValue->GetFullName());
+			}
+		}
+		
+		if (ImGui::Selectable("Clear Value"))
+        {
+        	OutObjectValue = nullptr;
+        	bSelectionChanged = true;
+        }
+		
+		ImGui::EndPopup();
+	}
+
+	return bSelectionChanged;
+}
+
+bool FTBDebugWidgetLibrary::DrawAssetComboBox(FAssetData& OutAssetValue, const FARFilter& InAssetFilter, TOptional<FTBDebugWidget_SearchBar> InSearchFilter)
+{
+	bool bSelectionChanged = false;
+	
+	if (ImGui::BeginCombo("##AssetCombo", TCHAR_TO_ANSI(*OutAssetValue.AssetName.ToString())))
+	{
+		FString SearchString = "";
+		bool bSearchFilterActive = false;
+		if (InSearchFilter.IsSet())
+		{
+			ImGui::SetNextItemSpan();
+			InSearchFilter.GetValue().Draw();
+			SearchString = InSearchFilter->ToString();
+			bSearchFilterActive = InSearchFilter->IsSearchActive();
+		}
+
+		const FString SelectedAssetPath = OutAssetValue.GetFullName();
 
 		TArray<FAssetData> Assets;
 		const IAssetRegistry& AssetRegistry = IAssetRegistry::GetChecked();
-		if (AssetFilter.IsEmpty())
+		if (InAssetFilter.IsEmpty())
 		{
 			AssetRegistry.GetAllAssets(Assets, false);
 		}
 		else
 		{
-			AssetRegistry.GetAssets(AssetFilter, Assets);
+			AssetRegistry.GetAssets(InAssetFilter, Assets);
 		}
 		
 		for (const FAssetData& AssetData : Assets)
@@ -2083,18 +2832,8 @@ bool FTBDebugWidgetLibrary::DrawAssetComboBox(FAssetData& AssetValue, const FARF
 			
 			if (ImGui::Selectable(TCHAR_TO_ANSI(*AssetData.AssetName.ToString()), AssetPath == SelectedAssetPath))
 			{
-				AssetValue = AssetData;
+				OutAssetValue = AssetData;
 				bSelectionChanged = true;
-			}
-
-			if (ImGui::BeginPopupContextItem())
-			{
-				if (ImGui::Selectable("Copy Path"))
-				{
-					FPlatformApplicationMisc::ClipboardCopy(*AssetPath);
-				}
-				
-				ImGui::EndPopup();
 			}
 		}
 
@@ -2103,9 +2842,22 @@ bool FTBDebugWidgetLibrary::DrawAssetComboBox(FAssetData& AssetValue, const FARF
 
 	if (ImGui::BeginPopupContextItem())
 	{
+		if (OutAssetValue.IsValid())
+		{
+			if (ImGui::Selectable("Open"))
+			{
+				FTBDebugLibrary::OpenAssetWindow(OutAssetValue);
+			}
+			
+			if (ImGui::Selectable("Copy Path"))
+			{
+				FPlatformApplicationMisc::ClipboardCopy(*OutAssetValue.GetFullName());
+			}
+		}
+
 		if (ImGui::Selectable("Clear Value"))
 		{
-			AssetValue = FAssetData();
+			OutAssetValue = FAssetData();
 			bSelectionChanged = true;
 		}
 				
@@ -2115,51 +2867,41 @@ bool FTBDebugWidgetLibrary::DrawAssetComboBox(FAssetData& AssetValue, const FARF
 	return bSelectionChanged;
 }
 
-bool FTBDebugWidgetLibrary::DrawClassComboBox(UClass*& ClassValue, const TArray<UClass*>& Classes, TOptional<FTBDebugSearchBar> SearchFilter)
+bool FTBDebugWidgetLibrary::DrawClassComboBox(UClass*& OutClassValue, const TArray<UClass*>& InClassTypes, TOptional<FTBDebugWidget_SearchBar> InSearchFilter)
 {
 	bool bSelectionChanged = false;
 
-	FString SelectedClassName = GetNameSafe(ClassValue);
+	const FString SelectedClassName = IsValid(OutClassValue) ? OutClassValue->GetClassPathName().GetAssetName().ToString() : "None";
 	
 	if (ImGui::BeginCombo("##ClassCombo", TCHAR_TO_ANSI(*SelectedClassName)))
 	{
 		FString SearchString = "";
 		bool bSearchFilterActive = false;
-		if (SearchFilter.IsSet())
+		if (InSearchFilter.IsSet())
 		{
 			ImGui::SetNextItemSpan();
-			SearchFilter.GetValue().Draw();
-			SearchString = SearchFilter->ToString();
-			bSearchFilterActive = SearchFilter->IsSearchActive();
+			InSearchFilter.GetValue().Draw();
+			SearchString = InSearchFilter->ToString();
+			bSearchFilterActive = InSearchFilter->IsSearchActive();
 		}
 
-		for (UClass* Class : Classes)
+		for (UClass* const Class : InClassTypes)
 		{
 			if (!IsValid(Class))
 			{
 				continue;
 			}
 			
-			const FString ClassName = GetNameSafe(Class);
+			const FString ClassName = Class->GetClassPathName().GetAssetName().ToString();
 			if (bSearchFilterActive && !ClassName.Contains(SearchString))
 			{
 				continue;
 			}
 
-			if (ImGui::Selectable(TCHAR_TO_ANSI(*FString::Printf(TEXT("U%s"), *ClassName)), ClassName == SelectedClassName))
+			if (ImGui::Selectable(TCHAR_TO_ANSI(*FString::Printf(TEXT("%s"), *ClassName)), ClassName == SelectedClassName))
 			{
-				ClassValue = Class;
+				OutClassValue = Class;
 				bSelectionChanged = true;
-			}
-
-			if (ImGui::BeginPopupContextItem())
-			{
-				if (ImGui::Selectable("Copy Path"))
-				{
-					FPlatformApplicationMisc::ClipboardCopy(*Class->GetClassPathName().ToString());
-				}
-				
-				ImGui::EndPopup();
 			}
 		}
 
@@ -2168,9 +2910,17 @@ bool FTBDebugWidgetLibrary::DrawClassComboBox(UClass*& ClassValue, const TArray<
 
 	if (ImGui::BeginPopupContextItem())
 	{
+		if (IsValid(OutClassValue))
+		{
+			if (ImGui::Selectable("Copy Path"))
+			{
+				FPlatformApplicationMisc::ClipboardCopy(*OutClassValue->GetFullName());
+			}
+		}
+		
 		if (ImGui::Selectable("Clear Value"))
 		{
-			ClassValue = nullptr;
+			OutClassValue = nullptr;
 			bSelectionChanged = true;
 		}
 				
@@ -2180,136 +2930,61 @@ bool FTBDebugWidgetLibrary::DrawClassComboBox(UClass*& ClassValue, const TArray<
 	return bSelectionChanged;
 }
 
-bool FTBDebugWidgetLibrary::DrawEnumComboBox(int64& EnumValue, const UEnum* Enum, bool bDrawMaxValue)
+bool FTBDebugWidgetLibrary::DrawClassComboBox(UClass*& OutClassValue, const TSubclassOf<UObject> InClassType, TOptional<FTBDebugWidget_SearchBar> InSearchFilter)
 {
-	if (!IsValid(Enum))
+	return DrawClassComboBox(OutClassValue, FTBDebugLibrary::GetClassList(InClassType), InSearchFilter);
+}
+
+bool FTBDebugWidgetLibrary::DrawEnumComboBox(int64& OutEnumValue, const UEnum* InEnum, bool bDrawMaxValue)
+{
+	if (!IsValid(InEnum))
 	{
 		return false;
 	}
 	
-	const FString SelectedValueString = Enum->GetNameStringByValue(EnumValue);
+	const FString SelectedValueString = InEnum->GetNameStringByValue(OutEnumValue);
 	bool bSelectionChanged = false;
 	
 	if (ImGui::BeginCombo("##EnumCombo", TCHAR_TO_ANSI(*SelectedValueString)))
 	{
-		const int32 Num = bDrawMaxValue ? Enum->NumEnums() : Enum->NumEnums() - 1;
+		const int32 Num = bDrawMaxValue ? InEnum->NumEnums() : InEnum->NumEnums() - 1;
 		for (int32 i = 0; i < Num; ++i)
 		{
-			if (!Enum->IsValidEnumValue(i))
+			if (!InEnum->IsValidEnumValue(i))
 			{
 				continue;
 			}
 			
-			const FString EnumAsString = Enum->GetNameStringByValue(i);
+			const FString EnumAsString = InEnum->GetNameStringByValue(i);
 			if (ImGui::Selectable(TCHAR_TO_ANSI(*EnumAsString), SelectedValueString == EnumAsString))
 			{
-				EnumValue = static_cast<int64>(i);
+				OutEnumValue = static_cast<int64>(i);
 				bSelectionChanged = true;
-			}
-
-			if (ImGui::BeginPopupContextItem())
-			{
-				if (ImGui::Selectable("Copy"))
-				{
-					FPlatformApplicationMisc::ClipboardCopy(*EnumAsString);
-				}
-				
-				ImGui::EndPopup();
 			}
 		}
 
 		ImGui::EndCombo();
 	}
 
+	if (ImGui::BeginPopupContextItem())
+	{
+		if (ImGui::Selectable("Copy"))
+		{
+			FPlatformApplicationMisc::ClipboardCopy(*InEnum->GetNameStringByValue(OutEnumValue));
+		}
+				
+		ImGui::EndPopup();
+	}
+
 	return bSelectionChanged;
 }
 
-void FTBDebugWidgetLibrary::DrawEnumText(int64 EnumValue, const UEnum* Enum)
+void FTBDebugWidgetLibrary::DrawEnumText(int64 InEnumValue, const UEnum* InEnum)
 {
-	if (!IsValid(Enum))
+	if (!IsValid(InEnum))
 	{
 		return;
 	}
 	
-	ImGui::Text(TCHAR_TO_ANSI(*Enum->GetNameStringByValue(EnumValue)));
-}
-
-void FTBDebugWidgetLibrary::DrawHitResult(const FHitResult& HitResult)
-{
-	if (ImGui::BeginTable("", 2, ImGuiTableFlags_Resizable))
-	{
-		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.3f);
-		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.7f);
-
-		auto DrawResultParam = [] (const char* Label, const FString& Value)
-		{
-			ImGui::TableNextRowFirstColumn();
-				
-			ImGui::Text(Label);
-			ImGui::Spacing();
-			ImGui::TableNextColumn();
-			ImGui::Text(TCHAR_TO_ANSI(*Value));
-		};
-
-		DrawResultParam("bBlockingHit", BOOL_STRING(HitResult.bBlockingHit));
-		DrawResultParam("bStartPenetrating", BOOL_STRING(HitResult.bStartPenetrating));
-		DrawResultParam("Time", FString::SanitizeFloat(HitResult.Time));
-		DrawResultParam("Location", HitResult.Location.ToString());
-		DrawResultParam("ImpactPoint", HitResult.ImpactPoint.ToString());
-		DrawResultParam("Normal", HitResult.Normal.ToString());
-		DrawResultParam("ImpactNormal", HitResult.ImpactNormal.ToString());
-		DrawResultParam("TraceStart", HitResult.TraceStart.ToString());
-		DrawResultParam("TraceEnd", HitResult.TraceEnd.ToString());
-		DrawResultParam("PenetrationDepth", FString::SanitizeFloat(HitResult.PenetrationDepth));
-		DrawResultParam("Item", FString::FromInt(HitResult.Item));
-		DrawResultParam("PhysMaterial", HitResult.PhysMaterial.IsValid() ? HitResult.PhysMaterial->GetName() : TEXT("None"));
-
-		AActor* const HitActor = HitResult.HitObjectHandle.GetCachedActor();
-		DrawResultParam("Actor", GetNameSafe(HitActor));
-		if (IsValid(HitActor))
-		{
-			ImGui::SameLine();
-			DrawViewActorButton(HitActor);
-		}
-
-		DrawResultParam("Component", HitResult.Component.IsValid() ? HitResult.Component->GetName() : TEXT("None"));
-		DrawResultParam("BoneName", HitResult.BoneName.IsValid() ? HitResult.BoneName.ToString() : TEXT("None"));
-		DrawResultParam("FaceIndex", FString::FromInt(HitResult.FaceIndex));
-
-		ImGui::EndTable();
-	}
-}
-
-void FTBDebugWidgetLibrary::DrawOverlapResult(const FOverlapResult& OverlapResult)
-{
-	if (ImGui::BeginTable("", 2, ImGuiTableFlags_Resizable))
-	{
-		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.3f);
-		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.7f);
-
-		auto DrawResultParam = [] (const char* Label, const FString& Value)
-		{
-			ImGui::TableNextRowFirstColumn();
-				
-			ImGui::Text(Label);
-			ImGui::Spacing();
-			ImGui::TableNextColumn();
-			ImGui::Text(TCHAR_TO_ANSI(*Value));
-		};
-
-		AActor* const OverlappedActor = OverlapResult.GetActor();
-		
-		DrawResultParam("bBlockingHit", BOOL_STRING(OverlapResult.bBlockingHit));
-		DrawResultParam("Actor", GetNameSafe(OverlappedActor));
-		if (IsValid(OverlappedActor))
-		{
-			ImGui::SameLine();
-			DrawViewActorButton(OverlappedActor);
-		}
-			
-		DrawResultParam("Component", OverlapResult.Component.IsValid() ? OverlapResult.Component->GetName() : TEXT("None"));
-		DrawResultParam("ItemIndex", FString::FromInt(OverlapResult.ItemIndex));
-
-		ImGui::EndTable();
-	}
+	ImGui::Text(TCHAR_TO_ANSI(*InEnum->GetNameStringByValue(InEnumValue)));
 }

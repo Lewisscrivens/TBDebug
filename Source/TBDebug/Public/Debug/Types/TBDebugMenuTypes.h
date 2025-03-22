@@ -4,6 +4,8 @@
 
 #include <StructUtils/InstancedStruct.h>
 
+#include "Debug/Types/TBDebugWindowTypes.h"
+
 #include "TBDebugMenuTypes.generated.h"
 
 class UTBDebugWindow_Base;
@@ -44,6 +46,7 @@ struct TBDEBUG_API FTBDebugMenuItem_Base
 	void DrawTooltip();
 	
 	/// @brief Set the tooltip shown when hovering over this menu item.
+	/// @param InTooltip Tooltip string set for this menu item.
 	void SetTooltip(const FString& InTooltip);
 	
 	FString Name = "";
@@ -75,7 +78,7 @@ struct FTBDebugMenuItem_Command : public FTBDebugMenuItem_Base
 	{}
 	
 	/// Begin FTBDebugMenuItem_Base Override
-	virtual void ExecItem() override final;
+	virtual void ExecItem() override;
 	/// End FTBDebugMenuItem_Base Override
 	
 	FString Command;
@@ -95,12 +98,32 @@ struct FTBDebugMenuItem_Window : public FTBDebugMenuItem_Base
 	{}
 
 	/// Begin FTBDebugMenuItem_Base Override
-	virtual void ExecItem() override final;
-	virtual bool IsItemActive() const override final;
+	virtual void ExecItem() override;
+	virtual bool IsItemActive() const override;
 	/// End FTBDebugMenuItem_Base Override
 
+	/// Window class to open a UTBDebugWindow_Base instance for when this item is pressed.
 	UPROPERTY(Transient)
 	TSubclassOf<UTBDebugWindow_Base> DebugWindowClass = nullptr;
+};
+
+/// @brief This item will draw a button that when pressed opens an instance of the TBDebugWindow_Custom class with a given draw function.
+USTRUCT()
+struct FTBDebugMenuItem_CustomWindow : public FTBDebugMenuItem_Window
+{
+	GENERATED_BODY()
+
+	FTBDebugMenuItem_CustomWindow() = default;
+	FTBDebugMenuItem_CustomWindow(const FTBDebugWindowSettings& InWindowSettings, const FTBDebugWindowEvent InCustomDrawEvent, bool bIsSearchable = true);
+
+	/// Begin FTBDebugMenuItem_Base Override
+	virtual void ExecItem() override;
+	/// End FTBDebugMenuItem_Base Override
+
+	FTBDebugWindowSettings WindowSettings;
+
+	/// Called to draw the window from TBDebugWindow_Custom.
+	FTBDebugWindowEvent DrawEvent;
 };
 
 /// @brief Draw a button with a callback event if pressed.
@@ -117,9 +140,10 @@ struct FTBDebugMenuItem_Button : public FTBDebugMenuItem_Base
 	{}
 	
 	/// Begin FTBDebugMenuItem_Base Override
-	virtual void ExecItem() override final;
+	virtual void ExecItem() override;
 	/// End FTBDebugMenuItem_Base Override
 
+	/// Called on button pressed.
 	FTBDebugMenuEvent CallbackEvent;
 };
 
@@ -142,7 +166,10 @@ struct TBDEBUG_API FTBDebugMenuItem_Custom : public FTBDebugMenuItem_Base
 	virtual bool IsItemActive() const override;
 	/// End FTBDebugMenuItem_Base Override
 
+	/// Called to draw the menu item in the menu bar.
 	FTBDebugMenuEvent DrawEvent;
+
+	/// Called to check if the item is active.
 	FTBDebugMenuIsActiveEvent IsActiveEvent;
 };
 
@@ -169,6 +196,7 @@ struct FTBDebugMenuCategory
 	TMap<FString, T&> GetItemsByType();
 	
 	FString Name = "";
+	
 	TMap<FString, FInstancedStruct> Items;
 };
 

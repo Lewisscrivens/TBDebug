@@ -6,8 +6,6 @@
 
 #include <Tickable.h>
 
-#include "Widgets/TBDebugUserSettings.h"
-
 #include "TBDebugSubsystems.generated.h"
 
 class UObject;
@@ -16,6 +14,7 @@ class UPlayerInput;
 class APlayerController;
 
 class UTBDebugMenuBar;
+class UTBDebugUserSettings;
 class UTBDebugThemeManager;
 class UTBDebugLayoutManager;
 class UTBDebugWindowManager;
@@ -25,8 +24,8 @@ struct FKey;
 DECLARE_MULTICAST_DELEGATE_OneParam(FTBDebugStateChangedEvent, bool /* bState */);
 
 /// @brief Main subsystem for local players to call windows and enable/disable the ImGui driven debug tools.
-/// @note It exists only on both the client and server.
-UCLASS(Config = DebugToolbox)
+/// @note It exists for both the client and server, but in the case of a dedicated server no ImGui components are created.
+UCLASS()
 class TBDEBUG_API UTBDebugSubsystem : public UGameInstanceSubsystem, public FTickableGameObject
 {
 	GENERATED_BODY()
@@ -39,22 +38,17 @@ public:
 	static UTBDebugSubsystem* GetMutable();
 	
 	/// Begin USubsystem Override
-	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
-	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	virtual bool ShouldCreateSubsystem(UObject* InOuter) const override;
+	virtual void Initialize(FSubsystemCollectionBase& InCollection) override;
 	virtual void Deinitialize() override;
 	/// End USubsystem Override
 
-	/// @brief Ran when the viewport is created and initialised.
+	/// @brief Ran at the earliest point before viewport creation.
+	/// Creates various management classes for features like the menu-bar, themes etc.
 	void InitialiseImGuiViewport();
 
 	/// @brief Ran on any world when initialised.
-	void WorldInitialised(const FActorsInitializedParams& ActorsInitializedParams);
-
-	/// @brief Ran whenever a player controller is spawned on a server instance of this subsystem.
-	void Server_HandlePlayerSpawned(APlayerController* Controller);
-
-	/// @brief Ran whenever a player controller is removed on a server instance of this subsystem.
-	void Server_HandlePlayerRemoved(APlayerController* Controller);
+	void WorldInitialised(const FActorsInitializedParams& InParams);
 	
 	/// Begin FTickableGameObject Override
 	virtual void Tick(float DeltaTime) override;
@@ -80,39 +74,42 @@ public:
 	/// @brief Is the debugger enabled but hidden?
 	bool ShouldHideDebugger() const;
 	
-	/// @brief Returns the debug menu bar object.
-	UTBDebugMenuBar* GetMenuBar();
-	
-	/// @brief Returns the debug theme management object.
-	UTBDebugThemeManager* GetThemeManager();
+	/// @brief Get the debug menu bar object.
+	UTBDebugMenuBar* GetMenuBar() const;
 
-	/// @brief Returns the debug window management object.
-	UTBDebugWindowManager* GetWindowManager();
+	/// @brief Get the debug user settings object.
+	UTBDebugUserSettings* GetUserSettings() const;
 	
-	/// @brief Returns the debug layout management object.
-	UTBDebugLayoutManager* GetLayoutManager();
+	/// @brief Get the debug theme management object.
+	UTBDebugThemeManager* GetThemeManager() const;
+
+	/// @brief Get the debug window management object.
+	UTBDebugWindowManager* GetWindowManager() const;
+	
+	/// @brief Get the debug layout management object.
+	UTBDebugLayoutManager* GetLayoutManager() const;
 
 	/// @brief Get the server liaison actor for a given controller.
 	/// @note Will not exist if in standalone... obviously.
-	ATBDebugServerLiaison* GetDebugServerLiaison(const APlayerController* InPlayerController);
-	
-	/// @brief Returns the active user settings.
-	const FTBDebugUserSettings& GetDebugUserSettings() const;
+	/// @param InPlayerController Owner of the debug server liaison object.
+	ATBDebugServerLiaison* GetDebugServerLiaison(const APlayerController* InPlayerController) const;
 
 	/// Broadcasts when the debugger is enabled / disabled.
-	FTBDebugStateChangedEvent OnDebugStateChanged;
+	FTBDebugStateChangedEvent OnDebugStateChangedEvent;
 	
 protected:
 
-	/// @brief Draw the user settings in the menu bar.
-	void DrawUserSettings();
-	
-	/// @brief Apply any config changes to the ImGui context.
-	/// @note This should only be done during the ImGui scope.
-	void ApplyUserSettings();
+	/// @brief Ran whenever a player controller is spawned on a server instance of this subsystem.
+	void HandlePlayerSpawned_Server(APlayerController* InController);
+
+	/// @brief Ran whenever a player controller is removed on a server instance of this subsystem.
+	void HandlePlayerRemoved_Server(APlayerController* InController);
 	
 	UPROPERTY(Transient)
 	TObjectPtr<UTBDebugMenuBar> MenuBar = nullptr;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UTBDebugUserSettings> UserSettings = nullptr;
 	
 	UPROPERTY(Transient)
 	TObjectPtr<UTBDebugThemeManager> ThemeManager = nullptr;
@@ -125,16 +122,12 @@ protected:
 
 	UPROPERTY(Transient)
 	TMap<TObjectPtr<APlayerController>, TObjectPtr<ATBDebugServerLiaison>> DebugServerLiaisons;
-	
-	UPROPERTY(Config)
-	FTBDebugUserSettings DebugUserSettings = FTBDebugUserSettings();
 
 private:
 
 	bool bInitialised = false;
 	bool bDebugEnabled = false;
 	bool bHideDebugger = false;
-	bool bPendingApplyImGuiSettings = true;
 	
 	FDelegateHandle OnWorldBeginPlayHandle;
 };
@@ -160,24 +153,26 @@ public:
 	/// End ULocalPlayerSubsystem Override
 
 	/// @brief Add a command binding to a given key.
-	void AddCommandBinding(const FString& Command, const FKey& Key);
+	/// @param InCommand Command string to add to the local players input.
+	/// @param InKey Which key the command should be bound to.
+	void AddCommandBinding(const FString& InCommand, const FKey& InKey);
 
 	/// @brief Remove a command binding from a given key if it exists.
-	void RemoveCommandBinding(const FString& Command, const FKey& Key);
+	/// @param InCommand Command string to remove from local players input.
+	/// @param InKey Which key the command should be unbound from.
+	void RemoveCommandBinding(const FString& InCommand, const FKey& InKey);
 	
-	/// @brief Get player controller from this subsystems local player.
+	/// @brief Get player controller from the current subsystems local player.
 	APlayerController* GetPlayerController() const;
 	
 	/// @brief Get player input from this subsystems local player.
 	UPlayerInput* GetPlayerInput() const;
 
 	/// @brief Enabled/Disable ImGui input mode.
-	void SetDebugInputEnabled(bool bEnabled);
+	/// @param bEnable Should the input be enabled (true) or disabled (false)
+	void SetDebugInputEnabled(bool bEnable);
 
 protected:
-
-	/// @brief Initialise the local players debug settings.
-	void InitialiseLocalPlayer(APlayerController* PlayerController);
 	
 	/// @brief Initialise the default debug commands and bindings.
 	void InitialiseDefaultCommands();

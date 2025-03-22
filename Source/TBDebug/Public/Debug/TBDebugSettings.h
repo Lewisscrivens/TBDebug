@@ -8,7 +8,7 @@
 
 #include "TBDebugSettings.generated.h"
 
-/// @brief Debug Toolbox game user settings (Game settings)
+/// @brief TBDebug config settings.
 UCLASS(Config=Game, DefaultConfig, autoexpandcategories=("Pooling"), meta = (DisplayName = "Debug Toolbox"))
 class TBDEBUG_API UTBDebugSettings : public UDeveloperSettings
 {
@@ -18,11 +18,11 @@ public:
 	
 	static const UTBDebugSettings* Get();
 	
-	/// @brief Return true if the debugging world subsystem be should be created during runtime. False otherwise.
+	/// @brief Returns true if the ImGui debugging tools should be enabled at runtime. False otherwise.
 	UFUNCTION(BlueprintCallable)
 	bool IsImGuiDebugEnabled() const;
 
-	/// @brief Return the input chord for opening the ImGui menu.
+	/// @brief Return the input chord for opening the ImGui tools.
 	UFUNCTION(BlueprintCallable)
 	FKey GetDebugKey() const;
 

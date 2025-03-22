@@ -8,6 +8,7 @@
 #include "Debug/TBDebugWindowManager.h"
 #include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Windows/TBDebugWindow_Base.h"
+#include "Debug/Windows/Core/TBDebugWindow_Custom.h"
 
 bool FTBDebugMenuItem_Base::DrawItem()
 {
@@ -76,6 +77,31 @@ bool FTBDebugMenuItem_Window::IsItemActive() const
 	}
 
 	return false;
+}
+
+FTBDebugMenuItem_CustomWindow::FTBDebugMenuItem_CustomWindow(const FTBDebugWindowSettings& InWindowSettings, const FTBDebugWindowEvent InCustomDrawEvent, bool bIsSearchable)
+	: FTBDebugMenuItem_Window(InWindowSettings.MenuTitle, InWindowSettings.MenuCategory, UTBDebugWindow_Custom::StaticClass(),
+		InWindowSettings.MenuPriority, bIsSearchable)
+	, WindowSettings(InWindowSettings)
+	, DrawEvent(InCustomDrawEvent)
+{
+}
+
+void FTBDebugMenuItem_CustomWindow::ExecItem()
+{
+	if (!DrawEvent.IsBound())
+	{
+		return;
+	}
+	
+	UTBDebugWindowManager* const WindowManager = FTBDebugLibrary::GetWindowManager();
+	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot create custom window!")))
+	{
+		if (UTBDebugWindow_Custom* const NewCustomWindow = GetValid(WindowManager->TryCreateWindow<UTBDebugWindow_Custom>(WindowSettings)))
+		{
+			NewCustomWindow->Initialise(DrawEvent);
+		}
+	}
 }
 
 void FTBDebugMenuItem_Button::ExecItem()

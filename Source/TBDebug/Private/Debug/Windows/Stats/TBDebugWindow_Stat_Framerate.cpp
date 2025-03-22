@@ -5,7 +5,6 @@
 #include <implot.h>
 
 #include "Debug/TBDebugServerLiaison.h"
-#include "Debug/TBDebugSubsystems.h"
 #include "Debug/Components/TBDebugComponent_Graph.h"
 #include "Debug/Library/TBDebugLibrary.h"
 
@@ -14,8 +13,8 @@ UTBDebugWindow_Stat_Framerate::UTBDebugWindow_Stat_Framerate()
 	WindowSettings.WindowTitle = "FPS";
 	WindowSettings.MenuTitle = "FPS";
 	WindowSettings.MenuCategory = "Engine.Stats";
-	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
 	WindowSettings.MenuTooltip = "Graph showing Client & Server FPS";
+	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
 }
 
 void UTBDebugWindow_Stat_Framerate::OnWindowCreated()

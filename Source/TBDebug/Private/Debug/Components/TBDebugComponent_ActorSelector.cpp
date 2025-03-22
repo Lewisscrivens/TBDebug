@@ -51,7 +51,7 @@ void UTBDebugComponent_ActorSelector::Tick()
 	}
 	
 	FTBDebugDrawLibrary::DrawActor(CurrentWorld, GetSelectedActor(), { .Color = FColor::Blue, .Thickness = 3.0f });
-	FTBDebugWidgetLibrary::DrawScreenSpaceText("Selection Mode Active. [LMB] Select [RMB] Cancel", EImGuiPosition::TopMiddle);
+	FTBDebugWidgetLibrary::DrawScreenSpaceText("Selection Mode Active. [LMB] Select [RMB] Cancel", EImGuiPositionOffset::TopMiddle);
 	
 	FVector MouseWorldLocation;
 	FVector MouseWorldDirection;

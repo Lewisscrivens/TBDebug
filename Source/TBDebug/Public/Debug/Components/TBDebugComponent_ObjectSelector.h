@@ -4,9 +4,16 @@
 
 #include "TBDebugComponent_Base.h"
 
-#include "Debug/Widgets/TBDebugSearchBar.h"
+#include "Debug/Library/TBDebugLibrary.h"
+#include "Debug/Widgets/TBDebugWidget_SearchBar.h"
 
 #include "TBDebugComponent_ObjectSelector.generated.h"
+
+/// TODO: This whole selection components needs a refactor.
+/// TODO: Will be replaced with selection context in the TBDebugSubsystem for select via mouse.
+/// TODO: This component will be replaced with a TBDebugWidget_ObjectSelector parent.
+/// TODO: Doesn't really need to be a UObject.
+/// TODO: Also debug components in general are going to be removed and can be registered to a window instead.
 
 enum class ETBSelectorType : uint8
 {
@@ -64,8 +71,8 @@ public:
 	/// @brief Enable/Disable the objects bounds being drawn on screen while its actively selected in the combo box.
 	void SetDrawSelectionEnabled(bool bEnable);
 
-	/// @brief Should this combo box show objects from the server world while playing under one process.
-	void SetShowServerObjects(bool bEnable);
+	/// @brief Set the filter for which objects should populate the combo box.
+	void SetObjectFilter(const ETBObjectFilter Filter);
 
 	/// @brief True if the selected object has changed this frame. False otherwise.
 	bool HasSelectionChanged() const;
@@ -94,8 +101,8 @@ protected:
 	/// Will the active combo selection be always be drawn as a rect in screen space.
 	bool bDrawSelection = false;
 
-	/// Will this combo box show objects from the server world while playing under one process.
-	bool bShowServerObjects = true;
+	/// Filter for which objects should populate the combo box.
+	ETBObjectFilter ObjectFilter = ETBObjectFilter::All;
 
 	/// The selection has just changed.
 	/// @note Cleared at the beginning of the draw scope.
@@ -105,7 +112,7 @@ protected:
 	ETBSelectorType SelectorType = ETBSelectorType::None;
 
 	/// The active search text in the combo box search bar.
-	FTBDebugSearchBar SearchFilter;
+	FTBDebugWidget_SearchBar SearchFilter;
 };
 
 template <typename T UE_REQUIRES_DEFINITION(TIsDerivedFrom<T, UObject>::Value)>

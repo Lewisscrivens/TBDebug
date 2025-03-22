@@ -4,9 +4,6 @@
 
 #include <EngineUtils.h>
 
-#include <imgui.h>
-#include <Fonts/FontAwesomeHelpers.h>
-
 #include "Debug/Library/TBDebugDrawLibrary.h"
 #include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Library/TBDebugWidgetLibrary.h"
@@ -16,9 +13,9 @@ UTBDebugWindow_Outliner::UTBDebugWindow_Outliner()
 	WindowSettings.WindowTitle = "Outliner";
 	WindowSettings.MenuTitle = "Outliner";
 	WindowSettings.MenuCategory = "Engine";
-	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
-	WindowSettings.bEnableMenuBar = true;
 	WindowSettings.MenuTooltip = "List of all actors in the world";
+	WindowSettings.WindowSize = FVector2D(600.0f, 400.0f);
+	WindowSettings.WindowFlags |= ImGuiWindowFlags_MenuBar;
 }
 
 void UTBDebugWindow_Outliner::OnWindowCreated()
@@ -28,56 +25,63 @@ void UTBDebugWindow_Outliner::OnWindowCreated()
 
 void UTBDebugWindow_Outliner::DrawMenuBar()
 {
-	if (ImGui::BeginMenu("Options"))
+	if (ImGui::BeginMenuBar())
 	{
-		if (ImGui::BeginTable("##OutlinerOptionsTable", 2, ImGuiTableFlags_SizingFixedSame))
+		if (ImGui::BeginMenu("Options"))
 		{
-			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
-			ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
+			if (ImGui::BeginTable("##OutlinerOptionsTable", 2, ImGuiTableFlags_SizingFixedSame))
+			{
+				ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
+				ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
 			
-			ImGui::TableNextRowFirstColumn();
+				ImGui::TableNextRowFirstColumn();
 
 #if WITH_EDITOR
-			ImGui::TextAligned("WorldType:");
-			ImGui::TableNextColumn();
+				ImGui::TextAligned("WorldType:");
+				ImGui::TableNextColumn();
 
-			ImGui::SetNextItemWidth(100.0f);
-			if (FTBDebugWidgetLibrary::DrawEnumComboBox(WorldType))
-			{
-				RefreshOutlinerList();
-			}
+				ImGui::SetNextItemWidth(100.0f);
+				if (FTBDebugWidgetLibrary::DrawEnumComboBox(WorldType))
+				{
+					RefreshOutlinerList();
+				}
 
-			ImGui::TableNextRowFirstColumn();
+				ImGui::TableNextRowFirstColumn();
 #endif
 			
-			ImGui::TextAligned("Draw Hovered:");
-			ImGui::TableNextColumn();
-			ImGui::Checkbox("##DrawHovered", &bDrawHovered);
+				ImGui::TextAligned("Draw Hovered:");
+				ImGui::TableNextColumn();
+				ImGui::Checkbox("##DrawHovered", &bDrawHovered);
 			
-			ImGui::TableNextRowFirstColumn();
+				ImGui::TableNextRowFirstColumn();
 			
-			ImGui::AlignTextToFramePadding();
-			if (ImGui::Selectable("Refresh", false, ImGuiSelectableFlags_SpanAllColumns))
-			{
-				RefreshOutlinerList();
-			}
+				ImGui::AlignTextToFramePadding();
+				if (ImGui::Selectable("Refresh", false, ImGuiSelectableFlags_SpanAllColumns))
+				{
+					RefreshOutlinerList();
+				}
 
-			ImGui::EndTable();
+				ImGui::EndTable();
+			}
+		
+			ImGui::EndMenu();
 		}
-		
-		ImGui::EndMenu();
-	}
 	
-	ImGui::SameLine();
-	ImGui::Dummy(ImVec2(1.0f, 0.0f));
-	ImGui::SameLine();
+		ImGui::SameLine();
+		ImGui::Dummy(ImVec2(1.0f, 0.0f));
+		ImGui::SameLine();
 		
-	ImGui::SetNextItemSpan();
-	SearchFilter.Draw();
+		ImGui::SetNextItemSpan();
+		SearchFilter.Draw();
+
+		ImGui::EndMenuBar();
+	}
 }
 
 void UTBDebugWindow_Outliner::DrawWindowContents()
 {
+	DrawMenuBar();
+	
 	const FString SearchString = SearchFilter.ToString();
 	const bool bSearchFilterActive = SearchFilter.IsSearchActive();
 
@@ -87,7 +91,7 @@ void UTBDebugWindow_Outliner::DrawWindowContents()
 		return;
 	}
 	
-	if (ImGui::BeginTable("##OutlinerTable", 4, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable | ImGuiTableFlags_ScrollX | ImGuiTableFlags_ScrollY))
+	if (ImGui::BeginTable("##OutlinerTable", 4, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable | ImGuiTableFlags_RowBg))
 	{
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoResize);
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.7f);
@@ -109,7 +113,7 @@ void UTBDebugWindow_Outliner::DrawWindowContents()
 			
 			ImGui::TableNextRowFirstColumn();
 			
-			ImGui::PushID(OutlinerEntry.ActorWeak->GetUniqueID());
+			IMGUI_ID_SCOPE(OutlinerEntry.ActorWeak->GetUniqueID());
 
 			bool bNotHidden = !OutlinerEntry.ActorWeak->IsHidden();
 			if (ImGui::CheckboxButton(ICON_FA_EYE, bNotHidden))
@@ -124,7 +128,7 @@ void UTBDebugWindow_Outliner::DrawWindowContents()
 				FTBDebugDrawLibrary::DrawActor(GetWorld(), OutlinerEntry.ActorWeak.Get(), { .Thickness = 3.0f });
 			}
 
-			if (ImGui::BeginPopupContextItem())
+			if (ImGui::BeginPopupContextItem("##OutlinerItemMenu"))
 			{
 				if (ImGui::Selectable("View"))
 				{
@@ -145,9 +149,7 @@ void UTBDebugWindow_Outliner::DrawWindowContents()
 			ImGui::TextUnformatted(TCHAR_TO_ANSI(*ActorType));
 
 			ImGui::TableNextColumn();
-			FTBDebugWidgetLibrary::DrawViewActorButton(OutlinerEntry.ActorWeak.Get());
-
-			ImGui::PopID();
+			FTBDebugWidgetLibrary::DrawActorButton(OutlinerEntry.ActorWeak.Get());
 		}
 
 		for (AActor* const ActorToRemove : ActorsPendingRemoval)

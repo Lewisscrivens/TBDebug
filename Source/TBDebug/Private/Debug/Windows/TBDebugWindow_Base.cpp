@@ -2,19 +2,29 @@
 
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
-#include <imgui.h>
-
 #include "Debug/TBDebugWindowManager.h"
 #include "Debug/Components/TBDebugComponent_Base.h"
 
-void UTBDebugWindow_Base::Initialise(int32 InstanceID, const TOptional<FTBDebugWindowSettings> WindowParams)
+void UTBDebugWindow_Base::Initialise(int32 InInstanceID, const TOptional<FTBDebugWindowSettings> InWindowParams)
 {
-	WindowID = InstanceID;
+	WindowID = InInstanceID;
 	
-	if (WindowParams.IsSet())
+	if (InWindowParams.IsSet())
 	{
-		WindowSettings = WindowParams.GetValue();
+		WindowSettings = InWindowParams.GetValue();
 	}
+}
+
+void UTBDebugWindow_Base::WindowCreated()
+{
+	OnWindowCreated();
+	OnWindowCreatedEvent.Broadcast();
+}
+
+void UTBDebugWindow_Base::WindowRemoved()
+{
+	OnWindowRemoved();
+	OnWindowRemovedEvent.Broadcast();
 }
 
 void UTBDebugWindow_Base::TickWindow()
@@ -60,29 +70,14 @@ void UTBDebugWindow_Base::Draw()
 
 void UTBDebugWindow_Base::DrawWindow()
 {
-	ImGuiWindowFlags WindowFlags = ImGuiWindowFlags_NoFocusOnAppearing;
-	if (WindowSettings.bEnableMenuBar)
-	{
-		WindowFlags |= ImGuiWindowFlags_MenuBar;
-	}
-
 	if (bWantsFocus)
 	{
 		ImGui::SetNextWindowFocus();
 		bWantsFocus = false;
 	}
 	
-	if (ImGui::Begin(TCHAR_TO_ANSI(*GetWindowID()), &bWindowOpen, WindowFlags))
+	if (ImGui::Begin(TCHAR_TO_ANSI(*GetWindowID()), &bWindowOpen, WindowSettings.WindowFlags))
 	{
-		if (WindowSettings.bEnableMenuBar)
-		{
-			if (ImGui::BeginMenuBar())
-			{
-				DrawMenuBar();
-				ImGui::EndMenuBar();
-			}
-		}
-		
 		DrawWindowContents();
 	}
 
@@ -124,21 +119,21 @@ bool UTBDebugWindow_Base::IsWindowEnabled() const
 	return true;
 }
 
-void UTBDebugWindow_Base::RegisterDebugComponent(UTBDebugComponent_Base* DebugComponent)
+void UTBDebugWindow_Base::RegisterDebugComponent(UTBDebugComponent_Base* InDebugComponent)
 {
-	if (DebugComponents.Contains(DebugComponent))
+	if (DebugComponents.Contains(InDebugComponent))
 	{
 		return;
 	}
 
-	DebugComponents.Add(DebugComponent);
+	DebugComponents.Add(InDebugComponent);
 }
 
-void UTBDebugWindow_Base::RemoveDebugComponent(UTBDebugComponent_Base* DebugComponent)
+void UTBDebugWindow_Base::RemoveDebugComponent(UTBDebugComponent_Base* InDebugComponent)
 {
-	if (DebugComponents.Contains(DebugComponent))
+	if (DebugComponents.Contains(InDebugComponent))
 	{
-		DebugComponents.Remove(DebugComponent);
+		DebugComponents.Remove(InDebugComponent);
 	}
 }
 
