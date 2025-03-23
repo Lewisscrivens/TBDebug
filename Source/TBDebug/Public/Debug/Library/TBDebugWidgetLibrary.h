@@ -475,9 +475,9 @@ public:
 
 	/// @brief Draws ImGui FMapProperty within a container.
 	/// @param InProperty Map property to draw.
-    /// @param InContainer Container memory holding the properties value data.
-    /// @param bReadOnly If readonly the property cannot be modified.
-    /// @returns True if modified, false otherwise.
+	/// @param InContainer Container memory holding the properties value data.
+	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @returns True if modified, false otherwise.
 	static bool DrawMapProperty(const FMapProperty* InProperty, void* InContainer, bool bReadOnly = false);
 
 	/// @brief Draws ImGui FSetProperty within a container.
