@@ -190,7 +190,7 @@ void UTBDebugThemeManager::ApplyUnrealTheme()
 	ImGuiStyle.Colors[ImGuiCol_TableRowBgAlt] = ImVec4(1.0f, 1.0f, 1.0f, 0.06f);
 	ImGuiStyle.Colors[ImGuiCol_TextSelectedBg] = ImVec4(0.86f, 0.86f, 0.86f, 0.34f);
 	ImGuiStyle.Colors[ImGuiCol_DragDropTarget] = ImVec4(1.0f, 1.0f, 0.0f, 0.89f);
-	ImGuiStyle.Colors[ImGuiCol_NavHighlight] = ImVec4(0.6f, 0.6f, 0.6f, 1.0f);
+	ImGuiStyle.Colors[ImGuiCol_NavCursor] = ImVec4(0.6f, 0.6f, 0.6f, 1.0f);
 	ImGuiStyle.Colors[ImGuiCol_NavWindowingHighlight] = ImVec4(1.0f, 1.0f, 1.0f, 0.6f);
 	ImGuiStyle.Colors[ImGuiCol_NavWindowingDimBg] = ImVec4(0.8f, 0.8f, 0.8f, 0.2f);
 	ImGuiStyle.Colors[ImGuiCol_ModalWindowDimBg] = ImVec4(0.8f, 0.8f, 0.8f, 0.34f);
