@@ -214,7 +214,7 @@ public:
 	/// @param InClassType If not bReadOnly, it's used to populate the object combo box with objects of this class type.
 	/// @param bReadOnly If bReadOnly the object is drawn as a button that will open a TBDebugWindow_Object, otherwise a combo box is drawn.
 	/// @returns True if the object selection was changed, false otherwise.
-	static bool DrawObject(UObject*& OutObject, const TSubclassOf<UObject> InClassType = nullptr, bool bReadOnly = false);
+	static bool DrawObject(UObject*& OutObject, const TSubclassOf<UObject>& InClassType = nullptr, bool bReadOnly = false);
 
 	/// @brief Draw ImGui UObject as a button when pressed will open an object window.
 	/// @param InObject Object to open TBDebugWindow_Object for.
@@ -229,7 +229,7 @@ public:
 	/// @param InClassType The class type to populate the combo box with if bReadOnly is false.
 	/// @param bReadOnly If read only, the class is drawn as text. Otherwise, it is drawn as a class dropdown widget.
 	/// @returns True if the class value was modified, false otherwise.
-	static bool DrawClass(UClass*& OutClass, const TSubclassOf<UObject> InClassType = nullptr, bool bReadOnly = false);
+	static bool DrawClass(UClass*& OutClass, const TSubclassOf<UObject>& InClassType = nullptr, bool bReadOnly = false);
 	
 	/// @brief Draw ImGui FScriptDelegate as a tree node containing the object and function binding.
 	/// @param InDelegate Delegate to draw.
@@ -489,7 +489,7 @@ public:
 
 	/// @brief Draws ImGui FDelegateProperty within a container.
 	/// @param InProperty Delegate property to draw.
-	/// @param InContainer Container memory holding the properties value data.
+	/// @param InContainer Container memory holding the properties value data.//
 	/// @param bReadOnly If readonly the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawDelegateProperty(const FDelegateProperty* InProperty, void* InContainer, bool bReadOnly = false);
@@ -555,7 +555,7 @@ public:
 	/// @param InClassType The class types to populate the combo box with.
 	/// @param InSearchFilter Optional search filter rendered inside the combo box at the top.
 	/// @returns True if the selection has changed, false if not.
-	static bool DrawClassComboBox(UClass*& OutClassValue, const TSubclassOf<UObject> InClassType, TOptional<FTBDebugWidget_SearchBar> InSearchFilter = {});
+	static bool DrawClassComboBox(UClass*& OutClassValue, const TSubclassOf<UObject>& InClassType, TOptional<FTBDebugWidget_SearchBar> InSearchFilter = {});
 
 	/// @brief Draw an enum combo box by type.
 	/// @param OutEnumValue The selected enum value. Can be any byte based enum.

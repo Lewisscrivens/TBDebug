@@ -37,11 +37,11 @@ void UTBDebugWindow_Outliner::DrawMenuBar()
 				ImGui::TableNextRowFirstColumn();
 
 #if WITH_EDITOR
-				ImGui::TextAligned("WorldType:");
+				ImGui::TextAligned("Filter:");
 				ImGui::TableNextColumn();
 
 				ImGui::SetNextItemWidth(100.0f);
-				if (FTBDebugWidgetLibrary::DrawEnumComboBox(WorldType))
+				if (FTBDebugWidgetLibrary::DrawEnumComboBox(ObjectFilter))
 				{
 					RefreshOutlinerList();
 				}
@@ -167,25 +167,11 @@ void UTBDebugWindow_Outliner::DrawWindowContents()
 void UTBDebugWindow_Outliner::RefreshOutlinerList()
 {
 	OutlinerEntries.Empty();
-	
-#if WITH_EDITOR
-	if (WorldType == ETBDebugWorldOutlinerType::Server)
+
+	const TArray<AActor*> Actors = FTBDebugLibrary::GetTypedObjectList<AActor>(ObjectFilter);
+	for (AActor* const Actor : Actors)
 	{
-		RefreshOutlinerList_Server();
-		return;
-	}
-#endif
-	
-	UWorld* const CurrentWorld = GetWorld();
-	if (!IsValid(CurrentWorld))
-	{
-		return;
-	}
-	
-	for (TActorIterator<AActor> It(CurrentWorld, AActor::StaticClass()); It; ++It)
-	{
-		AActor* const Actor = *It;
-		if (!IsValid(Actor) || Actor->GetClass()->HasAnyClassFlags(CLASS_Abstract))
+		if (!IsValid(Actor))
 		{
 			continue;
 		}
@@ -196,65 +182,17 @@ void UTBDebugWindow_Outliner::RefreshOutlinerList()
 		}
 
 		FTBDebugOutlinerEntry OutlinerEntry;
-		OutlinerEntry.ItemName = Actor->GetName();
+
+		if (ObjectFilter == ETBObjectFilter::Current)
+		{
+			OutlinerEntry.ItemName = Actor->GetName();
+		}
+		else
+		{
+			OutlinerEntry.ItemName = FTBDebugLibrary::GetObjectNameWithContext(Actor, ETBNameContextLevel::Partial);
+		}
+		
 		OutlinerEntry.ActorWeak = Actor;
 		OutlinerEntries.Add(OutlinerEntry);
 	}
-
-	OutlinerEntries.Sort([](const FTBDebugOutlinerEntry& First, const FTBDebugOutlinerEntry& Second)
-	{
-		return First.ItemName < Second.ItemName;
-	});
 }
-
-#if WITH_EDITOR
-void UTBDebugWindow_Outliner::RefreshOutlinerList_Server()
-{
-	UWorld* const CurrentWorld = GetWorld();
-	if (!IsValid(CurrentWorld))
-	{
-		return;
-	}
-	
-	for (TObjectIterator<UObject> It; It; ++It)
-	{
-		UObject* const Object = *It;
-		if (!IsValid(Object) || !Object->IsA(AActor::StaticClass()) || Object->GetClass()->HasAnyClassFlags(CLASS_Abstract))
-		{
-			continue;
-		}
-
-		const UWorld* const ObjectWorld = Object->GetWorld();
-		if (!IsValid(ObjectWorld))
-		{
-			continue;
-		}
-
-		if (ObjectWorld->WorldType != EWorldType::Game && ObjectWorld->WorldType != EWorldType::PIE)
-		{
-			continue;
-		}
-
-		if (ObjectWorld->GetNetMode() != NM_DedicatedServer || ObjectWorld == CurrentWorld)
-		{
-			continue;
-		}
-
-		AActor* const IsActor = Cast<AActor>(Object);
-		if (!IsValid(IsActor))
-		{
-			continue;
-		}
-		
-		if (OutlinerEntries.Contains(IsActor))
-		{
-			continue;
-		}
-		
-		FTBDebugOutlinerEntry OutlinerEntry;
-		OutlinerEntry.ItemName = IsActor->GetName();
-		OutlinerEntry.ActorWeak = IsActor;
-		OutlinerEntries.Add(OutlinerEntry);
-	}
-}
-#endif

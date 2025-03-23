@@ -2,6 +2,8 @@
 
 #pragma once
 
+#include "Debug/Types/TBDebugTypes.h"
+
 class UObject;
 class UWorld;
 class UPlayerInput;
@@ -18,19 +20,6 @@ class UTBDebugMenuBar;
 
 struct FGameplayTag;
 struct FGameplayTagContainer;
-
-enum class ETBNameContextLevel
-{
-	Minimal,	// Show object name
-	Partial,	// Show object name with owner in brackets.
-	Full		// Show object name at the end of its relative object path.
-};
-
-enum class ETBObjectFilter
-{
-	All,		// Show objects in any valid game world. In the case of PIE and run under one process you can filter for server owned objects from the client.
-	Current,	// Show objects only in the current game world.
-};
 
 /// @brief Collection of miscellaneous utility functions used across TBDebug.
 class TBDEBUG_API FTBDebugLibrary
@@ -130,9 +119,18 @@ public:
 	static FString GetFunctionString(const UFunction* InFunction);
 
 	/// @brief Get a list of objects in the current play world.
-	/// @param InClassType, The class type to find (inclusive with child classes).
-	/// @param InFilter, Where valid objects will be retrieved from.
-	static TArray<UObject*> GetObjectList(const TSubclassOf<UObject> InClassType = UObject::StaticClass(), const ETBObjectFilter InFilter = ETBObjectFilter::All);
+	/// @param InClassType The class type to find (inclusive with child classes).
+	/// @param InFilter Where valid objects will be retrieved from.
+	/// @param bSort Should the returned list be sorted alphabetically in ascending order based off the objects name?
+	/// @returns List of objects found of the given class type.
+	static TArray<UObject*> GetObjectList(const TSubclassOf<UObject>& InClassType = UObject::StaticClass(), const ETBObjectFilter InFilter = ETBObjectFilter::All, bool bSort = true);
+
+	/// @brief Get a list of objects in the current play world of type T.
+	/// @param InFilter Where valid objects will be retrieved from.
+	/// @param bSort Should the returned list be sorted alphabetically in ascending order based off the objects name?
+	/// @returns List of objects found of the given class type T.
+	template<typename T UE_REQUIRES(TIsDerivedFrom<T, UObject>::Value)>
+	static TArray<T*> GetTypedObjectList(const ETBObjectFilter InFilter = ETBObjectFilter::All, bool bSort = true);
 	
 	/// @brief Get a list of classes that are subclasses of the given base class.
 	/// @note If no base class is provided all classes are returned.
@@ -179,4 +177,48 @@ public:
 	/// @param OutFilePaths Selected file paths.
 	/// @return True if files was successfully selected, false otherwise.
 	static bool OpenFileBrowserWindow(const FString& InWindowTitle, const FString& InStartPath, const FString& InFileTypes, TArray<FString>& OutFilePaths);
+
+private:
+
+	/// @brief Does the object pass the current object filter for the given world context.
+	/// @param InObject Object to check.
+	/// @param InClassType Class type filtering for.
+	/// @param InFilter Filter to check against objects owning world.
+	/// @param InWorldContext World context to check against.
+	/// @returns True if passes filter, false otherwise.
+	static bool PassesObjectFilter(const UObject* InObject, const TSubclassOf<UObject>& InClassType, const ETBObjectFilter InFilter, const UWorld* InWorldContext);
 };
+
+template <typename T UE_REQUIRES_DEFINITION(TIsDerivedFrom<T, UObject>::Value)>
+TArray<T*> FTBDebugLibrary::GetTypedObjectList(const ETBObjectFilter InFilter, bool bSort)
+{
+	const UWorld* const WorldContext = GetWorld();
+	if (!IsValid(WorldContext))
+	{
+		return {};
+	}
+	
+	TArray<T*> TypedObjectList = {};
+	for (TObjectIterator<T> It; It; ++It)
+	{
+		T* const TypedObject = *It;
+		if (!PassesObjectFilter(TypedObject, T::StaticClass(), InFilter, WorldContext))
+		{
+			continue;
+		}
+		
+		if (TypedObjectList.Contains(TypedObject))
+		{
+			continue;
+		}
+		
+		TypedObjectList.Add(TypedObject);
+	}
+	
+	TypedObjectList.Sort([](const T& First, const T& Second)
+	{
+		return GetNameSafe(&First) < GetNameSafe(&Second);
+	});
+
+	return TypedObjectList;	
+}

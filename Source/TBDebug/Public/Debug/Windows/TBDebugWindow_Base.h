@@ -9,7 +9,7 @@
 #include <ImGuiContext.h>
 #include <Fonts/FontAwesomeHelpers.h>
 
-#include "Debug/Types/TBDebugWindowTypes.h"
+#include "Debug/Types/TBDebugTypes.h"
 
 #include "TBDebugWindow_Base.generated.h"
 

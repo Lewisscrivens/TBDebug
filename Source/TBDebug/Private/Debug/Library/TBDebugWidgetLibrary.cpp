@@ -706,7 +706,7 @@ bool FTBDebugWidgetLibrary::DrawGameplayTagTree_Recursive(const FGameplayTagCont
 	return bModified;
 }
 
-bool FTBDebugWidgetLibrary::DrawObject(UObject*& OutObject, const TSubclassOf<UObject> InClassType, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawObject(UObject*& OutObject, const TSubclassOf<UObject>& InClassType, bool bReadOnly)
 {
 	bool bModified = false;
 	
@@ -757,7 +757,7 @@ bool FTBDebugWidgetLibrary::DrawObject(UObject* InObject, bool bReadOnly)
 	return bPressed;
 }
 
-bool FTBDebugWidgetLibrary::DrawClass(UClass*& OutClass, const TSubclassOf<UObject> InClassType, bool bReadOnly)
+bool FTBDebugWidgetLibrary::DrawClass(UClass*& OutClass, const TSubclassOf<UObject>& InClassType, bool bReadOnly)
 {
 	bool bModified = false;
 	
@@ -2930,7 +2930,7 @@ bool FTBDebugWidgetLibrary::DrawClassComboBox(UClass*& OutClassValue, const TArr
 	return bSelectionChanged;
 }
 
-bool FTBDebugWidgetLibrary::DrawClassComboBox(UClass*& OutClassValue, const TSubclassOf<UObject> InClassType, TOptional<FTBDebugWidget_SearchBar> InSearchFilter)
+bool FTBDebugWidgetLibrary::DrawClassComboBox(UClass*& OutClassValue, const TSubclassOf<UObject>& InClassType, TOptional<FTBDebugWidget_SearchBar> InSearchFilter)
 {
 	return DrawClassComboBox(OutClassValue, FTBDebugLibrary::GetClassList(InClassType), InSearchFilter);
 }

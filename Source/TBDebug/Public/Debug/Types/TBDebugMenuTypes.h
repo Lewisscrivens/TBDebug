@@ -4,7 +4,7 @@
 
 #include <StructUtils/InstancedStruct.h>
 
-#include "Debug/Types/TBDebugWindowTypes.h"
+#include "Debug/Types/TBDebugTypes.h"
 
 #include "TBDebugMenuTypes.generated.h"
 

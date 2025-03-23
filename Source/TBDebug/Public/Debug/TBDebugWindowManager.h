@@ -4,9 +4,11 @@
 
 #include <UObject/Object.h>
 
-#include "Debug/Windows/TBDebugWindow_Base.h"
+#include "Debug/Types/TBDebugTypes.h"
 
 #include "TBDebugWindowManager.generated.h"
+
+class UTBDebugWindow_Base;
 
 DECLARE_MULTICAST_DELEGATE(FTBDebugWindowManagerEvent);
 DECLARE_MULTICAST_DELEGATE_OneParam(FTBDebugWindowManagerWindowEvent, UTBDebugWindow_Base* /* Window */);

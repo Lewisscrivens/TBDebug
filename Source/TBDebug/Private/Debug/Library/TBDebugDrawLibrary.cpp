@@ -473,15 +473,6 @@ void FTBDebugDrawLibrary::DrawSkeletalMeshComponent(const UWorld* World, const U
 		
 		const FTransform BoneTransform = SkeletalMeshComponent->GetBoneTransform(BoneName, RTS_World);
 		const FVector ParentBoneLocation = SkeletalMeshComponent->GetBoneLocation(ParentBoneName, EBoneSpaces::WorldSpace);
-
-		//if (SkeletalMeshComponent->DoesSocketExist(BoneName))
-		//{
-		//	if (bDrawSockets)
-		//	{
-		//		Params.Color = DebugDrawParams.SocketColor;
-		//		DrawWireSphere(CurrentWorld, BoneTransform.GetLocation(), FQuat::Identity, 3.0f, 12.0f, Params);
-		//	}
-		//}
 		
 		if (DebugDrawParams.bDrawBones)
 		{

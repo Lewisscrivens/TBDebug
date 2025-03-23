@@ -4,6 +4,7 @@
 
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
+#include "Debug/Types/TBDebugTypes.h"
 #include "Debug/Widgets/TBDebugWidget_SearchBar.h"
 
 #include "TBDebugWindow_Outliner.generated.h"
@@ -65,12 +66,6 @@ protected:
 	
 	/// @brief Will clear then populate the outliner entries with the current worlds actors.
 	void RefreshOutlinerList();
-
-#if WITH_EDITOR
-	/// @brief Will clear then populate the outliner entries with the actors that exist
-	/// in the servers world when running under single process.
-	void RefreshOutlinerList_Server();
-#endif
 	
 	UPROPERTY(Transient)
 	TArray<FTBDebugOutlinerEntry> OutlinerEntries;
@@ -79,6 +74,6 @@ protected:
 	bool bDrawHovered = true;
 
 #if WITH_EDITOR
-	ETBDebugWorldOutlinerType WorldType = ETBDebugWorldOutlinerType::Client;
+	ETBObjectFilter ObjectFilter = ETBObjectFilter::All;
 #endif
 };

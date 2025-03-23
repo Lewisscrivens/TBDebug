@@ -505,7 +505,7 @@ FString FTBDebugLibrary::GetFunctionString(const UFunction* InFunction)
 	return FString::Printf(TEXT("%s %s(%s)"), *ReturnString, *FunctionName, *FString(ParametersString.ToString()));	
 }
 
-TArray<UObject*> FTBDebugLibrary::GetObjectList(const TSubclassOf<UObject> InClassType, const ETBObjectFilter InFilter)
+TArray<UObject*> FTBDebugLibrary::GetObjectList(const TSubclassOf<UObject>& InClassType, const ETBObjectFilter InFilter, bool bSort)
 {
 	const UWorld* const WorldContext = GetWorld();
 	if (!IsValid(WorldContext))
@@ -517,37 +517,11 @@ TArray<UObject*> FTBDebugLibrary::GetObjectList(const TSubclassOf<UObject> InCla
 	for (TObjectIterator<UObject> It; It; ++It)
 	{
 		UObject* const Object = *It;
-		if (!IsValid(Object) || (IsValid(InClassType) && !Object->IsA(InClassType)) || Object->GetClass()->HasAnyClassFlags(CLASS_Abstract))
+		if (!PassesObjectFilter(Object, InClassType, InFilter, WorldContext))
 		{
 			continue;
 		}
-
-		const UWorld* const CurrentWorld = Object->GetWorld();
-		if (!IsValid(CurrentWorld))
-		{
-			continue;
-		}
-
-		switch (InFilter)
-		{
-			case ETBObjectFilter::All:
-			{
-				if (!CurrentWorld->IsGameWorld())
-				{
-					continue;
-				}
-			}
-			break;
-			case ETBObjectFilter::Current:
-			{
-				if (CurrentWorld != WorldContext)
-				{
-					continue;
-				}
-			}
-			break;
-		}
-
+		
 		if (ObjectList.Contains(Object))
 		{
 			continue;
@@ -556,7 +530,12 @@ TArray<UObject*> FTBDebugLibrary::GetObjectList(const TSubclassOf<UObject> InCla
 		ObjectList.Add(Object);
 	}
 
-	return ObjectList;	
+	ObjectList.Sort([](const UObject& First, const UObject& Second)
+	{
+		return GetNameSafe(&First) < GetNameSafe(&Second);
+	});
+
+	return ObjectList;
 }
 
 TArray<UClass*> FTBDebugLibrary::GetClassList(const UClass* BaseClass)
@@ -770,4 +749,40 @@ bool FTBDebugLibrary::OpenFileBrowserWindow(const FString& InWindowTitle, const 
 	
 	void* ParentWindowHandle = ViewportWindow->GetNativeWindow()->GetOSWindowHandle();
 	return DesktopPlatform->OpenFileDialog(ParentWindowHandle, InWindowTitle, InStartPath, FString(""), InFileTypes, 1, OutFilePaths);
+}
+
+bool FTBDebugLibrary::PassesObjectFilter(const UObject* InObject, const TSubclassOf<UObject>& InClassType, const ETBObjectFilter InFilter, const UWorld* InWorldContext)
+{
+	if (!IsValid(InObject) || (IsValid(InClassType) && !InObject->IsA(InClassType)) || InObject->GetClass()->HasAnyClassFlags(CLASS_Abstract))
+	{
+		return false;
+	}
+
+	const UWorld* const CurrentWorld = InObject->GetWorld();
+	if (!IsValid(CurrentWorld))
+	{
+		return false;
+	}
+
+	switch (InFilter)
+	{
+	case ETBObjectFilter::All:
+		{
+			if (!CurrentWorld->IsGameWorld())
+			{
+				return false;;
+			}
+		}
+		break;
+	case ETBObjectFilter::Current:
+		{
+			if (CurrentWorld != InWorldContext)
+			{
+				return false;
+			}
+		}
+		break;
+	}
+		
+	return true;
 }

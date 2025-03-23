@@ -7,6 +7,7 @@
 #include "Debug/TBDebugSubsystems.h"
 #include "Debug/TBDebugMenuBar.h"
 #include "Debug/Types/TBDebugMenuTypes.h"
+#include "Debug/Windows/TBDebugWindow_Base.h"
 #include "Debug/Windows/Core/TBDebugWindow_Custom.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogDebugWindowManager, Log, All);
