@@ -405,9 +405,9 @@ public:
 	
 	/// @brief Draws ImGui FStrProperty within a container.
 	/// @param InProperty String property to draw.
-    /// @param InContainer Container memory holding the properties value data.
-    /// @param bReadOnly If readonly the property cannot be modified.
-    /// @returns True if modified, false otherwise.
+	/// @param InContainer Container memory holding the properties value data.
+	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @returns True if modified, false otherwise.
 	static bool DrawStrProperty(const FStrProperty* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FNameProperty within a container.
