@@ -24,9 +24,19 @@ class TBDEBUG_API UTBDebugWindow_Base : public UObject
 
 	friend class UTBDebugWindowManager;
 
+protected:
+
+	/// @brief Ran when this window type is registered into the debug window manager.
+	/// @note Only ran on the CDO context once, use Initialize for instance specific functionality.
+	virtual void Registered() {}
+	
+	void WindowCreated();
+	void WindowRemoved();
+	
 public:
 
-	void Initialise(int32 InInstanceID, const TOptional<FTBDebugWindowSettings> InWindowParams = {});
+	/// @brief Ran when a new window of this type is instanced.
+	virtual void WindowInitialize(int32 InInstanceID, const TOptional<FTBDebugWindowSettings> InWindowParams = {});
 	
 	/// @brief Ran when the window is first created.
 	virtual void OnWindowCreated() {}
@@ -37,14 +47,14 @@ public:
 	/// @brief Called from Debug subsystems tick function when DebugMode is enabled.
 	virtual void TickWindow();
 	
-	/// @brief Called from Debug subsystems tick function when DebugMode is enabled. Will keep track of active window and calls DrawWindow.
+	/// @brief Called from Debug subsystems tick function when DebugMode is enabled.
 	/// @note Is not called if the window is hidden.
 	void Draw();
 
 	/// @brief Draws the window ImGui widget.
 	virtual void DrawWindow();
 
-	/// @brief Draws the windows contents, by default it is advised to override this completely.
+	/// @brief Draws the window's contents. By default, it is advised to override this completely.
 	virtual void DrawWindowContents();
 
 	/// @brief Called when the debugger is enabled / disabled.
@@ -72,15 +82,8 @@ public:
 	
 	/// @breif Get the windows unique name ID assigned to the ImGui window.
 	FString GetWindowID() const;
-
-protected:
-
-	void WindowCreated();
-	void WindowRemoved();
-
-public:
 	
-	/// @brief Ran when this window is initialised.
+	/// @brief Ran when this window is initialized.
 	FTBDebugWindowMulticastEvent OnWindowCreatedEvent;
 
 	/// @brief Ran when this window is closed/removed.
@@ -89,7 +92,8 @@ public:
 protected:
 	
 	/// List of debug components registered to this window.
-	TArray<UTBDebugComponent_Base*> DebugComponents;
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UTBDebugComponent_Base>> DebugComponents;
 	
 	FTBDebugWindowSettings WindowSettings;
 	

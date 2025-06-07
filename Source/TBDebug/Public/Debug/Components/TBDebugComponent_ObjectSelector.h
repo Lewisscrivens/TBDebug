@@ -23,9 +23,9 @@ enum class ETBSelectorType : uint8
 };
 
 /// @brief ImGui debug component for selecting objects in the world.
-/// @note It should be created on window initialise and rendered manually in a windows DrawWindowContents.
+/// @note It should be created on window initialize and rendered manually in a windows DrawWindowContents.
 ///
-/// @example UTBDebugWindow_Base::Initialise
+/// @example UTBDebugWindow_Base::Initialize
 /// Selector = NewObject<UTBDebugComponent_ObjectSelector>();
 /// Selector->SetObjectClassType(USomeClass::StaticClass());
 /// RegisterDebugComponent(Selector);

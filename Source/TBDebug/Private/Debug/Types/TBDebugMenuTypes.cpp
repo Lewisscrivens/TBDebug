@@ -44,13 +44,11 @@ void FTBDebugMenuItem_Base::SetTooltip(const FString& InTooltip)
 
 void FTBDebugMenuItem_Command::ExecItem()
 {
-	if (IsValid(GEngine))
+	UWorld* const CurrentWorld = FTBDebugLibrary::GetWorld();
+	if (IsValid(CurrentWorld))
 	{
-		UWorld* const CurrentWorld = FTBDebugLibrary::GetWorld();
-		if (IsValid(CurrentWorld))
-		{
-			GEngine->Exec(CurrentWorld, *Command);
-		}
+		check(IsValid(GEngine));
+		GEngine->Exec(CurrentWorld, *Command);
 	}
 }
 
@@ -79,7 +77,7 @@ bool FTBDebugMenuItem_Window::IsItemActive() const
 	return false;
 }
 
-FTBDebugMenuItem_CustomWindow::FTBDebugMenuItem_CustomWindow(const FTBDebugWindowSettings& InWindowSettings, const FTBDebugWindowEvent InCustomDrawEvent, bool bIsSearchable)
+FTBDebugMenuItem_CustomWindow::FTBDebugMenuItem_CustomWindow(const FTBDebugWindowSettings& InWindowSettings, const FTBDebugWindowEvent& InCustomDrawEvent, bool bIsSearchable)
 	: FTBDebugMenuItem_Window(InWindowSettings.MenuTitle, InWindowSettings.MenuCategory, UTBDebugWindow_Custom::StaticClass(),
 		InWindowSettings.MenuPriority, bIsSearchable)
 	, WindowSettings(InWindowSettings)
@@ -99,7 +97,7 @@ void FTBDebugMenuItem_CustomWindow::ExecItem()
 	{
 		if (UTBDebugWindow_Custom* const NewCustomWindow = GetValid(WindowManager->TryCreateWindow<UTBDebugWindow_Custom>(WindowSettings)))
 		{
-			NewCustomWindow->Initialise(DrawEvent);
+			NewCustomWindow->Initialize(DrawEvent);
 		}
 	}
 }

@@ -22,9 +22,9 @@ public:
 	/// End UTBDebugWindow Override
 
 	/// @brief Setup this custom window and draw function/delegate.
-	void Initialise(const FTBDebugWindowEvent InFunction);	
-	void Initialise(const FString& InWindowTitle, const FTBDebugWindowEvent InFunction);	
-	void Initialise(const FTBDebugWindowSettings& InWindowSettings, const FTBDebugWindowEvent InDrawDelegate);
+	void Initialize(const FTBDebugWindowEvent InFunction);	
+	void Initialize(const FString& InWindowTitle, const FTBDebugWindowEvent InFunction);	
+	void Initialize(const FTBDebugWindowSettings& InWindowSettings, const FTBDebugWindowEvent InDrawDelegate);
 
 protected:
 

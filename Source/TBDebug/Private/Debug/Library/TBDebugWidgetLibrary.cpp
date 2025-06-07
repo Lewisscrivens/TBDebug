@@ -1074,12 +1074,12 @@ bool FTBDebugWidgetLibrary::DrawStructProperties(const UScriptStruct* InScriptSt
 {
 	bool bModified = false;
 	
-	if (ImGui::BeginTable("##StructTable", 2, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable
+	if (InScriptStruct->PropertyLink && ImGui::BeginTable("##StructTable", 2, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable
 		| ImGuiTableFlags_BordersInnerH))
 	{
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.4f);
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch, 0.6f);
-					
+
 		for (TFieldIterator<FProperty> It(InScriptStruct); It; ++It)
 		{
 			FProperty* const InnerStructProperty = *It;
@@ -1096,8 +1096,13 @@ bool FTBDebugWidgetLibrary::DrawStructProperties(const UScriptStruct* InScriptSt
 			ImGui::TableNextColumn();
 			bModified |= DrawProperty(InnerStructProperty, InStructMemory, bReadOnly);
 		}
-				
+	
 		ImGui::EndTable();
+	}
+	else
+	{
+		ImGui::Text("No UProperties found...");
+		ImGui::HoveredTooltip("Non uproperty variables cannot be shown since there is no\nreflection, a custom draw function must be implemented for\nthis type.");
 	}
 
 	return bModified;
@@ -2524,6 +2529,16 @@ void FTBDebugWidgetLibrary::DrawActorHierarchyPanel_SceneComponent_Recursive(USc
 	if (ImGui::IsItemClicked())
 	{
 		OutSelectedComponent = InRootComponent;
+	}
+
+	if (ImGui::BeginPopupContextItem())
+	{
+		if (ImGui::Selectable("Open in window"))
+		{
+			FTBDebugLibrary::OpenObjectWindow(InRootComponent);
+		}
+		
+		ImGui::EndPopup();
 	}
 	
 	if (bNodeOpen && bHasChildren)

@@ -29,11 +29,26 @@ void UTBDebugWindow_Struct::SetStruct(const UScriptStruct* InScriptsStruct, void
 		return;
 	}
 
+	const UScriptStruct* const WindowStructType = GetStructType();
+	if (IsValid(WindowStructType))
+	{
+		if (!ensureMsgf(InScriptsStruct->IsChildOf(WindowStructType),
+			TEXT("Trying to set struct to an unsupported type for this window!")))
+		{
+			return;
+		}
+	}
+
 	ScriptStruct = InScriptsStruct;
 	StructMemory = InStructMemory;
 	bReadStructOnly = bReadOnly;
 
 	WindowSettings.WindowTitle = FString::Printf(TEXT("%s (%s)"), *ScriptStruct->GetStructCPPName(), *ScriptStruct->GetPathName());
+}
+
+UScriptStruct* UTBDebugWindow_Struct::GetStructType() const
+{
+	return nullptr;
 }
 
 void UTBDebugWindow_Struct::Clear()

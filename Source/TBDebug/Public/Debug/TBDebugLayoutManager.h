@@ -49,7 +49,10 @@ class TBDEBUG_API UTBDebugLayoutManager : public UObject
 public:
 
 	/// @brief Load config data and populate menu-bar with layout entries.
-	void Initialise();
+	void Initialize();
+
+	/// @brief Ran after all other management classes have been initialized.
+	void PostInitialize() {}
 
 	/// @brief Update the layout ImGui elements for creating a new layout and prompts.
 	void UpdateLayout();
@@ -76,7 +79,7 @@ protected:
 	/// @brief Draw the custom layouts dropdown in the menu-bar.
 	void DrawCustomLayouts();
 	
-	/// @brief Load, validate and initialise config data.
+	/// @brief Load, validate and initialize config data.
 	void LoadValidateConfig();
 
 	/// Saved layout data configurations so they can be persisted between play sessions.

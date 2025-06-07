@@ -114,8 +114,8 @@ struct FTBDebugMenuItem_CustomWindow : public FTBDebugMenuItem_Window
 	GENERATED_BODY()
 
 	FTBDebugMenuItem_CustomWindow() = default;
-	FTBDebugMenuItem_CustomWindow(const FTBDebugWindowSettings& InWindowSettings, const FTBDebugWindowEvent InCustomDrawEvent, bool bIsSearchable = true);
-
+	FTBDebugMenuItem_CustomWindow(const FTBDebugWindowSettings& InWindowSettings, const FTBDebugWindowEvent& InCustomDrawEvent, bool bIsSearchable = true);
+	
 	/// Begin FTBDebugMenuItem_Base Override
 	virtual void ExecItem() override;
 	/// End FTBDebugMenuItem_Base Override
@@ -133,7 +133,7 @@ struct FTBDebugMenuItem_Button : public FTBDebugMenuItem_Base
 	GENERATED_BODY()
 	
 	FTBDebugMenuItem_Button() = default;
-	FTBDebugMenuItem_Button(const FString& InItemName, const FString& InCategoryName, FTBDebugMenuEvent InCallbackEvent,
+	FTBDebugMenuItem_Button(const FString& InItemName, const FString& InCategoryName, const FTBDebugMenuEvent& InCallbackEvent,
 		const int32 InPriority = 100, bool bIsSearchable = false)
 		: FTBDebugMenuItem_Base(InItemName, InCategoryName, InPriority, bIsSearchable)
 		, CallbackEvent(InCallbackEvent)
@@ -155,7 +155,7 @@ struct TBDEBUG_API FTBDebugMenuItem_Custom : public FTBDebugMenuItem_Base
 	
 	FTBDebugMenuItem_Custom() = default;
 	FTBDebugMenuItem_Custom(const FString& InItemName, const FString& InCategoryName, FTBDebugMenuEvent InCustomDrawEvent,
-		FTBDebugMenuIsActiveEvent InIsActiveEvent = FTBDebugMenuIsActiveEvent(), const int32 InPriority = 100, bool bIsSearchable = false)
+		const FTBDebugMenuIsActiveEvent& InIsActiveEvent = FTBDebugMenuIsActiveEvent(), const int32 InPriority = 100, bool bIsSearchable = false)
 		: FTBDebugMenuItem_Base(InItemName, InCategoryName, InPriority, bIsSearchable)
 		, DrawEvent(InCustomDrawEvent)
 		, IsActiveEvent(InIsActiveEvent)

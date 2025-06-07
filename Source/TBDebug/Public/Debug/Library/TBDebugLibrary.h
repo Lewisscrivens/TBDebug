@@ -12,11 +12,13 @@ class UGameInstance;
 class APlayerController;
 class UFunction;
 
+class ATBDebugServerManager;
 class ATBDebugServerLiaison;
 class UTBDebugThemeManager;
 class UTBDebugWindowManager;
 class UTBDebugLayoutManager;
 class UTBDebugMenuBar;
+class UTBDebugWindow_Base;
 
 struct FGameplayTag;
 struct FGameplayTagContainer;
@@ -47,9 +49,12 @@ public:
 
 	/// @brief Get the pawn using the game viewports world.
 	static APawn* GetLocalPawn();
+
+	/// @brief Get the debug subsystems server management actor.
+	static ATBDebugServerManager* GetServerManager();
 	
-	/// @brief Get the pawn using the game viewports world.
-	static ATBDebugServerLiaison* GetLocalDebugLiaison();
+	/// @brief Get the local users debug liaison actor.
+	static ATBDebugServerLiaison* GetLocalServerLiaison();
 
 	/// @brief Get the debug theme management object.
 	static UTBDebugThemeManager* GetThemeManager();
@@ -72,8 +77,14 @@ public:
 	/// @brief Focus the game viewport if possible.
 	static void TryFocusGameViewport();
 
-	/// @brief Returns true if the game is being ran as standalone without networking.
+	/// @brief Returns true if the code path is running on standalone.
 	static bool IsStandalone();
+
+	/// @brief Returns true if the code path is running on a client.
+	static bool IsClient();
+
+	/// @brief Returns true if the code path is running on the server.
+	static bool IsServer();
 
 	/// @brief Flush the local players input for any pressed keys.
 	static void FlushPlayerInput();
@@ -108,6 +119,14 @@ public:
 	/// @brief Get a gameplay tags child tags. If bRecursive is enabled it will return all tags beneath the parent tag.
 	static FGameplayTagContainer GetAllGameplayChildTags(const FGameplayTag InTag, bool bRecursive = true);
 
+	/// @brief Gets the distance in terms of inheritance between two classes.
+	/// @note Returns -1 if there is no inheritance / invalid classes are passed in.
+	static int32 GetClassInheritanceDistance(const UClass* Child, const UClass* Parent);
+
+	/// @brief Gets the distance in terms of inheritance between two struct types.
+	/// @note Returns -1 if there is no inheritance / invalid structs are passed in.
+	static int32 GetStructInheritanceDistance(const UScriptStruct* Child, const UScriptStruct* Parent);
+	
 	/// @brief Get the current frame rate of the application.
 	static float GetCurrentFrameRate();
 
@@ -121,39 +140,39 @@ public:
 	/// @brief Get a list of objects in the current play world.
 	/// @param InClassType The class type to find (inclusive with child classes).
 	/// @param InFilter Where valid objects will be retrieved from.
-	/// @param bSort Should the returned list be sorted alphabetically in ascending order based off the objects name?
+	/// @param bSort Should the returned list be sorted alphabetically in ascending order based off the object's name?
 	/// @returns List of objects found of the given class type.
 	static TArray<UObject*> GetObjectList(const TSubclassOf<UObject>& InClassType = UObject::StaticClass(), const ETBObjectFilter InFilter = ETBObjectFilter::All, bool bSort = true);
 
 	/// @brief Get a list of objects in the current play world of type T.
 	/// @param InFilter Where valid objects will be retrieved from.
-	/// @param bSort Should the returned list be sorted alphabetically in ascending order based off the objects name?
+	/// @param bSort Should the returned list be sorted alphabetically in ascending order based off the object's name?
 	/// @returns List of objects found of the given class type T.
 	template<typename T UE_REQUIRES(TIsDerivedFrom<T, UObject>::Value)>
 	static TArray<T*> GetTypedObjectList(const ETBObjectFilter InFilter = ETBObjectFilter::All, bool bSort = true);
 	
 	/// @brief Get a list of classes that are subclasses of the given base class.
-	/// @note If no base class is provided all classes are returned.
+	/// @note If no base class is provided, all classes are returned.
 	static TArray<UClass*> GetClassList(const UClass* BaseClass = nullptr);
 
 	/// @brief Get a list of bound function names for the given FMulticastScriptDelegate.
-	/// @note Since the invocation list is private/protected we have to deconstruct the string to rebuild the function names.
+	/// @note Since the invocation list is private/protected, we have to deconstruct the string to rebuild the function names.
 	static TArray<FString> GetMulticastDelegateFunctionNames(FMulticastScriptDelegate* InDelegate);
 	
 	/// @brief Open the Actor debug window for a given actor.
 	/// @param InActor Actor to open in a new TBDebugWindow_Actor instance.
-	/// @param bReadOnly Will the parameters in the actor window be read only? 
+	/// @param bReadOnly Will the parameters in the actor window be read-only? 
 	static void OpenActorWindow(AActor* InActor, bool bReadOnly = false);
 	
 	/// @brief Open the Object debug window for a given object.
 	/// @param InObject Object to open in a new TBDebugWindow_Object instance.
-	/// @param bReadOnly Will the parameters in the object window be read only? 
+	/// @param bReadOnly Will the parameters in the object window be read-only? 
 	static void OpenObjectWindow(UObject* InObject, bool bReadOnly = false);
 	
 	/// @brief Open the Struct debug window for a given script struct and memory.
 	/// @param InScriptStruct Struct type to open in a new TBDebugWindow_Struct instance.
 	/// @param InStructMemory Struct memory to view in the struct window.
-	/// @param bReadOnly Will the parameters in the struct window be read only? 
+	/// @param bReadOnly Will the parameters in the struct window be read-only? 
 	static void OpenStructWindow(const UScriptStruct* InScriptStruct, void* InStructMemory, bool bReadOnly = false);
 
 	/// @brief Open the Function debug window for a given object.
@@ -163,7 +182,7 @@ public:
 
 	/// @brief Open the Function debug window for a given object.
 	/// @param InDelegate Delegate to open in a new TBDebugWindow_Delegate instance.
-	/// @param InFunction Template function so properties can be drawn in delegate window.
+	/// @param InFunction Template function so properties can be drawn in the delegate window.
 	static void OpenDelegateWindow(FMulticastScriptDelegate* InDelegate, UFunction* InFunction);
 	
 	/// @brief Open Asset Registry debug window for the given AssetData.
@@ -179,6 +198,14 @@ public:
 	static bool OpenFileBrowserWindow(const FString& InWindowTitle, const FString& InStartPath, const FString& InFileTypes, TArray<FString>& OutFilePaths);
 
 private:
+
+	/// @brief Return the closest debug window class type in terms of inheritance for the given object.
+	/// @param InObject Object to find the correct window type for.
+	static TSubclassOf<UTBDebugWindow_Base> FindObjectWindowClass(UObject* InObject);
+
+	/// @brief Return the closest debug window class type in terms of inheritance for the given struct.
+	/// @param InScriptStruct Struct type to find the correct window for.
+	static TSubclassOf<UTBDebugWindow_Base> FindStructWindowClass(const UScriptStruct* InScriptStruct);
 
 	/// @brief Does the object pass the current object filter for the given world context.
 	/// @param InObject Object to check.

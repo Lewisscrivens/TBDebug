@@ -7,7 +7,7 @@
 #include "TBDebugWindow_Collision.generated.h"
 
 UENUM()
-enum class ETBDebugCollisionQueryType
+enum class ETBDebugCollisionQueryType : uint8
 {
 	Overlap,	// Perform a sphere overlap query from the players location with a radius of QueryDistance.
 	Trace,		// Perform a line trace query from the players eye location and look direction up to the QueryDistance.
@@ -15,11 +15,18 @@ enum class ETBDebugCollisionQueryType
 };
 
 UENUM()
-enum class ETBDebugCollisionQueryMode
+enum class ETBDebugCollisionQueryMode : uint8
 {
 	Blocking,	// Only blocks will be considered.
 	Overlaps,	// Only overlaps will be considered.
 	All			// Both blocking and overlaps will be considered.
+};
+
+UENUM()
+enum class ETBDebugCollisionQueryShape : uint8
+{
+	Box,
+	Sphere
 };
 
 USTRUCT()
@@ -71,6 +78,9 @@ private:
 
 	/// @brief Draw any query hit results found.
 	void DrawResultTab();
+	
+	FCollisionShape GetQueryOverlapShape() const;
+	FCollisionShape GetQuerySweepShape() const;
 
 protected:
 
@@ -90,6 +100,7 @@ protected:
 #pragma region Trace Settings
 	ETBDebugCollisionQueryType QueryType = ETBDebugCollisionQueryType::Overlap;
 	ETBDebugCollisionQueryMode QueryMode = ETBDebugCollisionQueryMode::Blocking;
+	ETBDebugCollisionQueryShape QueryShape = ETBDebugCollisionQueryShape::Sphere;
 
 	FName SelectedProfile = NAME_None;
 	

@@ -4,31 +4,40 @@
 
 #include <imgui.h>
 
+#include "Debug/TBDebugWindowManager.h"
+#include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
-void UTBDebugMenuBar::Initialise()
+void UTBDebugMenuBar::Initialize()
 {
 	// Register default menu commands.
 	FTBDebugMenuItem_Command ExitCommandMenuItem = FTBDebugMenuItem_Command("Exit", "File", "Toolbox.Debug", 0);
 	ExitCommandMenuItem.SetTooltip("Closes the debug toolbar");
 	RegisterMenuItem(ExitCommandMenuItem);
-	
-	// Register debug windows.
-	TArray<UClass*> DebugWindowClasses;
-	GetDerivedClasses(UTBDebugWindow_Base::StaticClass(), DebugWindowClasses, true);
+}
+
+void UTBDebugMenuBar::PostInitialize()
+{
+	UTBDebugWindowManager* const WindowManager = FTBDebugLibrary::GetWindowManager();
+	if (!ensureMsgf(IsValid(WindowManager), TEXT("No window manager to register debug window menu items?!")))
+	{
+		return;
+	}
+
+	// Register debug window menu items.
+	const TArray<TSubclassOf<UTBDebugWindow_Base>>& DebugWindowClasses = WindowManager->GetRegisteredDebugWindows();
 	if (!DebugWindowClasses.IsEmpty())
 	{
 		for (UClass* const DebugWindowClass : DebugWindowClasses)
 		{
-			if (!IsValid(DebugWindowClass) || DebugWindowClass->HasAnyClassFlags(CLASS_Abstract))
+			if (!IsValid(DebugWindowClass))
 			{
 				continue;
 			}
-
-			UTBDebugWindow_Base* const DefaultWindow = Cast<UTBDebugWindow_Base>(DebugWindowClass->GetDefaultObject());
-			if (IsValid(DefaultWindow))
+			
+			if (UTBDebugWindow_Base* const DebugWindowCDO = GetValid(Cast<UTBDebugWindow_Base>(DebugWindowClass->GetDefaultObject())))
 			{
-				const FTBDebugWindowSettings& WindowSettings = DefaultWindow->GetWindowSettings();
+				const FTBDebugWindowSettings& WindowSettings = DebugWindowCDO->GetWindowSettings();
 				if (!WindowSettings.bRegisterInMenuBar)
 				{
 					continue;

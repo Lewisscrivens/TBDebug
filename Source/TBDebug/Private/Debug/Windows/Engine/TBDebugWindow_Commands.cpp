@@ -25,21 +25,20 @@ UTBDebugWindow_Commands::UTBDebugWindow_Commands()
 
 void UTBDebugWindow_Commands::OnWindowCreated()
 {
-	// Collect default commands from user settings.
 	const UConsoleSettings* const ConsoleSettings = GetDefault<UConsoleSettings>();
-	if (IsValid(ConsoleSettings))
+	check(IsValid(ConsoleSettings));
+	
+	// Collect default commands from user settings.
+	for (const FAutoCompleteCommand& Command : ConsoleSettings->ManualAutoCompleteList)
 	{
-		for (const FAutoCompleteCommand& Command : ConsoleSettings->ManualAutoCompleteList)
+		if (ConsoleCommands.Contains(Command.Command))
 		{
-			if (ConsoleCommands.Contains(Command.Command))
-			{
-				continue;
-			}
-
-			FTBDebugConsoleCommandData DebugConsoleCommandData = FTBDebugConsoleCommandData();
-			DebugConsoleCommandData.Tooltip = Command.Desc;
-			ConsoleCommands.Add(Command.Command, DebugConsoleCommandData);
+			continue;
 		}
+
+		FTBDebugConsoleCommandData DebugConsoleCommandData = FTBDebugConsoleCommandData();
+		DebugConsoleCommandData.Tooltip = Command.Desc;
+		ConsoleCommands.Add(Command.Command, DebugConsoleCommandData);
 	}
 	
 #if STATS

@@ -6,21 +6,64 @@
 
 #include "Debug/TBDebugSubsystems.h"
 #include "Debug/TBDebugMenuBar.h"
+#include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Types/TBDebugMenuTypes.h"
 #include "Debug/Windows/TBDebugWindow_Base.h"
 #include "Debug/Windows/Core/TBDebugWindow_Custom.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogDebugWindowManager, Log, All);
 
-void UTBDebugWindowManager::Initialise()
+void UTBDebugWindowManager::Initialize()
 {
-	UTBDebugSubsystem* const DebugSubsystem = Cast<UTBDebugSubsystem>(GetOuter());
-	if (!ensureMsgf(IsValid(DebugSubsystem), TEXT("No owning subsystem?!")))
+	// Register debug windows.
+	TArray<UClass*> DebugWindowClasses;
+	GetDerivedClasses(UTBDebugWindow_Base::StaticClass(), DebugWindowClasses, true);
+	if (!DebugWindowClasses.IsEmpty())
 	{
-		return;
-	}
+		for (UClass* const DebugWindowClass : DebugWindowClasses)
+		{
+			if (!IsValid(DebugWindowClass) || DebugWindowClass->HasAnyClassFlags(CLASS_Abstract))
+			{
+				continue;
+			}
 
-	UTBDebugMenuBar* const MenuBar = DebugSubsystem->GetMenuBar();
+			RegisteredDebugWindows.Add(DebugWindowClass);
+			if (UTBDebugWindow_Base* const DebugWindowCDO = GetValid(Cast<UTBDebugWindow_Base>(DebugWindowClass->GetDefaultObject())))
+			{
+				DebugWindowCDO->Registered();
+			}
+		}
+	}
+	
+	RegisterMenuItems();
+	
+	UTBDebugSubsystem* const DebugSubsystem = Cast<UTBDebugSubsystem>(GetOuter());
+	if (ensureMsgf(IsValid(DebugSubsystem), TEXT("No owning subsystem?!")))
+	{
+		DebugSubsystem->OnDebugStateChangedEvent.AddUObject(this, &UTBDebugWindowManager::OnDebugStateChanged);
+	}
+}
+
+void UTBDebugWindowManager::Deinitialize()
+{
+	if (!DebugWindows.IsEmpty())
+	{
+		for (UTBDebugWindow_Base* const DebugWindow : DebugWindows)
+		{
+			if (IsValid(DebugWindow))
+			{
+				DebugWindow->WindowRemoved();
+				OnWindowClosedEvent.Broadcast(DebugWindow);
+			}
+		}
+
+		DebugWindows.Empty();
+	}
+}
+
+void UTBDebugWindowManager::RegisterMenuItems()
+{
+	UTBDebugMenuBar* const MenuBar = FTBDebugLibrary::GetMenuBar();
 	if (!ensureMsgf(IsValid(MenuBar), TEXT("No menu bar to register layout options?!")))
 	{
 		return;
@@ -45,25 +88,6 @@ void UTBDebugWindowManager::Initialise()
 
 	ResetLayoutMenuItem.SetTooltip("Close all windows.");
 	MenuBar->RegisterMenuItem(CloseAllMenuItem);
-	
-	DebugSubsystem->OnDebugStateChangedEvent.AddUObject(this, &UTBDebugWindowManager::OnDebugStateChanged);
-}
-
-void UTBDebugWindowManager::Deinitialize()
-{
-	if (!DebugWindows.IsEmpty())
-	{
-		for (UTBDebugWindow_Base* const DebugWindow : DebugWindows)
-		{
-			if (IsValid(DebugWindow))
-			{
-				DebugWindow->WindowRemoved();
-				OnWindowClosedEvent.Broadcast(DebugWindow);
-			}
-		}
-
-		DebugWindows.Empty();
-	}
 }
 
 void UTBDebugWindowManager::DrawWindows(bool bHidden)
@@ -164,7 +188,7 @@ UTBDebugWindow_Base* UTBDebugWindowManager::TryCreateWindow(const TSubclassOf<UT
 	
 	DebugWindows.Add(NewDebugWindow);
 	
-	NewDebugWindow->Initialise(InstanceID + 1, InWindowParams);
+	NewDebugWindow->WindowInitialize(InstanceID + 1, InWindowParams);
 	NewDebugWindow->WindowCreated();
 
 	OnWindowCreatedEvent.Broadcast(NewDebugWindow);
@@ -172,7 +196,7 @@ UTBDebugWindow_Base* UTBDebugWindowManager::TryCreateWindow(const TSubclassOf<UT
 	return NewDebugWindow;
 }
 
-void UTBDebugWindowManager::RequestCreateWindow(const TSubclassOf<UTBDebugWindow_Base>& InWindowClass, const TOptional<FTBDebugWindowSettings> InWindowParams, FTBDebugWindowRequestEvent InCallback)
+void UTBDebugWindowManager::RequestCreateWindow(const TSubclassOf<UTBDebugWindow_Base>& InWindowClass, const TOptional<FTBDebugWindowSettings> InWindowParams, const FTBDebugWindowRequestEvent& InCallback)
 {
 	FTBDebugCreateWindowRequest Request;
 	Request.WindowClass = InWindowClass;
@@ -181,7 +205,7 @@ void UTBDebugWindowManager::RequestCreateWindow(const TSubclassOf<UTBDebugWindow
 	DebugWindowsPendingAdd.Add(Request);
 }
 
-void UTBDebugWindowManager::RequestCreateWindows(const TArray<TSubclassOf<UTBDebugWindow_Base>>& InWindowClasses, FTBDebugWindowsRequestEvent InCallback)
+void UTBDebugWindowManager::RequestCreateWindows(const TArray<TSubclassOf<UTBDebugWindow_Base>>& InWindowClasses, const FTBDebugWindowsRequestEvent& InCallback)
 {
 	if (InWindowClasses.IsEmpty())
 	{
@@ -227,12 +251,12 @@ void UTBDebugWindowManager::RequestCustomWindow(FTBDebugWindowEvent InDrawDelega
 		UTBDebugWindow_Custom* const CustomWindow = Cast<UTBDebugWindow_Custom>(NewWindow);
 		if (IsValid(CustomWindow))
 		{
-			CustomWindow->Initialise(InDrawDelegate);
+			CustomWindow->Initialize(InDrawDelegate);
 		}
 	}));
 }
 
-void UTBDebugWindowManager::RequestCloseWindow(UTBDebugWindow_Base* CloseWindow, FTBDebugWindowRequestEvent InCallback)
+void UTBDebugWindowManager::RequestCloseWindow(UTBDebugWindow_Base* CloseWindow, const FTBDebugWindowRequestEvent& InCallback)
 {
 	if (!IsValid(CloseWindow))
 	{
@@ -248,7 +272,7 @@ void UTBDebugWindowManager::RequestCloseWindow(UTBDebugWindow_Base* CloseWindow,
 	}
 }
 
-void UTBDebugWindowManager::RequestCloseWindows(const TArray<UTBDebugWindow_Base*>& InWindows, FTBDebugWindowsRequestEvent InCallback)
+void UTBDebugWindowManager::RequestCloseWindows(const TArray<UTBDebugWindow_Base*>& InWindows, const FTBDebugWindowsRequestEvent& InCallback)
 {
 	if (InWindows.IsEmpty())
 	{
@@ -298,7 +322,7 @@ void UTBDebugWindowManager::CloseAllWindows()
 	}
 }
 
-void UTBDebugWindowManager::RequestCloseAllWindows(FTBDebugWindowsRequestEvent InCallback)
+void UTBDebugWindowManager::RequestCloseAllWindows(const FTBDebugWindowsRequestEvent& InCallback)
 {
 	if (DebugWindows.IsEmpty())
 	{
@@ -381,6 +405,77 @@ int32 UTBDebugWindowManager::GetNumberOfWindows(const TSubclassOf<UTBDebugWindow
 	}
 
 	return Num;
+}
+
+const TArray<TSubclassOf<UTBDebugWindow_Base>>& UTBDebugWindowManager::GetRegisteredDebugWindows() const
+{
+	return RegisteredDebugWindows;
+}
+
+TArray<TSubclassOf<UTBDebugWindow_Base>> UTBDebugWindowManager::GetRegisteredDebugWindowsOfType(const TSubclassOf<UTBDebugWindow_Base>& InWindowClass, bool bInclusive) const
+{
+	if (!IsValid(InWindowClass))
+	{
+		return {};
+	}
+	
+	TArray<TSubclassOf<UTBDebugWindow_Base>> FoundClasses;
+	for (UClass* const WindowClass : RegisteredDebugWindows)
+	{
+		if (!IsValid(WindowClass))
+		{
+			continue;
+		}
+		
+		if (!bInclusive && WindowClass == InWindowClass)
+		{
+			continue;
+		}
+		
+		if (WindowClass->IsChildOf(InWindowClass))
+		{
+			FoundClasses.Add(WindowClass);
+		}
+	}
+	
+	return FoundClasses;
+}
+
+TSubclassOf<UTBDebugWindow_Base> UTBDebugWindowManager::GetRegisteredDebugWindowOfType(const TSubclassOf<UTBDebugWindow_Base>& InWindowClass) const
+{
+	if (!IsValid(InWindowClass))
+	{
+		return {};
+	}
+
+	const TArray<TSubclassOf<UTBDebugWindow_Base>> FoundWindowClasses = GetRegisteredDebugWindowsOfType(InWindowClass);
+	if (FoundWindowClasses.IsEmpty())
+	{
+		return {};
+	}
+	
+	UClass* FoundClass = nullptr;
+	int32 BestDistance = TNumericLimits<uint32>::Max();
+	
+	for (UClass* const WindowClass : FoundWindowClasses)
+	{
+		const int32 InheritanceDistance = FTBDebugLibrary::GetClassInheritanceDistance(InWindowClass, WindowClass);
+		switch (InheritanceDistance)
+		{
+			case -1:	continue;
+			case 0:		return WindowClass;	// Return first match immediately.
+			default:
+			{
+				if (InheritanceDistance < BestDistance)
+				{
+					BestDistance = InheritanceDistance;
+					FoundClass = WindowClass;
+				}
+			}
+		}
+	}
+
+	return FoundClass;
 }
 
 void UTBDebugWindowManager::OnDebugStateChanged(bool bState)

@@ -47,9 +47,15 @@ class TBDEBUG_API UTBDebugWindowManager : public UObject
 
 public:
 	
-	void Initialise();
+	void Initialize();
 	void Deinitialize();
 
+	/// @brief Ran after all other management classes have been initialized.
+	void PostInitialize() {}
+
+	/// @brief Register layout and other window-based actions in the debug menu.
+	void RegisterMenuItems();
+	
 	/// @brief Draw the Debug windows to the screen. If bHidden, only tick the windows.
 	void DrawWindows(bool bHidden);
 
@@ -65,12 +71,12 @@ public:
 	/// @param InWindowClass Window to request creation for.
 	/// @param InWindowParams Optional new windows settings.
 	/// @param InCallback Callback event ran when the window is created and returns the created window instance.
-	void RequestCreateWindow(const TSubclassOf<UTBDebugWindow_Base>& InWindowClass, const TOptional<FTBDebugWindowSettings> InWindowParams = {}, FTBDebugWindowRequestEvent InCallback = FTBDebugWindowRequestEvent());
+	void RequestCreateWindow(const TSubclassOf<UTBDebugWindow_Base>& InWindowClass, const TOptional<FTBDebugWindowSettings> InWindowParams = {}, const FTBDebugWindowRequestEvent& InCallback = FTBDebugWindowRequestEvent());
 
 	/// @brief Request new instances of the debug window classes at the start of debug tick.
 	/// @param InWindowClasses List of windows to request creation for.
 	/// @param InCallback Called for each window when they are created and returns the created window instance.
-	void RequestCreateWindows(const TArray<TSubclassOf<UTBDebugWindow_Base>>& InWindowClasses, FTBDebugWindowsRequestEvent InCallback = FTBDebugWindowsRequestEvent());
+	void RequestCreateWindows(const TArray<TSubclassOf<UTBDebugWindow_Base>>& InWindowClasses, const FTBDebugWindowsRequestEvent& InCallback = FTBDebugWindowsRequestEvent());
 
 	/// @brief Request new instance of a UTBDebugWindow_Custom at the start of debug tick.
 	/// @param InDrawDelegate Called to draw the custom window being requested.
@@ -86,12 +92,12 @@ public:
 	/// @brief Marks window as pending removal, these are closed/removed at the end of the subsystems tick.
 	/// @param InWindow The window instance requesting closure/removal.
 	/// @param InCallback Called on successful closure/removal of the given window instance.
-	void RequestCloseWindow(UTBDebugWindow_Base* InWindow, FTBDebugWindowRequestEvent InCallback = FTBDebugWindowRequestEvent());
+	void RequestCloseWindow(UTBDebugWindow_Base* InWindow, const FTBDebugWindowRequestEvent& InCallback = FTBDebugWindowRequestEvent());
 
 	/// @brief Marks list of windows as pending removal, these are closed/removed at the end of the subsystems tick.
 	/// @param InWindows List of window instances requesting closure/removal.
 	/// @param InCallback Called for each window when they are successfully closed/removed.
-	void RequestCloseWindows(const TArray<UTBDebugWindow_Base*>& InWindows, FTBDebugWindowsRequestEvent InCallback = FTBDebugWindowsRequestEvent());
+	void RequestCloseWindows(const TArray<UTBDebugWindow_Base*>& InWindows, const FTBDebugWindowsRequestEvent& InCallback = FTBDebugWindowsRequestEvent());
 
 	/// @brief Immediately closes and removes all open windows from the debug system.
 	/// @note DO NOT USE THIS WITHIN WINDOW DRAW CODE. (It will error due to modifying the window count during the draw loop)
@@ -100,7 +106,7 @@ public:
 	
 	/// @brief Request all windows to be closed/removed at the end of the next draw frame.
 	/// @param InCallback Called for each window when they are successfully closed/removed.
-	void RequestCloseAllWindows(FTBDebugWindowsRequestEvent InCallback = FTBDebugWindowsRequestEvent());
+	void RequestCloseAllWindows(const FTBDebugWindowsRequestEvent& InCallback = FTBDebugWindowsRequestEvent());
 
 	/// @returns List containing all open window instances.
 	const TArray<UTBDebugWindow_Base*>& GetOpenWindows() const;
@@ -108,7 +114,7 @@ public:
 	/// @brief Return a debug window of the give class type.
 	/// @param InWindowClass Window class type to find.
 	/// @param InWindowID Windows instance ID being queried.
-	/// @note WindowID is the registered ImGui window name, if left blank it will return the first instance of the windows class type if it exists.
+	/// @note WindowID is the registered ImGui window name, if left blank, it will return the first instance of the windows class type if it exists.
 	/// @returns Window instance found, nullptr otherwise.
 	UTBDebugWindow_Base* FindWindow(const TSubclassOf<UTBDebugWindow_Base>& InWindowClass, const FString& InWindowID = "");
 
@@ -121,11 +127,26 @@ public:
 	int32 GetNumberOfWindows(const TSubclassOf<UTBDebugWindow_Base>& InWindowClass) const;
 
 	template<typename T UE_REQUIRES(TIsDerivedFrom<T, UTBDebugWindow_Base>::Value)>
-	T* TryCreateWindow(const TOptional<FTBDebugWindowSettings> WindowParams = {});
+	T* TryCreateWindow(const TOptional<FTBDebugWindowSettings> InWindowParams = {});
 	
 	template<typename T UE_REQUIRES(TIsDerivedFrom<T, UTBDebugWindow_Base>::Value)>
-	void RequestCreateWindow(const TOptional<FTBDebugWindowSettings> WindowParams = {}, FTBDebugWindowRequestEvent Callback = FTBDebugWindowRequestEvent());
+	void RequestCreateWindow(const TOptional<FTBDebugWindowSettings> InWindowParams = {}, const FTBDebugWindowRequestEvent& InCallback = FTBDebugWindowRequestEvent());
 
+	/// @brief Returns a list of all available registered debug windows.
+	const TArray<TSubclassOf<UTBDebugWindow_Base>>& GetRegisteredDebugWindows() const;
+
+	/// @brief Returns a list of all available registered debug windows, of a given subtype.
+	/// @param InWindowClass The window class type to find debug windows for.
+	/// @param bInclusive Should include parent class in output?
+	TArray<TSubclassOf<UTBDebugWindow_Base>> GetRegisteredDebugWindowsOfType(const TSubclassOf<UTBDebugWindow_Base>& InWindowClass, bool bInclusive = true) const;
+	
+	/// @brief Returns a list of all available registered debug windows, of a given subtype.
+	/// @param InWindowClass The window class type to find debug a window for.
+	TSubclassOf<UTBDebugWindow_Base> GetRegisteredDebugWindowOfType(const TSubclassOf<UTBDebugWindow_Base>& InWindowClass) const;
+	
+	template<typename T UE_REQUIRES(TIsDerivedFrom<T, UTBDebugWindow_Base>::Value)>
+	TSubclassOf<T> GetRegisteredDebugWindowOfType() const;
+	
 protected:
 
 	/// @brief Called from the debug subsystem when the debugger is enabled/disabled.
@@ -150,6 +171,9 @@ public:
 protected:
 
 	UPROPERTY(Transient)
+	TArray<TSubclassOf<UTBDebugWindow_Base>> RegisteredDebugWindows;
+
+	UPROPERTY(Transient)
 	TArray<TObjectPtr<UTBDebugWindow_Base>> DebugWindows;
 
 	UPROPERTY(Transient)
@@ -160,13 +184,19 @@ protected:
 };
 
 template<typename T UE_REQUIRES_DEFINITION(TIsDerivedFrom<T, UTBDebugWindow_Base>::Value)>
-FORCEINLINE T* UTBDebugWindowManager::TryCreateWindow(const TOptional<FTBDebugWindowSettings> WindowParams)
+FORCEINLINE T* UTBDebugWindowManager::TryCreateWindow(const TOptional<FTBDebugWindowSettings> InWindowParams)
 {
-	return Cast<T>(TryCreateWindow(T::StaticClass(), WindowParams));
+	return Cast<T>(TryCreateWindow(T::StaticClass(), InWindowParams));
 }
 
 template<typename T UE_REQUIRES_DEFINITION(TIsDerivedFrom<T, UTBDebugWindow_Base>::Value)>
-FORCEINLINE void UTBDebugWindowManager::RequestCreateWindow(const TOptional<FTBDebugWindowSettings> WindowParams, FTBDebugWindowRequestEvent Callback)
+FORCEINLINE void UTBDebugWindowManager::RequestCreateWindow(const TOptional<FTBDebugWindowSettings> InWindowParams, const FTBDebugWindowRequestEvent& InCallback)
 {
-	RequestCreateWindow(T::StaticClass(), WindowParams, Callback);
+	RequestCreateWindow(T::StaticClass(), InWindowParams, InCallback);
+}
+
+template<typename T UE_REQUIRES_DEFINITION(TIsDerivedFrom<T, UTBDebugWindow_Base>::Value)>
+TSubclassOf<T> UTBDebugWindowManager::GetRegisteredDebugWindowOfType() const
+{
+	return Cast<T>(GetRegisteredDebugWindowOfType(T::StaticClass()));
 }

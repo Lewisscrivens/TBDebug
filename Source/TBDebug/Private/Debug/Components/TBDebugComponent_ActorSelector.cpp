@@ -43,7 +43,7 @@ void UTBDebugComponent_ActorSelector::Tick()
 {
 	const UWorld* const CurrentWorld = FTBDebugLibrary::GetWorld();
 	const APlayerController* const PlayerController = FTBDebugLibrary::GetLocalPlayerController();
-	ImGuiViewport* Viewport = ImGui::GetMainViewport();
+	ImGuiViewport* const Viewport = ImGui::GetMainViewport();
 	if (!IsValid(CurrentWorld) || ImGui::IsMouseClicked(ImGuiMouseButton_Right) || !Viewport)
 	{
 		DeactivateSelectionMode();
@@ -161,14 +161,11 @@ void UTBDebugComponent_ActorSelector::ActivateSelectionMode()
 	
 	bSelecting = true;
 	SetTickEnabled(true);
-		
-	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
-	if (IsValid(DebugSubsystem))
-	{
-		// Edge case fix here in-case we click select from a separate window while not in debug mode.
-		DebugSubsystem->SetDebugEnabled(true);
-		DebugSubsystem->SetHideDebugger(true);
-	}
+
+	// Edge-case fix here in-case we click select from a separate window while not in debug mode.
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutableChecked();
+	DebugSubsystem->SetDebugEnabled(true);
+	DebugSubsystem->SetHideDebugger(true);
 
 	ImGui::FScopedContext ScopedContext;
 	if (ScopedContext)
@@ -190,11 +187,8 @@ void UTBDebugComponent_ActorSelector::DeactivateSelectionMode()
 	bSelecting = false;
 	SetTickEnabled(false);
 
-	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
-	if (IsValid(DebugSubsystem))
-	{
-		DebugSubsystem->SetHideDebugger(false);
-	}
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutableChecked();
+	DebugSubsystem->SetHideDebugger(false);
 
 	ImGui::FScopedContext ScopedContext;
 	if (ScopedContext)

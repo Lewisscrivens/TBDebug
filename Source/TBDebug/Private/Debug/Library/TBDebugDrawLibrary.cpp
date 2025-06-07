@@ -65,9 +65,10 @@ void FTBDebugDrawLibrary::DrawCircle(const UWorld* World, const FVector& Locatio
 	{
 		DrawText(World, Location, DebugDrawParams.ContextString.GetValue(), DebugDrawParams.ContextStringColor.ToFColor(true), DebugDrawParams.LifeTime, DebugDrawParams.ContextStringSize);
 	}
-	
-	const FVector RightVector = ForwardVector.Cross(FVector::UpVector);
-	::DrawCircle(World, Location, ForwardVector, RightVector, DebugDrawParams.Color.ToFColor(true), Radius,
+
+	FVector yAxis, zAxis;
+	ForwardVector.GetSafeNormal().FindBestAxisVectors(yAxis, zAxis);
+	::DrawCircle(World, Location, yAxis, zAxis, DebugDrawParams.Color.ToFColor(true), Radius,
 		Segments, false, -1, DebugDrawParams.DepthPriority, DebugDrawParams.Thickness);
 #endif
 }
@@ -274,8 +275,7 @@ void FTBDebugDrawLibrary::DrawHitResult(const UWorld* World, const FHitResult& H
 
 	if (bDrawHitComponent)
 	{
-		const UPrimitiveComponent* const PrimitiveComponent = HitResult.GetComponent();
-		if (IsValid(PrimitiveComponent))
+		if (const UPrimitiveComponent* const PrimitiveComponent = GetValid(HitResult.GetComponent()))
 		{
 			FTBDebugDrawParams Params = DebugDrawParams;
 			Params.ContextString.Reset();
@@ -285,8 +285,7 @@ void FTBDebugDrawLibrary::DrawHitResult(const UWorld* World, const FHitResult& H
 
 	if (bDrawOwnersName)
 	{
-		const AActor* const Actor = HitResult.GetActor();
-		if (IsValid(Actor))
+		if (const AActor* const Actor = GetValid(HitResult.GetActor()))
 		{
 			DrawText(World, Actor->GetActorLocation(), GetNameSafe(Actor), DebugDrawParams.Color.ToFColor(true));
 		}
@@ -434,7 +433,6 @@ void FTBDebugDrawLibrary::DrawPrimitiveComponent(const UWorld* World, const UPri
 void FTBDebugDrawLibrary::DrawSkeletalMeshComponent(const UWorld* World, const USkeletalMeshComponent* SkeletalMeshComponent, const FName OptionalRootBone, const FTBDebugDrawSkeletalMeshParams& DebugDrawParams)
 {
 #if ENABLE_DRAW_DEBUG
-	
 	if (!IsValid(SkeletalMeshComponent) || !DebugDrawParams.IsValid())
 	{
 		return;
@@ -489,9 +487,7 @@ void FTBDebugDrawLibrary::DrawSkeletalMeshComponent(const UWorld* World, const U
 			}
 
 			const FVector BoneScale = BoneTransform.GetScale3D();
-			
-			const USkeletalBodySetup* const BodySetup = Cast<USkeletalBodySetup>(BodyInstance->BodySetup.Get());
-			if (IsValid(BodySetup))
+			if (const USkeletalBodySetup* const BodySetup = GetValid(Cast<USkeletalBodySetup>(BodyInstance->BodySetup.Get())))
 			{
 				Params.Color = DebugDrawParams.ShapeColor;
 				

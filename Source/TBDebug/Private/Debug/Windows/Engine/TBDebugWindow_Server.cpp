@@ -26,13 +26,6 @@ bool UTBDebugWindow_Server::IsWindowEnabled() const
 
 void UTBDebugWindow_Server::DrawServerMetrics()
 {
-	const ATBDebugServerLiaison* const DebugServerLiaison = FTBDebugLibrary::GetLocalDebugLiaison();
-	if (!IsValid(DebugServerLiaison))
-	{
-		ImGui::Text("Cannot draw metrics, null DebugServerLiaison!");
-		return;
-	}
-
 	// Maybe move this info to the server window?
 	// Session ID
 	// Connected players

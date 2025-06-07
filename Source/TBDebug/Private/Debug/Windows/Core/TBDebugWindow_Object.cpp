@@ -19,21 +19,34 @@ void UTBDebugWindow_Object::DrawWindowContents()
 		ImGui::Text("No object set...");
 		return;
 	}
-
-	// TODO: Look for implementations of the ITBDebugObjectWindow
-
+	
 	FTBDebugWidgetLibrary::DrawClassDetailsPanel(Object->GetClass(), Object, SearchFilter, bReadObjectOnly);
 }
 
 void UTBDebugWindow_Object::SetObject(UObject* InObject, bool bReadOnly)
 {
+	const bool bValidObject = IsValid(InObject);
+	if (bValidObject)
+	{
+		if (!ensureMsgf(InObject->GetClass()->IsChildOf(GetObjectClassType()),
+			TEXT("Trying to set object to an unsupported type for this window!")))
+		{
+			return;
+		}
+	}
+	
 	Object = InObject;
 	bReadObjectOnly = bReadOnly;
 	
-	if (IsValid(Object))
+	if (bValidObject)
 	{
 		WindowSettings.WindowTitle = FTBDebugLibrary::GetObjectNameWithContext(Object, ETBNameContextLevel::Full);
 	}
+}
+
+UClass* UTBDebugWindow_Object::GetObjectClassType() const
+{
+	return UObject::StaticClass();
 }
 
 void UTBDebugWindow_Object::Clear()

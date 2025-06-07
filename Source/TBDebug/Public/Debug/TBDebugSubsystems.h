@@ -18,6 +18,7 @@ class UTBDebugUserSettings;
 class UTBDebugThemeManager;
 class UTBDebugLayoutManager;
 class UTBDebugWindowManager;
+class ATBDebugServerManager;
 
 struct FKey;
 
@@ -29,26 +30,21 @@ UCLASS()
 class TBDEBUG_API UTBDebugSubsystem : public UGameInstanceSubsystem, public FTickableGameObject
 {
 	GENERATED_BODY()
-
+	
 	friend class ATBDebugServerLiaison;
 
 public:
 
 	static const UTBDebugSubsystem* Get();
+	static const UTBDebugSubsystem* GetChecked();
 	static UTBDebugSubsystem* GetMutable();
+	static UTBDebugSubsystem* GetMutableChecked();
 	
 	/// Begin USubsystem Override
 	virtual bool ShouldCreateSubsystem(UObject* InOuter) const override;
 	virtual void Initialize(FSubsystemCollectionBase& InCollection) override;
 	virtual void Deinitialize() override;
 	/// End USubsystem Override
-
-	/// @brief Ran at the earliest point before viewport creation.
-	/// Creates various management classes for features like the menu-bar, themes etc.
-	void InitialiseImGuiViewport();
-
-	/// @brief Ran on any world when initialised.
-	void WorldInitialised(const FActorsInitializedParams& InParams);
 	
 	/// Begin FTickableGameObject Override
 	virtual void Tick(float DeltaTime) override;
@@ -58,8 +54,8 @@ public:
 	virtual UWorld* GetTickableGameObjectWorld() const override;
 	/// End FTickableGameObject Override
 
-	/// @brief Returns true if the DebugSubsystem successfully initialised. False otherwise.
-	bool IsInitialised() const;
+	/// @brief Returns true if the DebugSubsystem successfully initialized. False otherwise.
+	bool IsInitialized() const;
 	
 	/// @brief Enabled/Disable the debug ImGui rendering / input of the menu bar / windows.
 	void SetDebugEnabled(bool bEnabled);
@@ -89,15 +85,26 @@ public:
 	/// @brief Get the debug layout management object.
 	UTBDebugLayoutManager* GetLayoutManager() const;
 
+	/// @brief Get the server manager actor.
+	/// @note Will not exist if in standalone... obviously.
+	ATBDebugServerManager* GetServerManager() const;
+	
 	/// @brief Get the server liaison actor for a given controller.
 	/// @note Will not exist if in standalone... obviously.
 	/// @param InPlayerController Owner of the debug server liaison object.
-	ATBDebugServerLiaison* GetDebugServerLiaison(const APlayerController* InPlayerController) const;
+	ATBDebugServerLiaison* GetServerLiaison(const APlayerController* InPlayerController) const;
 
 	/// Broadcasts when the debugger is enabled / disabled.
 	FTBDebugStateChangedEvent OnDebugStateChangedEvent;
 	
 protected:
+
+	/// @brief Ran at the earliest point before viewport creation.
+	/// Creates various management classes for features like the menu-bar, themes, etc.
+	void InitializeImGuiViewport();
+
+	/// @brief Ran when the world is initializing actors.
+	void WorldInitializeDebugActors(const FActorsInitializedParams& InParams);
 
 	/// @brief Ran whenever a player controller is spawned on a server instance of this subsystem.
 	void HandlePlayerSpawned_Server(APlayerController* InController);
@@ -121,15 +128,18 @@ protected:
 	TObjectPtr<UTBDebugLayoutManager> LayoutManager = nullptr;
 
 	UPROPERTY(Transient)
+	TObjectPtr<ATBDebugServerManager> ServerManager = nullptr;
+	
+	UPROPERTY(Transient)
 	TMap<TObjectPtr<APlayerController>, TObjectPtr<ATBDebugServerLiaison>> DebugServerLiaisons;
-
+	
 private:
 
-	bool bInitialised = false;
+	bool bInitialized = false;
 	bool bDebugEnabled = false;
 	bool bHideDebugger = false;
 	
-	FDelegateHandle OnWorldBeginPlayHandle;
+	FDelegateHandle OnWorldInitializeActorsHandle;
 };
 
 /// @brief Used to handle input and commands with a local player for DebugToolbox.
@@ -142,11 +152,9 @@ class TBDEBUG_API UTBDebugLocalPlayerSubsystem : public ULocalPlayerSubsystem
 public:
 
 	static const UTBDebugLocalPlayerSubsystem* Get();
+	static const UTBDebugLocalPlayerSubsystem* GetChecked();
 	static UTBDebugLocalPlayerSubsystem* GetMutable();
-
-	/// Begin USubsystem Override
-	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
-	/// End USubsystem Override
+	static UTBDebugLocalPlayerSubsystem* GetMutableChecked();
 	
 	/// Begin ULocalPlayerSubsystem Override
 	virtual void PlayerControllerChanged(APlayerController* NewPlayerController) override;
@@ -174,8 +182,8 @@ public:
 
 protected:
 	
-	/// @brief Initialise the default debug commands and bindings.
-	void InitialiseDefaultCommands();
+	/// @brief Initialize the default debug command bindings.
+	void InitializeDefaultCommandBindings();
 
 private:
 

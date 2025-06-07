@@ -12,7 +12,7 @@ UTBDebugThemeManager::UTBDebugThemeManager()
 {
 }
 
-void UTBDebugThemeManager::Initialise()
+void UTBDebugThemeManager::Initialize()
 {
 	DefaultTheme = ImGui::GetStyle();
 	LoadConfig();

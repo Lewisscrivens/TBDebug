@@ -28,7 +28,7 @@ public:
 
 	/// @brief Sets the selected actor and updates the viewport to render that actor.
 	/// @param SelectedActor The actor to be selected/viewed in the window.
-	/// @param bReadOnly Should only allow components/properties to be read only.
+	/// @param bReadOnly Should only allow components/properties to be read-only.
 	void SetActorSelection(AActor* SelectedActor, bool bReadOnly = false);
 
 	/// @brief Clears the actor selection view.

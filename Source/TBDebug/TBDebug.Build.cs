@@ -28,6 +28,7 @@ public class TBDebug : ModuleRules
 			"RenderCore",
 			"ApplicationCore",
 			"EngineSettings",
+			"NetCore",
 			"Sockets",
 			"RHI"
 		});

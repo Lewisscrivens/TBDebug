@@ -70,7 +70,7 @@ TSharedPtr<FImGuiContext> FImGuiModule::FindOrCreateSessionContext(const int32 P
 #if WITH_EDITOR
 		if (GIsEditor && PieSessionId == INDEX_NONE)
 		{
-			const IMainFrameModule* MainFrameModule = FModuleManager::GetModulePtr<IMainFrameModule>("MainFrame");
+			const IMainFrameModule* const MainFrameModule = FModuleManager::GetModulePtr<IMainFrameModule>("MainFrame");
 			const TSharedPtr<SWindow> MainFrameWindow = MainFrameModule ? MainFrameModule->GetParentWindow() : nullptr;
 			if (MainFrameWindow.IsValid())
 			{
@@ -81,8 +81,8 @@ TSharedPtr<FImGuiContext> FImGuiModule::FindOrCreateSessionContext(const int32 P
 #endif
 		{
 #if WITH_ENGINE
-			const FWorldContext* WorldContext = GEngine->GetWorldContextFromPIEInstance(PieSessionId);
-			UGameViewportClient* GameViewport = WorldContext ? WorldContext->GameViewport : GEngine->GameViewport;
+			const FWorldContext* const WorldContext = GEngine->GetWorldContextFromPIEInstance(PieSessionId);
+			UGameViewportClient* const GameViewport = WorldContext ? WorldContext->GameViewport : GEngine->GameViewport;
 			if (IsValid(GameViewport))
 			{
 				Context = CreateViewportContext(GameViewport);
@@ -125,7 +125,7 @@ void FImGuiModule::OnEndPIE(bool bIsSimulating)
 void FImGuiModule::OnViewportCreated() const
 {
 #if WITH_ENGINE
-	UGameViewportClient* GameViewport = GEngine->GameViewport;
+	UGameViewportClient* const GameViewport = GEngine->GameViewport;
 	if (!IsValid(GameViewport))
 	{
 		return;
@@ -136,8 +136,9 @@ void FImGuiModule::OnViewportCreated() const
 	{
 		return;
 	}
+	
 	ImGui::FScopedContext ScopedContext(Context);
-	FImGuiViewportData* ViewportData = FImGuiViewportData::GetOrCreate(ImGui::GetMainViewport());
+	FImGuiViewportData* const ViewportData = FImGuiViewportData::GetOrCreate(ImGui::GetMainViewport());
 	if (ViewportData && !ViewportData->Overlay.IsValid())
 	{
 		const TSharedRef<SImGuiOverlay> Overlay = SNew(SImGuiOverlay).Context(Context);
@@ -152,9 +153,8 @@ TSharedPtr<FImGuiContext> FImGuiModule::CreateWindowContext(const TSharedRef<SWi
 {
 	const TSharedRef<FImGuiContext> Context = FImGuiContext::Create();
 	ImGui::FScopedContext ScopedContext(Context);
-
-	FImGuiViewportData* ViewportData = FImGuiViewportData::GetOrCreate(ImGui::GetMainViewport());
-	if (ViewportData)
+	
+	if (FImGuiViewportData* const ViewportData = FImGuiViewportData::GetOrCreate(ImGui::GetMainViewport()))
 	{
 		const TSharedRef<SImGuiOverlay> Overlay = SNew(SImGuiOverlay).Context(Context);
 		
@@ -177,9 +177,8 @@ TSharedPtr<FImGuiContext> FImGuiModule::CreateViewportContext(UGameViewportClien
 
 	const TSharedRef<FImGuiContext> Context = FImGuiContext::Create();
 	ImGui::FScopedContext ScopedContext(Context);
-
-	FImGuiViewportData* ViewportData = FImGuiViewportData::GetOrCreate(ImGui::GetMainViewport());
-	if (ViewportData)
+	
+	if (FImGuiViewportData* const ViewportData = FImGuiViewportData::GetOrCreate(ImGui::GetMainViewport()))
 	{
 		const TSharedRef<SImGuiOverlay> Overlay = SNew(SImGuiOverlay).Context(Context);
 		

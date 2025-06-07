@@ -29,22 +29,18 @@
 
 UGameInstance* FTBDebugLibrary::GetGameInstance()
 {
-	if (GEngine && IsValid(GEngine->GameViewport))
+	if (UWorld* const CurrentWorld = GetValid(GetWorld()))
 	{
-		return GEngine->GameViewport->GetGameInstance();
+		return CurrentWorld->GetGameInstance();
 	}
-
+	
 	return nullptr;
 }
 
 UWorld* FTBDebugLibrary::GetWorld()
 {
-	if (GEngine)
-	{
-		return GEngine->GetCurrentPlayWorld();
-	}
-
-	return nullptr;
+	check(IsValid(GEngine));
+	return GEngine->GetCurrentPlayWorld();
 }
 
 float FTBDebugLibrary::GetWorldTimeSeconds()
@@ -102,64 +98,45 @@ APawn* FTBDebugLibrary::GetLocalPawn()
 	return PlayerController->GetPawn();
 }
 
-ATBDebugServerLiaison* FTBDebugLibrary::GetLocalDebugLiaison()
+ATBDebugServerManager* FTBDebugLibrary::GetServerManager()
 {
-	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
-	if (!IsValid(DebugSubsystem))
-	{
-		return nullptr;
-	}
-	
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutableChecked();
+	return DebugSubsystem->GetServerManager();
+}
+
+ATBDebugServerLiaison* FTBDebugLibrary::GetLocalServerLiaison()
+{
 	APlayerController* const PlayerController = GetLocalPlayerController();
 	if (!IsValid(PlayerController))
 	{
 		return nullptr;
 	}
 
-	return DebugSubsystem->GetDebugServerLiaison(PlayerController);
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutableChecked();
+	return DebugSubsystem->GetServerLiaison(PlayerController);
 }
 
 UTBDebugThemeManager* FTBDebugLibrary::GetThemeManager()
 {
-	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
-	if (!IsValid(DebugSubsystem))
-	{
-		return nullptr;
-	}
-
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutableChecked();
 	return DebugSubsystem->GetThemeManager();
 }
 
 UTBDebugWindowManager* FTBDebugLibrary::GetWindowManager()
 {
-	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
-	if (!IsValid(DebugSubsystem))
-	{
-		return nullptr;
-	}
-
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutableChecked();
 	return DebugSubsystem->GetWindowManager();
 }
 
 UTBDebugLayoutManager* FTBDebugLibrary::GetLayoutManager()
 {
-	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
-	if (!IsValid(DebugSubsystem))
-	{
-		return nullptr;
-	}
-
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutableChecked();
 	return DebugSubsystem->GetLayoutManager();
 }
 
 UTBDebugMenuBar* FTBDebugLibrary::GetMenuBar()
 {
-	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
-	if (!IsValid(DebugSubsystem))
-	{
-		return nullptr;
-	}
-
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutableChecked();
 	return DebugSubsystem->GetMenuBar();
 }
 
@@ -179,45 +156,59 @@ TSharedPtr<SWidget> FTBDebugLibrary::GetMainViewportWidget()
 
 void FTBDebugLibrary::TryFocusImGuiViewport()
 {
-	if (!FSlateApplication::IsInitialized())
+	if (FSlateApplication::IsInitialized())
 	{
-		return;
-	}
-
-	TSharedPtr<SWidget> ImGuiMainViewportWidget = GetMainViewportWidget();
-	if (ImGuiMainViewportWidget.IsValid())
-	{
-		FSlateApplication& SlateApp = FSlateApplication::Get();
-		SlateApp.SetUserFocus(0, ImGuiMainViewportWidget.ToSharedRef());
+		TSharedPtr<SWidget> ImGuiMainViewportWidget = GetMainViewportWidget();
+		if (ImGuiMainViewportWidget.IsValid())
+		{
+			FSlateApplication& SlateApp = FSlateApplication::Get();
+			SlateApp.SetUserFocus(0, ImGuiMainViewportWidget.ToSharedRef());
+		}
 	}
 }
 
 void FTBDebugLibrary::TryFocusGameViewport()
 {
-	if (!FSlateApplication::IsInitialized())
+	if (FSlateApplication::IsInitialized())
 	{
-		return;
+		FSlateApplication& SlateApp = FSlateApplication::Get();
+		SlateApp.SetUserFocusToGameViewport(0);
 	}
-
-	FSlateApplication& SlateApp = FSlateApplication::Get();
-	SlateApp.SetUserFocusToGameViewport(0);
 }
 
 bool FTBDebugLibrary::IsStandalone()
 {
-	APlayerController* const PlayerController = GetLocalPlayerController();
-	if (!IsValid(PlayerController))
+	if (UWorld* const World = GetValid(GetWorld()))
 	{
-		return true;
+		return World->GetNetMode() == NM_Standalone;
 	}
 
-	return PlayerController->GetNetMode() == NM_Standalone;
+	return false;
+}
+
+bool FTBDebugLibrary::IsClient()
+{
+	if (UWorld* const World = GetValid(GetWorld()))
+	{
+		return World->GetNetMode() == NM_Client;
+	}
+
+	return false;
+}
+
+bool FTBDebugLibrary::IsServer()
+{
+	if (UWorld* const World = GetValid(GetWorld()))
+	{
+		return World->GetNetMode() == NM_DedicatedServer || World->GetNetMode() == NM_ListenServer;
+	}
+
+	return false;
 }
 
 void FTBDebugLibrary::FlushPlayerInput()
 {
-	UPlayerInput* const PlayerInput = GetPlayerInput();
-	if (IsValid(PlayerInput))
+	if (UPlayerInput* const PlayerInput = GetValid(GetPlayerInput()))
 	{
 		PlayerInput->FlushPressedKeys();
 	}
@@ -409,6 +400,60 @@ FGameplayTagContainer FTBDebugLibrary::GetAllGameplayChildTags(const FGameplayTa
 	}
 
 	return ChildTags;
+}
+
+int32 FTBDebugLibrary::GetClassInheritanceDistance(const UClass* Child, const UClass* Parent)
+{
+	if (!IsValid(Child) || !IsValid(Parent))
+	{
+		return -1;
+	}
+	
+	if (!Child->IsChildOf(Parent))
+	{
+		return -1;
+	}
+	
+	int32 Distance = 0;
+	while (IsValid(Child))
+	{
+		if (Child == Parent)
+		{
+			return Distance;
+		}
+		
+		Child = Child->GetSuperClass();
+		++Distance;
+	}
+	
+	return -1;
+}
+
+int32 FTBDebugLibrary::GetStructInheritanceDistance(const UScriptStruct* Child, const UScriptStruct* Parent)
+{
+	if (!IsValid(Child) || !IsValid(Parent))
+	{
+		return -1;
+	}
+	
+	if (!Child->IsChildOf(Parent))
+	{
+		return -1;
+	}
+	
+	int32 Distance = 0;
+	while (IsValid(Child))
+	{
+		if (Child == Parent)
+		{
+			return Distance;
+		}
+		
+		Child = static_cast<const UScriptStruct*>(Child->GetSuperStruct());
+		++Distance;
+	}
+	
+	return -1;
 }
 
 TArray<FString> FTBDebugLibrary::GetAllGameplayTagStrings()
@@ -624,11 +669,17 @@ void FTBDebugLibrary::OpenObjectWindow(UObject* InObject, bool bReadOnly)
 		OpenActorWindow(Cast<AActor>(InObject), bReadOnly);
 		return;
 	}
+
+	const TSubclassOf<UTBDebugWindow_Base> DebugWindowClass = FindObjectWindowClass(InObject);
+	if (!IsValid(DebugWindowClass))
+	{
+		return;
+	}
 	
 	UTBDebugWindowManager* const WindowManager = GetWindowManager();
 	if (ensureAlwaysMsgf(IsValid(WindowManager), TEXT("Invalid window manager?! Cannot open object window!")))
 	{
-		WindowManager->RequestCreateWindow(UTBDebugWindow_Object::StaticClass(), {},
+		WindowManager->RequestCreateWindow(DebugWindowClass, {},
 		FTBDebugWindowRequestEvent::CreateLambda([InObject, bReadOnly](UTBDebugWindow_Base* NewWindow)
 		{
 			UTBDebugWindow_Object* const ObjectWindow = Cast<UTBDebugWindow_Object>(NewWindow);
@@ -638,6 +689,55 @@ void FTBDebugLibrary::OpenObjectWindow(UObject* InObject, bool bReadOnly)
 			}
 		}));
 	}
+}
+
+TSubclassOf<UTBDebugWindow_Base> FTBDebugLibrary::FindObjectWindowClass(UObject* InObject)
+{
+	UTBDebugWindowManager* const WindowManager = GetWindowManager();
+	if (!IsValid(WindowManager) || !IsValid(InObject))
+	{
+		return nullptr;
+	}
+
+	const TArray<TSubclassOf<UTBDebugWindow_Base>>& PotentialWindows = WindowManager->GetRegisteredDebugWindowsOfType(UTBDebugWindow_Object::StaticClass(), false);
+	if (PotentialWindows.IsEmpty())
+	{
+		return UTBDebugWindow_Object::StaticClass();
+	}
+
+	TSubclassOf<UTBDebugWindow_Base> FoundClass = UTBDebugWindow_Object::StaticClass();
+	int32 BestDistance = TNumericLimits<uint32>::Max();
+	
+	for (UClass* const WindowClass : PotentialWindows)
+	{
+		if (!IsValid(WindowClass))
+		{
+			continue;
+		}
+		
+		const UTBDebugWindow_Object* const DebugWindowCDO = WindowClass->GetDefaultObject<UTBDebugWindow_Object>();
+		if (!IsValid(DebugWindowCDO))
+		{
+			continue;
+		}
+
+		const int32 InheritanceDistance = GetClassInheritanceDistance(InObject->GetClass(), DebugWindowCDO->GetObjectClassType());
+		switch (InheritanceDistance)
+		{
+			case -1:	continue;
+			case 0:		return WindowClass;	// Return first match immediately.
+			default:
+			{
+				if (InheritanceDistance < BestDistance)
+				{
+					BestDistance = InheritanceDistance;
+					FoundClass = WindowClass;
+				}
+			}
+		}
+	}
+
+	return FoundClass;
 }
 
 void FTBDebugLibrary::OpenStructWindow(const UScriptStruct* InScriptStruct, void* InStructMemory, bool bReadOnly)
@@ -660,6 +760,55 @@ void FTBDebugLibrary::OpenStructWindow(const UScriptStruct* InScriptStruct, void
 			}
 		}));
 	}
+}
+
+TSubclassOf<UTBDebugWindow_Base> FTBDebugLibrary::FindStructWindowClass(const UScriptStruct* InScriptStruct)
+{
+	UTBDebugWindowManager* const WindowManager = GetWindowManager();
+	if (!IsValid(WindowManager) || !IsValid(InScriptStruct))
+	{
+		return nullptr;
+	}
+
+	const TArray<TSubclassOf<UTBDebugWindow_Base>>& PotentialWindows = WindowManager->GetRegisteredDebugWindowsOfType(UTBDebugWindow_Struct::StaticClass(), false);
+	if (PotentialWindows.IsEmpty())
+	{
+		return UTBDebugWindow_Struct::StaticClass();
+	}
+
+	TSubclassOf<UTBDebugWindow_Base> FoundClass = UTBDebugWindow_Struct::StaticClass();
+	int32 BestDistance = TNumericLimits<uint32>::Max();
+	
+	for (UClass* const WindowClass : PotentialWindows)
+	{
+		if (!IsValid(WindowClass))
+		{
+			continue;
+		}
+		
+		const UTBDebugWindow_Struct* const DebugWindowCDO = WindowClass->GetDefaultObject<UTBDebugWindow_Struct>();
+		if (!IsValid(DebugWindowCDO))
+		{
+			continue;
+		}
+
+		const int32 InheritanceDistance = GetStructInheritanceDistance(InScriptStruct, DebugWindowCDO->GetStructType());
+		switch (InheritanceDistance)
+		{
+		case -1:	continue;
+		case 0:		return WindowClass;	// Return first match immediately.
+		default:
+			{
+				if (InheritanceDistance < BestDistance)
+				{
+					BestDistance = InheritanceDistance;
+					FoundClass = WindowClass;
+				}
+			}
+		}
+	}
+
+	return FoundClass;
 }
 
 void FTBDebugLibrary::OpenFunctionWindow(UObject* InOwner, UFunction* InFunction)

@@ -16,7 +16,10 @@ class TBDEBUG_API UTBDebugUserSettings : public UObject
 public:
 	
 	/// @brief Load config data and apply user-settings.
-	void Initialise();
+	void Initialize();
+
+	/// @brief Ran after all other management classes have been initialized.
+	void PostInitialize() {}
 
 	/// @brief Draw ImGui content for the user settings.
 	void Draw();

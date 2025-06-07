@@ -27,7 +27,10 @@ public:
 	UTBDebugThemeManager();
 
 	/// @brief Load config data and apply last theme from user-settings.
-	void Initialise();
+	void Initialize();
+	
+	/// @brief Ran after all other management classes have been initialized.
+	void PostInitialize() {}
 	
 	/// @brief Apply a given theme.
 	/// @param InThemeName Name of the theme to apply.

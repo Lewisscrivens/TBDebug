@@ -23,9 +23,15 @@ public:
 	/// @brief Sets the struct rendered within this window.
 	/// @param InScriptsStruct Struct type being viewed.
 	/// @param InStructMemory Struct memory being viewed.
-	/// @param bReadOnly Should the structs properties be read only?
+	/// @param bReadOnly Should the struct's properties be read-only?
 	void SetStruct(const UScriptStruct* InScriptsStruct, void* InStructMemory, bool bReadOnly = false);
 
+	/// @brief Return the struct type of this struct window.
+	/// @note This MUST be implemented if you wish to implement a child struct window
+	/// class, otherwise it will always open the base struct window.
+	/// @note Nullptr will just result in the default struct window being opened.
+	virtual UScriptStruct* GetStructType() const;
+	
 	/// @brief Removes the struct being viewed.
 	void Clear();
 

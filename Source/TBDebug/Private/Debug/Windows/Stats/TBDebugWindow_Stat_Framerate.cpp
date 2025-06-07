@@ -5,6 +5,7 @@
 #include <implot.h>
 
 #include "Debug/TBDebugServerLiaison.h"
+#include "Debug/TBDebugServerManager.h"
 #include "Debug/Components/TBDebugComponent_Graph.h"
 #include "Debug/Library/TBDebugLibrary.h"
 
@@ -58,10 +59,10 @@ void UTBDebugWindow_Stat_Framerate::TickWindow()
 
 		if (FTBDebugPlot_Timeline* const ServerFPSPlot = FPSGraph->GetPlot<FTBDebugPlot_Timeline>("Server FPS"))
 		{
-			const ATBDebugServerLiaison* const DebugServerLiaison = FTBDebugLibrary::GetLocalDebugLiaison();
-			if (IsValid(DebugServerLiaison))
+			const ATBDebugServerManager* const ServerManager = FTBDebugLibrary::GetServerManager();
+			if (IsValid(ServerManager))
 			{
-				ServerFPSPlot->AddValue(DebugServerLiaison->GetServerFrameRate());
+				ServerFPSPlot->AddValue(ServerManager->GetServerFrameRate());
 			}
 		}
 	}

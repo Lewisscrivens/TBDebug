@@ -5,7 +5,7 @@
 #include "Debug/TBDebugWindowManager.h"
 #include "Debug/Components/TBDebugComponent_Base.h"
 
-void UTBDebugWindow_Base::Initialise(int32 InInstanceID, const TOptional<FTBDebugWindowSettings> InWindowParams)
+void UTBDebugWindow_Base::WindowInitialize(int32 InInstanceID, const TOptional<FTBDebugWindowSettings> InWindowParams)
 {
 	WindowID = InInstanceID;
 	

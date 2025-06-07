@@ -210,9 +210,12 @@ void UTBDebugWindow_Rendering::DrawScalabilityTab()
 void UTBDebugWindow_Rendering::DrawViewModeTab()
 {
 	IMGUI_ID_SCOPE("##DrawViewModeTab");
+
+	// For the time being, nanite visualization debuggers are not packaged into non-editor buildings in the source code.
+	// So I'm not supporting it here since PIE already has tools for showing it.
 	
 	check(IsValid(GEngine));
-	if (!ensureMsgf(IsValid(GEngine->GameViewport), TEXT("Trying to set view-mode on non-existant viewport?!")))
+	if (!ensureMsgf(IsValid(GEngine->GameViewport), TEXT("Trying to set view-mode on non-existent viewport?!")))
 	{
 		ImGui::Text("No viewport exists?!");
 		return;
@@ -254,7 +257,7 @@ void UTBDebugWindow_Rendering::DrawViewModeTab()
 	};
 
 	ImGui::Spacing();
-	ImGui::Text("General View-modes:");
+	ImGui::Text("General");
 	ImGui::Separator();
 	ImGui::Spacing();
 	
@@ -266,6 +269,7 @@ void UTBDebugWindow_Rendering::DrawViewModeTab()
 		DrawViewModeRow(VMI_Lit);
 		DrawViewModeRow(VMI_Unlit);
 		DrawViewModeRow(VMI_Wireframe);
+		DrawViewModeRow(VMI_Lit_Wireframe);
 		DrawViewModeRow(VMI_BrushWireframe);
 		DrawViewModeRow(VMI_Lit_DetailLighting);
 		DrawViewModeRow(VMI_LightingOnly);
@@ -277,7 +281,7 @@ void UTBDebugWindow_Rendering::DrawViewModeTab()
 	}
 
 	ImGui::Spacing();
-	ImGui::Text("Optimization View-modes:");
+	ImGui::Text("Optimization");
 	ImGui::Separator();
 	ImGui::Spacing();
 
@@ -296,13 +300,13 @@ void UTBDebugWindow_Rendering::DrawViewModeTab()
 		DrawViewModeRow(VMI_MeshUVDensityAccuracy);
 		DrawViewModeRow(VMI_MaterialTextureScaleAccuracy);
 		DrawViewModeRow(VMI_RequiredTextureResolution);
-		DrawViewModeRow(VMI_VirtualTexturePendingMips);
+		DrawViewModeRow(VMI_VisualizeVirtualTexture);
 		
 		ImGui::EndTable();
 	}
 
 	ImGui::Spacing();
-	ImGui::Text("Level of Detail Coloration:");
+	ImGui::Text("Level of Detail Coloration");
 	ImGui::Separator();
 	ImGui::Spacing();
 
@@ -351,7 +355,7 @@ void UTBDebugWindow_Rendering::DrawViewModeTab()
 	if (!BufferVisualizationModes.IsEmpty())
 	{
 		ImGui::Spacing();
-		ImGui::Text("Buffer Visualization:");
+		ImGui::Text("Buffer Visualization");
 		ImGui::Separator();
 		ImGui::Spacing();
 
@@ -374,8 +378,6 @@ void UTBDebugWindow_Rendering::DrawViewModeTab()
 			ImGui::EndTable();
 		}
 	}
-
-	// TODO: Add nanite and lumen visualization support here?
 }
 
 void UTBDebugWindow_Rendering::PopulateVisualizationBuffers()
@@ -454,7 +456,7 @@ bool UTBDebugWindow_Rendering::SetViewMode(const EViewModeIndex InViewMode)
 
 bool UTBDebugWindow_Rendering::SetBufferVisualizationMode(const FString& InBufferModeName)
 {
-	APlayerController* PlayerController = FTBDebugLibrary::GetLocalPlayerController();
+	APlayerController* const PlayerController = FTBDebugLibrary::GetLocalPlayerController();
 	if (IsValid(PlayerController))
 	{
 		const FString BufferCommand = "r.BufferVisualizationTarget " + InBufferModeName;

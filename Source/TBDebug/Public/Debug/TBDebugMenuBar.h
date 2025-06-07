@@ -21,7 +21,10 @@ class TBDEBUG_API UTBDebugMenuBar : public UObject
 public:
 
 	/// @brief Register initial debug windows derived from UTBDebugWindow.
-	void Initialise();
+	void Initialize();
+
+	/// @brief Ran after all other management classes have been initialized.
+	void PostInitialize();
 
 	/// @brief Called from the debug subsystem to draw the menu bar while active and not hidden.
 	void Draw();

@@ -208,9 +208,8 @@ void UTBDebugWindow_AssetRegistry::DrawWindowContents()
 			ImGui::TableNextRowFirstColumn();
 		}
 
-		// Try draw memory size of the asset.
-		UObject* const AssetObject = AssetData.GetAsset();
-		if (IsValid(AssetObject))
+		// Try to draw memory size of the asset.
+		if (UObject* const AssetObject = GetValid(AssetData.GetAsset()))
 		{
 			ImGui::Text("Resource Size");
 			ImGui::TableNextColumn();
@@ -224,11 +223,11 @@ void UTBDebugWindow_AssetRegistry::DrawWindowContents()
 	}
 }
 
-void UTBDebugWindow_AssetRegistry::SetAssetDataSelection(const FAssetData& SelectedAssetData)
+void UTBDebugWindow_AssetRegistry::SetAssetDataSelection(const FAssetData& InSelectedAssetData)
 {
-	FTBAssetData* FoundAssetData = AssetList.FindByPredicate([SelectedAssetData](const FTBAssetData& AssetData)
+	FTBAssetData* FoundAssetData = AssetList.FindByPredicate([InSelectedAssetData](const FTBAssetData& AssetData)
 	{
-		return SelectedAssetData == AssetData.AssetData;
+		return InSelectedAssetData == AssetData.AssetData;
 	});
 
 	if (FoundAssetData)

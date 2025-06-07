@@ -40,7 +40,7 @@ public:
 	/// End UTBDebugWindow Override
 
 	/// @brief Sets the selected asset data.
-	void SetAssetDataSelection(const FAssetData& SelectedAssetData);
+	void SetAssetDataSelection(const FAssetData& InSelectedAssetData);
 
 private:
 

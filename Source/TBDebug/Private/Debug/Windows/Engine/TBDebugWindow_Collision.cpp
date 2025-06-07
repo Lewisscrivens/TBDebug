@@ -97,6 +97,20 @@ void UTBDebugWindow_Collision::DrawMenuBar()
 				}
 
 				ImGui::TableNextRowFirstColumn();
+
+				if (QueryType != ETBDebugCollisionQueryType::Trace)
+				{
+					ImGui::TextAligned("Query Shape:");
+					ImGui::TableNextColumn();
+
+					{
+						IMGUI_ID_SCOPE("##QueryShape");
+						ImGui::SetNextItemSpan();
+						FTBDebugWidgetLibrary::DrawEnumComboBox(QueryShape);
+					}
+
+					ImGui::TableNextRowFirstColumn();
+				}
 				
 				ImGui::TextAligned("Query Distance:");
 				ImGui::TableNextColumn();
@@ -367,6 +381,40 @@ void UTBDebugWindow_Collision::DrawResultTab()
 	}
 }
 
+FCollisionShape UTBDebugWindow_Collision::GetQueryOverlapShape() const
+{
+	switch (QueryShape)
+	{
+		case ETBDebugCollisionQueryShape::Box:
+		{
+			return FCollisionShape::MakeBox(FVector(QueryDistance / 2.0f));
+		}
+		case ETBDebugCollisionQueryShape::Sphere:
+		{
+			return FCollisionShape::MakeSphere(QueryDistance);
+		}
+	}
+
+	return FCollisionShape();
+}
+
+FCollisionShape UTBDebugWindow_Collision::GetQuerySweepShape() const
+{
+	switch (QueryShape)
+	{
+		case ETBDebugCollisionQueryShape::Box:
+		{
+			return FCollisionShape::MakeBox(FVector(QueryRadius / 2.0f));
+		}
+		case ETBDebugCollisionQueryShape::Sphere:
+		{
+			return FCollisionShape::MakeSphere(QueryRadius);
+		}
+	}
+
+	return FCollisionShape();
+}
+
 void UTBDebugWindow_Collision::UpdateQueryTypes()
 {
 	QueryTypesBitMask = 0;
@@ -449,13 +497,14 @@ void UTBDebugWindow_Collision::UpdateQueryResult()
 	{
 		case ETBDebugCollisionQueryType::Overlap:
 		{
+			const FCollisionShape OverlapShape = GetQueryOverlapShape();	
 			bHit = CurrentWorld->SweepMultiByObjectType(HitResults, StartLocation, StartLocation + FVector(0.1f, 0.1f, 0.1f), FQuat::Identity,
-				CollisionObjectQueryParams, FCollisionShape::MakeSphere(QueryDistance), QueryParams);
+				CollisionObjectQueryParams, OverlapShape, QueryParams);
 
 			if (bDrawQuery)
 			{
-				FTBDebugDrawLibrary::DrawWireSphere(CurrentWorld, StartLocation, FQuat::Identity, QueryDistance, 24.0f,
-					{ .Color = bHit ? FColor::Green : FColor::Red });
+				FTBDebugDrawLibrary::DrawCollisionShape(CurrentWorld, StartLocation, FQuat::Identity, OverlapShape,
+					{ .Color = bHit ? FColor::Green : FColor::Red, .Thickness = DrawThickness });
 			}
 		}
 		break;
@@ -467,20 +516,28 @@ void UTBDebugWindow_Collision::UpdateQueryResult()
 
 			if (bDrawQuery)
 			{
-				FTBDebugDrawLibrary::DrawLineTrace(CurrentWorld, LineTraceHitResult, { .bDrawTrace = false });
+				FTBDebugDrawTraceParams TraceParams;
+				TraceParams.bDrawTrace = false;
+				TraceParams.Thickness = DrawThickness;
+				
+				FTBDebugDrawLibrary::DrawLineTrace(CurrentWorld, LineTraceHitResult, TraceParams);
 			}
 		}
 		break;
 		case ETBDebugCollisionQueryType::Sweep:
 		{
-			FCollisionShape SweepShape = FCollisionShape::MakeSphere(QueryRadius);
+			const FCollisionShape SweepShape = GetQuerySweepShape();
 			FHitResult SweepHitResult = FHitResult(1.0f);
 			bHit = CurrentWorld->SweepSingleByObjectType(SweepHitResult, StartLocation, EndLocation, FQuat::Identity,
 				CollisionObjectQueryParams, SweepShape, QueryParams);
 				
 			if (bDrawQuery)
 			{
-				FTBDebugDrawLibrary::DrawSweepTrace(CurrentWorld, SweepHitResult, SweepShape, FQuat::Identity, { .bDrawTrace = false });
+				FTBDebugDrawTraceParams TraceParams;
+				TraceParams.bDrawTrace = false;
+				TraceParams.Thickness = DrawThickness;
+				
+				FTBDebugDrawLibrary::DrawSweepTrace(CurrentWorld, SweepHitResult, SweepShape, FQuat::Identity, TraceParams);
 			}
 		}
 		break;
@@ -513,8 +570,7 @@ void UTBDebugWindow_Collision::UpdateQueryResult()
 
 		if (bDrawActorNames)
 		{
-			const AActor* const HitActor = HitResult.GetActor();
-			if (IsValid(HitActor))
+			if (const AActor* const HitActor = GetValid(HitResult.GetActor()))
 			{
 				FTBDebugDrawLibrary::DrawText(CurrentWorld, HitActor->GetActorLocation(), GetNameSafe(HitActor), DebugColor);
 			}

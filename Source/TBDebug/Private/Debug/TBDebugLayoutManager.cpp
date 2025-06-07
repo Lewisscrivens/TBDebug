@@ -10,7 +10,7 @@
 #include "Debug/Types/TBDebugMenuTypes.h"
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
-void UTBDebugLayoutManager::Initialise()
+void UTBDebugLayoutManager::Initialize()
 {
 	LoadValidateConfig();
 

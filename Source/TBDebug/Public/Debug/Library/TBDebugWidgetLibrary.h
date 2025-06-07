@@ -227,19 +227,19 @@ public:
 	/// @npte InClassType does nothing in the case the draw function is marked as read only.
 	/// @param OutClass Value of the class to draw.
 	/// @param InClassType The class type to populate the combo box with if bReadOnly is false.
-	/// @param bReadOnly If read only, the class is drawn as text. Otherwise, it is drawn as a class dropdown widget.
+	/// @param bReadOnly If read-only, the class is drawn as text. Otherwise, it is drawn as a class dropdown widget.
 	/// @returns True if the class value was modified, false otherwise.
 	static bool DrawClass(UClass*& OutClass, const TSubclassOf<UObject>& InClassType = nullptr, bool bReadOnly = false);
 	
 	/// @brief Draw ImGui FScriptDelegate as a tree node containing the object and function binding.
 	/// @param InDelegate Delegate to draw.
-	/// @param bReadOnly If read only the bound function cannot be removed or opened in a function window.
+	/// @param bReadOnly If read-only the bound function cannot be removed or opened in a function window.
 	/// @returns True if the delegate was modified (removed binding), false otherwise.
 	static bool DrawDelegate(FScriptDelegate* InDelegate, bool bReadOnly = false);
 	
 	/// @brief Draw ImGui FMulticastScriptDelegate as a tree node containing its bindings in tabular format.
 	/// @param InDelegate Multicast delegate to draw.
-	/// @param bReadOnly If read only the bound functions cannot be removed or opened in a function window.
+	/// @param bReadOnly If read-only the bound functions cannot be removed or opened in a function window.
 	/// @returns True if the delegate was modified (removed bindings), false otherwise.
 	static bool DrawMulticastDelegate(FMulticastScriptDelegate* InDelegate, bool bReadOnly = false);
 	
@@ -287,19 +287,19 @@ public:
 	static void DrawActorHierarchyPanel(AActor* InActor, UActorComponent*& OutComponent);
 
 	/// @brief Draws ImGui actor details panel. Same as DrawClassDetailsPanel but draws outline on actor.
-	/// @param InActor Actor to draw details panel for.
+	/// @param InActor Actor to draw details-panel for.
 	/// @param InSearchFilter Search filter used to filter properties and functions.
 	/// @param bReadOnly Passed through to any draw functions for drawing details which indicates if modifications can be made.
 	static void DrawActorDetailsPanel(AActor* InActor, FTBDebugWidget_SearchBar& InSearchFilter, bool bReadOnly = false);
 
 	/// @brief Draws ImGui component details panel. Same as DrawClassDetailsPanel but draws outline on component if primitive.
-	/// @param InComponent Component to draw details panel for.
+	/// @param InComponent Component to draw details-panel for.
 	/// @param InSearchFilter Search filter used to filter properties and functions.
 	/// @param bReadOnly Passed through to any draw functions for drawing details which indicates if modifications can be made.
 	static void DrawComponentDetailsPanel(UActorComponent* InComponent, FTBDebugWidget_SearchBar& InSearchFilter, bool bReadOnly = false);
 
 	/// @brief Draws ImGui class details panel.
-	/// @param InClass Class to draw details panel containing a tab for properties, functions and a transform if available.
+	/// @param InClass Class to draw details-panel containing a tab for properties, functions and a transform if available.
 	/// @param InObject Object instance details are being drawn for.
 	/// @param InSearchFilter Search filter used to filter properties and functions.
 	/// @param bReadOnly Passed through to any draw functions for drawing details which indicates if modifications can be made.
@@ -309,202 +309,202 @@ public:
 	/// @param InClass Class to draw properties for.
 	/// @param InObject Object instance properties are being drawn for.
 	/// @param InSearchFilter Search filter used to filter drawn properties by property names.
-	/// @param bReadOnly Passed through to the property functions which indicates if they can be modified.
+	/// @param bReadOnly Passed through to the property draw functions which indicate if they can be modified.
 	static void DrawClassProperties(UClass* InClass, UObject* InObject, FTBDebugWidget_SearchBar& InSearchFilter, bool bReadOnly = false);
 
 	/// @brief Draws ImGui class functions.
 	/// @param InClass Class to draw functions for.
 	/// @param InObject Object instance functions are being drawn for.
 	/// @param InSearchFilter Search filter used to filter drawn functions.
-	/// @param bReadOnly When true, functions are drawn as text. If false, they are drawn in tabular view with button to open function window.
+	/// @param bReadOnly When true, functions are drawn as text. If false, they are drawn in a tabular view with button to open function window.
 	static void DrawClassFunctions(UClass* InClass, UObject* InObject, FTBDebugWidget_SearchBar& InSearchFilter, bool bReadOnly = false);
 
 	/// @brief Draws ImGui FProperty value, will filter down into the correct draw function.
 	/// @param InProperty Generic property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawProperty(const FProperty* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FBoolProperty within a container.
 	/// @param InProperty Bool property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawBoolProperty(const FBoolProperty* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FIntProperty within a container.
 	/// @param InProperty Signed 32-bit integer property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawIntProperty(const FIntProperty* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FFloatProperty within a container.
 	/// @param InProperty Float property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawFloatProperty(const FFloatProperty* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FDoubleProperty within a container.
 	/// @param InProperty Double property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawDoubleProperty(const FDoubleProperty* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FInt8Property within a container.
 	/// @param InProperty Signed 8-bit integer property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawInt8Property(const FInt8Property* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FInt16Property within a container.
 	/// @param InProperty Signed 16-bit integer property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawInt16Property(const FInt16Property* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FInt64Property within a container.
 	/// @param InProperty Signed 64-bit integer property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawInt64Property(const FInt64Property* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FUInt16Property within a container.
 	/// @param InProperty unsigned 16-bit integer property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawUInt16Property(const FUInt16Property* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FUInt32Property within a container.
 	/// @param InProperty unsigned 32-bit integer property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawUInt32Property(const FUInt32Property* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FUInt64Property within a container.
 	/// @param InProperty unsigned 64-bit integer property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawUInt64Property(const FUInt64Property* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FByteProperty within a container.
 	/// @param InProperty Byte property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawByteProperty(const FByteProperty* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FStrProperty within a container.
 	/// @param InProperty String property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawStrProperty(const FStrProperty* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FNameProperty within a container.
 	/// @param InProperty Name property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawNameProperty(const FNameProperty* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FTextProperty within a container.
 	/// @param InProperty Text property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawTextProperty(const FTextProperty* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FEnumProperty within a container.
 	/// @param InProperty Enum property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawEnumProperty(const FEnumProperty* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FObjectProperty within a container.
 	/// @param InProperty Object property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawObjectProperty(const FObjectProperty* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FWeakObjectProperty within a container.
 	/// @param InProperty Weak object property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawWeakObjectProperty(const FWeakObjectProperty* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FSoftObjectProperty within a container.
 	/// @param InProperty Soft object property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawSoftObjectProperty(const FSoftObjectProperty* InProperty, void* InContainer, bool bReadOnly = false);
 
 	/// @brief Draws ImGui FClassProperty within a container.
 	/// @param InProperty Class property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawClassProperty(const FClassProperty* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FSoftClassProperty within a container.
 	/// @param InProperty Soft class property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawSoftClassProperty(const FSoftClassProperty* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FArrayProperty within a container.
 	/// @param InProperty Array property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawArrayProperty(const FArrayProperty* InProperty, void* InContainer, bool bReadOnly = false);
 
 	/// @brief Draws ImGui FMapProperty within a container.
 	/// @param InProperty Map property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawMapProperty(const FMapProperty* InProperty, void* InContainer, bool bReadOnly = false);
 
 	/// @brief Draws ImGui FSetProperty within a container.
 	/// @param InProperty Set property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawSetProperty(const FSetProperty* InProperty, void* InContainer, bool bReadOnly = false);
 
 	/// @brief Draws ImGui FDelegateProperty within a container.
 	/// @param InProperty Delegate property to draw.
 	/// @param InContainer Container memory holding the properties value data.//
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawDelegateProperty(const FDelegateProperty* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FMulticastDelegateProperty within a container.
 	/// @param InProperty Multicast delegate property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawMulticastDelegateProperty(const FMulticastDelegateProperty* InProperty, void* InContainer, bool bReadOnly = false);
 	
 	/// @brief Draws ImGui FStructProperty within a container.
 	/// @param InProperty Struct property to draw.
 	/// @param InContainer Container memory holding the properties value data.
-	/// @param bReadOnly If readonly the property cannot be modified.
+	/// @param bReadOnly If read-only, the property cannot be modified.
 	/// @returns True if modified, false otherwise.
 	static bool DrawStructProperty(const FStructProperty* InProperty, void* InContainer, bool bReadOnly = false);
 	
@@ -634,7 +634,7 @@ template <typename EnumType, typename>
 bool FTBDebugWidgetLibrary::DrawEnumComboBox(EnumType& OutEnumValue, bool bDrawMaxValue)
 {
 	const UEnum* const Enum = StaticEnum<EnumType>();
-	ensure(IsValid(Enum));
+	check(IsValid(Enum));
 	
 	int64 EnumIndex = static_cast<int64>(OutEnumValue);
 	const bool bSelectionChanged = DrawEnumComboBox(EnumIndex, Enum, bDrawMaxValue);
@@ -653,7 +653,7 @@ template <typename EnumType, typename>
 void FTBDebugWidgetLibrary::DrawEnumText(const EnumType& InEnumValue)
 {
 	const UEnum* const Enum = StaticEnum<EnumType>();
-	ensure(IsValid(Enum));
+	check(IsValid(Enum));
 	
 	int64 EnumIndex = static_cast<int64>(InEnumValue);
 	DrawEnumText(EnumIndex, Enum);

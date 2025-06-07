@@ -52,7 +52,7 @@ void UTBDebugWindow_Camera::OnWindowCreated()
 	SceneCaptureComponent = NewObject<USceneCaptureComponent2D>(PlayerController, USceneCaptureComponent2D::StaticClass());
 	if (IsValid(SceneCaptureComponent))
 	{
-		SceneCaptureComponent->CaptureSource = SCS_SceneColorSceneDepth;
+		SceneCaptureComponent->CaptureSource = SCS_FinalColorHDR;
 		SceneCaptureComponent->TextureTarget = RenderTarget;
 		SceneCaptureComponent->RegisterComponent();
 		ResetCameraTransform();

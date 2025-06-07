@@ -9,7 +9,7 @@
 #include "Debug/TBDebugMenuBar.h"
 #include "Debug/TBDebugSubsystems.h"
 
-void UTBDebugUserSettings::Initialise()
+void UTBDebugUserSettings::Initialize()
 {
 	UTBDebugSubsystem* const DebugSubsystem = Cast<UTBDebugSubsystem>(GetOuter());
 	if (!ensureMsgf(IsValid(DebugSubsystem), TEXT("No owning subsystem?!")))

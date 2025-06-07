@@ -12,41 +12,23 @@
 #include "Debug/TBDebugLayoutManager.h"
 #include "Debug/TBDebugWindowManager.h"
 #include "Debug/TBDebugServerLiaison.h"
+#include "Debug/TBDebugServerManager.h"
 #include "Debug/TBDebugUserSettings.h"
 #include "Debug/Types/TBDebugInputTypes.h"
 #include "Debug/Library/TBDebugLibrary.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogDebugSubsystem, Log, All);
 
-#pragma region Commands
-
-static FAutoConsoleCommandWithWorld ToggleDebugCommand(TEXT("Toolbox.Debug"),TEXT("Open/Close the toolbox ImGui Debugger."),
-	FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
-	{
-		if (!IsValid(World))
-		{
-			return;
-		}
-
-		const UGameInstance* const GameInstance = World->GetGameInstance();
-		if (!IsValid(GameInstance))
-		{
-			return;
-		}
-
-		UTBDebugSubsystem* const DebugSubsystem = GameInstance->GetSubsystem<UTBDebugSubsystem>();
-		if (IsValid(DebugSubsystem))
-		{
-			DebugSubsystem->ToggleDebug();
-		}
-	})
-);
-
-#pragma endregion
-
 const UTBDebugSubsystem* UTBDebugSubsystem::Get()
 {
 	return GetMutable();
+}
+
+const UTBDebugSubsystem* UTBDebugSubsystem::GetChecked()
+{
+	const UTBDebugSubsystem* const DebugSubsystem = Get();
+	check(IsValid(DebugSubsystem));
+	return DebugSubsystem;
 }
 
 UTBDebugSubsystem* UTBDebugSubsystem::GetMutable()
@@ -58,16 +40,20 @@ UTBDebugSubsystem* UTBDebugSubsystem::GetMutable()
 		return nullptr;
 	}
 	
-	return GameInstance->GetSubsystem<UTBDebugSubsystem>();
+	return GetValid(GameInstance->GetSubsystem<UTBDebugSubsystem>());
+}
+
+UTBDebugSubsystem* UTBDebugSubsystem::GetMutableChecked()
+{
+	UTBDebugSubsystem* const MutableDebugSubsystem = GetMutable();
+	check(IsValid(MutableDebugSubsystem));
+	return MutableDebugSubsystem;
 }
 
 bool UTBDebugSubsystem::ShouldCreateSubsystem(UObject* InOuter) const
 {
 	const UTBDebugSettings* const ToolboxSettings = UTBDebugSettings::Get();
-	if (IsValid(ToolboxSettings) && !ToolboxSettings->IsImGuiDebugEnabled())
-	{
-		return false;
-	}
+	check(IsValid(ToolboxSettings));
 	
 	const UWorld* const CurrentWorld = InOuter->GetWorld();
 	if (!IsValid(CurrentWorld))
@@ -80,34 +66,34 @@ bool UTBDebugSubsystem::ShouldCreateSubsystem(UObject* InOuter) const
 
 void UTBDebugSubsystem::Initialize(FSubsystemCollectionBase& InCollection)
 {
-	OnWorldBeginPlayHandle = FWorldDelegates::OnWorldInitializedActors.AddUObject(this, &UTBDebugSubsystem::WorldInitialised);
-	
+	OnWorldInitializeActorsHandle = FWorldDelegates::OnWorldInitializedActors.AddUObject(this, &UTBDebugSubsystem::WorldInitializeDebugActors);
+
 	UWorld* const CurrentWorld = GetWorld();
 	if (!IsValid(CurrentWorld))
 	{
 		return;
 	}
 	
-	// Dedicated servers are headless so no need to initialise ImGui debug tools.
+	// Dedicated servers are headless so no need to initialize ImGui debug tools.
 	if (CurrentWorld->GetNetMode() != NM_DedicatedServer)
 	{
 		UGameInstance* const GameInstance = GetGameInstance();
 		if (IsValid(GameInstance) && IsValid(GameInstance->GetGameViewportClient()))
 		{
-			InitialiseImGuiViewport();
+			InitializeImGuiViewport();
 		}
 		else
 		{
-			UGameViewportClient::OnViewportCreated().AddUObject(this, &UTBDebugSubsystem::InitialiseImGuiViewport);
+			UGameViewportClient::OnViewportCreated().AddUObject(this, &UTBDebugSubsystem::InitializeImGuiViewport);
 		}
 	}
 }
 
 void UTBDebugSubsystem::Deinitialize()
 {
-	if (OnWorldBeginPlayHandle.IsValid())
+	if (OnWorldInitializeActorsHandle.IsValid())
 	{
-		FWorldDelegates::OnWorldInitializedActors.Remove(OnWorldBeginPlayHandle);
+		FWorldDelegates::OnWorldInitializedActors.Remove(OnWorldInitializeActorsHandle);
 	}
 
 	if (IsValid(WindowManager))
@@ -116,9 +102,9 @@ void UTBDebugSubsystem::Deinitialize()
 	}
 }
 
-void UTBDebugSubsystem::InitialiseImGuiViewport()
+void UTBDebugSubsystem::InitializeImGuiViewport()
 {
-	// Initialise ImGui viewport context.
+	// Initialize ImGui viewport context.
 	
 	const ImGui::FScopedContext ScopedContext;
 	if (!ensureAlwaysMsgf(ScopedContext.IsValid(), TEXT("ImGui main viewport context could not be created! DebugToolbox will not function!")))
@@ -126,40 +112,57 @@ void UTBDebugSubsystem::InitialiseImGuiViewport()
 		return;
 	}
 
-	// Initialise debug management objects.
+	// Initialize debug management objects.
 	
 	MenuBar = NewObject<UTBDebugMenuBar>(this);
 	checkf(IsValid(MenuBar), TEXT("Failed to create menu bar!"));
-	MenuBar->Initialise();
 	
 	UserSettings = NewObject<UTBDebugUserSettings>(this);
 	checkf(IsValid(UserSettings), TEXT("Failed to create debug user settings!"));
-	UserSettings->Initialise();
 	
 	ThemeManager = NewObject<UTBDebugThemeManager>(this);
 	checkf(IsValid(ThemeManager), TEXT("Failed to create theme manager!"));
-	ThemeManager->Initialise();
-
+	
 	WindowManager = NewObject<UTBDebugWindowManager>(this);
 	checkf(IsValid(WindowManager), TEXT("Failed to create window manager!"));
-	WindowManager->Initialise();
 	
 	LayoutManager = NewObject<UTBDebugLayoutManager>(this);
 	checkf(IsValid(LayoutManager), TEXT("Failed to create layout manager!"));
-	LayoutManager->Initialise();
+
+	MenuBar->Initialize();
+	UserSettings->Initialize();
+	ThemeManager->Initialize();
+	WindowManager->Initialize();
+	LayoutManager->Initialize();
+
+	MenuBar->PostInitialize();
+	UserSettings->PostInitialize();
+	ThemeManager->PostInitialize();
+	WindowManager->PostInitialize();
+	LayoutManager->PostInitialize();
 	
-	bInitialised = true;
+	bInitialized = true;
 }
 
-void UTBDebugSubsystem::WorldInitialised(const FActorsInitializedParams& InParams)
+void UTBDebugSubsystem::WorldInitializeDebugActors(const FActorsInitializedParams& InParams)
 {
 	UWorld* const World = InParams.World;
-	checkf(IsValid(World), TEXT("Null world was initialised?!"));
+	checkf(IsValid(World), TEXT("Null world was initialized?!"));
 	
 	if (World->GetNetMode() == NM_DedicatedServer || World->GetNetMode() == NM_ListenServer)
 	{
-		// This is not an ideal solution, but I don't want to force a game-mode on users of the plugin to be able to listen for
-		// player joining / leaving a server.
+		const UTBDebugSettings* const ToolboxSettings = UTBDebugSettings::Get();
+		check(IsValid(ToolboxSettings));
+		
+		// Create a debug server manager that will exist on all clients and be owned by the server to communicate debug
+		// information from the Server -> Clients.
+
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		ServerManager = World->SpawnActor<ATBDebugServerManager>(ToolboxSettings->GetServerManagerClass(), SpawnParams);
+		check(IsValid(ServerManager));
+		
+		// Create a debug server liaison for each player that joins so they have access to Client->Server communication. 
 		
 		World->AddOnActorSpawnedHandler(FOnActorSpawned::FDelegate::CreateLambda([this] (AActor* SpawnedActor)
 		{
@@ -181,12 +184,14 @@ void UTBDebugSubsystem::WorldInitialised(const FActorsInitializedParams& InParam
 
 void UTBDebugSubsystem::HandlePlayerSpawned_Server(APlayerController* InController)
 {
+	const UTBDebugSettings* const ToolboxSettings = UTBDebugSettings::Get();
+	check(IsValid(ToolboxSettings));
+	
 	FActorSpawnParameters SpawnParams;
 	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	SpawnParams.Owner = InController;
 	
-	ATBDebugServerLiaison* const DebugLiaison = Cast<ATBDebugServerLiaison>(GetWorld()->SpawnActor(
-		ATBDebugServerLiaison::StaticClass(), nullptr, nullptr, SpawnParams));
+	ATBDebugServerLiaison* const DebugLiaison = GetWorld()->SpawnActor<ATBDebugServerLiaison>(ToolboxSettings->GetServerLiaisonClass(), SpawnParams);
 	check(IsValid(DebugLiaison));
 
 	DebugServerLiaisons.Add(InController, DebugLiaison);
@@ -207,7 +212,7 @@ void UTBDebugSubsystem::HandlePlayerRemoved_Server(APlayerController* InControll
 
 void UTBDebugSubsystem::Tick(float DeltaTime)
 {
-	if (!bInitialised)
+	if (!bInitialized)
 	{
 		return;
 	}
@@ -271,10 +276,7 @@ bool UTBDebugSubsystem::IsTickable() const
 	}
 
 	const UTBDebugSettings* const ToolboxSettings = UTBDebugSettings::Get();
-	if (IsValid(ToolboxSettings) && !ToolboxSettings->IsImGuiDebugEnabled())
-	{
-		return false;
-	}
+	check(IsValid(ToolboxSettings));
 
 	const UWorld* const CurrentWorld = GetWorld();
 	if (!IsValid(CurrentWorld) || CurrentWorld->GetNetMode() == NM_DedicatedServer)
@@ -300,14 +302,14 @@ UWorld* UTBDebugSubsystem::GetTickableGameObjectWorld() const
 	return GetWorld();
 }
 
-bool UTBDebugSubsystem::IsInitialised() const
+bool UTBDebugSubsystem::IsInitialized() const
 {
-	return bInitialised;
+	return bInitialized;
 }
 
 void UTBDebugSubsystem::SetDebugEnabled(bool bEnabled)
 {
-	if (!ensureAlwaysMsgf(bInitialised, TEXT("DebugToolbox failed to initialise! Cannot enable debug mode!")))
+	if (!ensureAlwaysMsgf(bInitialized, TEXT("DebugToolbox failed to initialize! Cannot enable debug mode!")))
 	{
 		return;
 	}
@@ -328,11 +330,8 @@ void UTBDebugSubsystem::SetDebugEnabled(bool bEnabled)
 	}
 
 	// Set the input context for the local players mouse visibility etc.
-	UTBDebugLocalPlayerSubsystem* const DebugLocalPlayerSubsystem = UTBDebugLocalPlayerSubsystem::GetMutable();
-	if (IsValid(DebugLocalPlayerSubsystem))
-	{
-		DebugLocalPlayerSubsystem->SetDebugInputEnabled(bEnabled);
-	}
+	UTBDebugLocalPlayerSubsystem* const DebugLocalPlayerSubsystem = UTBDebugLocalPlayerSubsystem::GetMutableChecked();
+	DebugLocalPlayerSubsystem->SetDebugInputEnabled(bEnabled);
 }
 
 void UTBDebugSubsystem::ToggleDebug()
@@ -375,7 +374,12 @@ UTBDebugLayoutManager* UTBDebugSubsystem::GetLayoutManager() const
 	return LayoutManager;
 }
 
-ATBDebugServerLiaison* UTBDebugSubsystem::GetDebugServerLiaison(const APlayerController* InPlayerController) const
+ATBDebugServerManager* UTBDebugSubsystem::GetServerManager() const
+{
+	return ServerManager;
+}
+
+ATBDebugServerLiaison* UTBDebugSubsystem::GetServerLiaison(const APlayerController* InPlayerController) const
 {
 	if (DebugServerLiaisons.Contains(InPlayerController))
 	{
@@ -390,6 +394,13 @@ const UTBDebugLocalPlayerSubsystem* UTBDebugLocalPlayerSubsystem::Get()
 	return GetMutable();
 }
 
+const UTBDebugLocalPlayerSubsystem* UTBDebugLocalPlayerSubsystem::GetChecked()
+{
+	const UTBDebugLocalPlayerSubsystem* const DebugLocalPlayerSubsystem = Get();
+	check(IsValid(DebugLocalPlayerSubsystem));
+	return DebugLocalPlayerSubsystem;
+}
+
 UTBDebugLocalPlayerSubsystem* UTBDebugLocalPlayerSubsystem::GetMutable()
 {
 	const ULocalPlayer* const LocalPlayer = FTBDebugLibrary::GetLocalPlayer();
@@ -402,32 +413,23 @@ UTBDebugLocalPlayerSubsystem* UTBDebugLocalPlayerSubsystem::GetMutable()
 	return LocalPlayer->GetSubsystem<UTBDebugLocalPlayerSubsystem>();
 }
 
-bool UTBDebugLocalPlayerSubsystem::ShouldCreateSubsystem(UObject* Outer) const
+UTBDebugLocalPlayerSubsystem* UTBDebugLocalPlayerSubsystem::GetMutableChecked()
 {
-	const UTBDebugSettings* const ToolboxSettings = UTBDebugSettings::Get();
-	if (IsValid(ToolboxSettings) && !ToolboxSettings->IsImGuiDebugEnabled())
-	{
-		return false;
-	}
-	
-	return true;
+	UTBDebugLocalPlayerSubsystem* const MutableDebugLocalPlayerSubsystem = GetMutable();
+	check(IsValid(MutableDebugLocalPlayerSubsystem));
+	return MutableDebugLocalPlayerSubsystem;
 }
 
 void UTBDebugLocalPlayerSubsystem::PlayerControllerChanged(APlayerController* NewPlayerController)
 {
-	const UTBDebugSubsystem* DebugSubsystem = UTBDebugSubsystem::Get();
-	if (!ensureAlwaysMsgf(IsValid(DebugSubsystem), TEXT("Debug subsystem should be started by now! Something has gone wrong!")))
+	const UTBDebugSubsystem* DebugSubsystem = UTBDebugSubsystem::GetChecked();
+	if (DebugSubsystem->IsInitialized())
 	{
-		return;
-	}
-
-	if (DebugSubsystem->IsInitialised())
-	{
-		InitialiseDefaultCommands();
+		InitializeDefaultCommandBindings();
 	}
 }
 
-void UTBDebugLocalPlayerSubsystem::InitialiseDefaultCommands()
+void UTBDebugLocalPlayerSubsystem::InitializeDefaultCommandBindings()
 {
 	const UTBDebugSettings* const DebugSettings = UTBDebugSettings::Get();
 	if (!IsValid(DebugSettings))

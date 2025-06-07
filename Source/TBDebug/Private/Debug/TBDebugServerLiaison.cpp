@@ -2,8 +2,6 @@
 
 #include "Debug/TBDebugServerLiaison.h"
 
-#include <Net/UnrealNetwork.h>
-
 #include "Debug/TBDebugSubsystems.h"
 #include "Debug/Library/TBDebugLibrary.h"
 
@@ -14,14 +12,9 @@ ATBDebugServerLiaison::ATBDebugServerLiaison()
 
 	bReplicates = true;
 	bAlwaysRelevant = true;
+	bNetLoadOnClient = true;
 	bOnlyRelevantToOwner = true;
-	
 	SetReplicatingMovement(false);
-}
-
-float ATBDebugServerLiaison::GetServerFrameRate() const
-{
-	return CachedFrameRate;
 }
 
 void ATBDebugServerLiaison::BeginPlay()
@@ -51,14 +44,22 @@ void ATBDebugServerLiaison::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	// Cache debug values
-	CachedFrameRate = FTBDebugLibrary::GetCurrentFrameRate();
+	//...
 }
 
-void ATBDebugServerLiaison::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+void ATBDebugServerLiaison::SetTimeDilation_Server_Implementation(float InTimeDilation)
 {
-	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-
-	/// Mark properties for replication.
-	DOREPLIFETIME(ATBDebugServerLiaison, CachedFrameRate);
+	UWorld* const World = GetWorld();
+	if (!IsValid(World))
+	{
+		return;
+	}
+		
+	AWorldSettings* const WorldSettings = World->GetWorldSettings();
+	if (!IsValid(WorldSettings))
+	{
+		return;
+	}
+	
+	WorldSettings->SetTimeDilation(InTimeDilation);
 }
