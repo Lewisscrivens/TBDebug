@@ -593,6 +593,14 @@ FString FImGuiContext::GetImGuiConfigPath() const
 	return ImGui::ConfigDir() / ContextName + TEXT(".ini");
 }
 
+FString FImGuiContext::GetCustomImGuiConfigPath(const FString& FileName) const
+{
+	// Ensure each PIE session has a uniquely identifiable context
+	const int32 PieSessionId = UE::GetPlayInEditorID();
+	const FString ContextName = (PieSessionId > 0 ? FString::Printf(TEXT("ImGui_%i_%s"), PieSessionId, *FileName) : TEXT("ImGui"));
+	return ImGui::ConfigDir() / ContextName + TEXT(".ini");
+}
+
 FString FImGuiContext::GetImGuiLogPath() const
 {
 	// Ensure each PIE session has a uniquely identifiable context

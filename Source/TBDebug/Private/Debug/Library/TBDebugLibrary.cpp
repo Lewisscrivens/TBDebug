@@ -19,7 +19,7 @@
 #include <ImGuiContext.h>
 
 #include "Debug/TBDebugSubsystems.h"
-#include "Debug/TBDebugWindowManager.h"
+#include "Debug/Managers/TBDebugWindowManager.h"
 #include "Debug/Windows/Core/TBDebugWindow_Delegate.h"
 #include "Debug/Windows/Core/TBDebugWindow_Function.h"
 #include "Debug/Windows/Core/TBDebugWindow_Object.h"
@@ -100,7 +100,12 @@ APawn* FTBDebugLibrary::GetLocalPawn()
 
 ATBDebugServerManager* FTBDebugLibrary::GetServerManager()
 {
-	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutableChecked();
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
+	if (!IsValid(DebugSubsystem))
+	{
+		return nullptr;
+	}
+	
 	return DebugSubsystem->GetServerManager();
 }
 
@@ -112,32 +117,57 @@ ATBDebugServerLiaison* FTBDebugLibrary::GetLocalServerLiaison()
 		return nullptr;
 	}
 
-	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutableChecked();
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
+	if (!IsValid(DebugSubsystem))
+	{
+		return nullptr;
+	}
+
 	return DebugSubsystem->GetServerLiaison(PlayerController);
 }
 
 UTBDebugThemeManager* FTBDebugLibrary::GetThemeManager()
 {
-	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutableChecked();
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
+	if (!IsValid(DebugSubsystem))
+	{
+		return nullptr;
+	}
+	
 	return DebugSubsystem->GetThemeManager();
 }
 
 UTBDebugWindowManager* FTBDebugLibrary::GetWindowManager()
 {
-	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutableChecked();
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
+	if (!IsValid(DebugSubsystem))
+	{
+		return nullptr;
+	}
+	
 	return DebugSubsystem->GetWindowManager();
 }
 
 UTBDebugLayoutManager* FTBDebugLibrary::GetLayoutManager()
 {
-	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutableChecked();
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
+	if (!IsValid(DebugSubsystem))
+	{
+		return nullptr;
+	}
+	
 	return DebugSubsystem->GetLayoutManager();
 }
 
-UTBDebugMenuBar* FTBDebugLibrary::GetMenuBar()
+UTBDebugMenuBarManager* FTBDebugLibrary::GetMenuBarManager()
 {
-	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutableChecked();
-	return DebugSubsystem->GetMenuBar();
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
+	if (!IsValid(DebugSubsystem))
+	{
+		return nullptr;
+	}
+	
+	return DebugSubsystem->GetMenuBarManager();
 }
 
 TSharedPtr<SWidget> FTBDebugLibrary::GetMainViewportWidget()

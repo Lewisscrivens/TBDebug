@@ -109,6 +109,9 @@ public:
 
 	/// @brief Get the ImGui config file path for this context.
 	FString GetImGuiConfigPath() const;
+	
+	/// @brief Get a custom ImGui config file path for this context.
+	FString GetCustomImGuiConfigPath(const FString& FileName) const;
 
 	/// @brief Get the ImGui log file path for this context.
 	FString GetImGuiLogPath() const;

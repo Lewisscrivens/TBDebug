@@ -1,6 +1,6 @@
 // Copyright Lewis Scrivens. All Rights Reserved.
 
-#include "Debug/TBDebugThemeManager.h"
+#include "Debug/Managers/TBDebugThemeManager.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogTBDebugThemes, Log, All);
 
@@ -54,8 +54,9 @@ bool UTBDebugThemeManager::CreateOrOverwriteTheme(const FString& InThemeName, co
 		return false;
 	}
 	
-	ImGuiStyle& NewStyle = DebugThemeData.Themes.FindOrAdd(InThemeName);
-	NewStyle = InStyle;
+	FImGuiStyleData& NewStyle = DebugThemeData.Themes.FindOrAdd(InThemeName);
+	NewStyle.InitializeFromImGui(InStyle);
+	
 	SaveConfig();
 	return true;
 }
@@ -92,7 +93,7 @@ void UTBDebugThemeManager::ApplyTheme(const FString& InThemeName)
 	else if (DebugThemeData.Themes.Contains(InThemeName))
 	{
 		ImGuiStyle& ImGuiStyle = ImGui::GetStyle();
-		ImGuiStyle = DebugThemeData.Themes.FindRef(InThemeName);;
+		ImGuiStyle = DebugThemeData.Themes.FindRef(InThemeName).ToImGuiStyle();
 	}
 	else
 	{

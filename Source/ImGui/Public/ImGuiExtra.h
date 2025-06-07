@@ -78,10 +78,10 @@ namespace ImGui
 	IMGUI_API void TextAligned(const char* InText, ...) IM_FMTARGS(1);
 	
 	/// @brief Draws ImGui::Button with checkbox functionality.
-	IMGUI_API bool CheckboxButton(const char* InText, bool& bCheckedState);
+	IMGUI_API bool CheckboxButton(const char* InText, bool& bCheckedState, TOptional<FColor> InCheckedColor = {});
 
 	/// @brief Draws ImGui::Selectable with checkbox functionality.
-    IMGUI_API bool CheckboxSelectable(const char* InText, bool& bCheckedState);
+    IMGUI_API bool CheckboxSelectable(const char* InText, bool& bCheckedState, ImGuiSelectableFlags InFlags = 0);
 
 	/// @brief Draws ImGui::Button text only unless hovered.
 	IMGUI_API bool TextButton(const char* InText);

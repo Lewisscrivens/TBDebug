@@ -1,6 +1,6 @@
 ﻿// Copyright Lewis Scrivens. All Rights Reserved.
 
-#include "Debug/TBDebugServerManager.h"
+#include "Debug/Net/TBDebugServerManager.h"
 
 #include <Net/UnrealNetwork.h>
 

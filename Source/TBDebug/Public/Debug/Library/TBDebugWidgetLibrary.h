@@ -513,49 +513,49 @@ public:
 	/// @param InStrings List of strings populate the combo box with.
 	/// @param InSearchFilter Optional search filter rendered inside the combo box at the top.
 	/// @returns True if the selection has changed, false if not.
-	static bool DrawStringComboBox(FString& OutStringValue, const TArray<FString>& InStrings, TOptional<FTBDebugWidget_SearchBar> InSearchFilter = {});
+	static bool DrawStringComboBox(FString& OutStringValue, const TArray<FString>& InStrings);
 
 	/// @brief Draw a name combo box.
 	/// @param OutNameValue The selected name value.
 	/// @param InNames List of names populate the combo box with.
 	/// @param InSearchFilter Optional search filter rendered inside the combo box at the top.
 	/// @returns True if the selection has changed, false if not.
-	static bool DrawNameComboBox(FName& OutNameValue, const TArray<FName>& InNames, TOptional<FTBDebugWidget_SearchBar> InSearchFilter = {});
+	static bool DrawNameComboBox(FName& OutNameValue, const TArray<FName>& InNames);
 
 	/// @brief Draw an object combo box.
 	/// @param OutObjectValue The selected object value. Can be any UObject type.
 	/// @param InObjects List of objects populate the combo box with.
 	/// @param InSearchFilter Optional search filter rendered inside the combo box at the top.
 	/// @returns True if the selection has changed, false if not.
-	static bool DrawObjectComboBox(UObject*& OutObjectValue, const TArray<UObject*>& InObjects, TOptional<FTBDebugWidget_SearchBar> InSearchFilter = {});
+	static bool DrawObjectComboBox(UObject*& OutObjectValue, const TArray<UObject*>& InObjects);
 
 	/// @brief Draw an object combo box listing all assets and in-world objects for the given class type.
 	/// @param OutObjectValue The selected object value. Can be any UObject type.
 	/// @param InClassType The class type to populate the combo box with.
 	/// @param InSearchFilter Optional search filter rendered inside the combo box at the top.
 	/// @returns True if the selection has changed, false if not.
-	static bool DrawObjectComboBox(UObject*& OutObjectValue, const TSubclassOf<UObject>& InClassType = nullptr, TOptional<FTBDebugWidget_SearchBar> InSearchFilter = {});
+	static bool DrawObjectComboBox(UObject*& OutObjectValue, const TSubclassOf<UObject>& InClassType = nullptr);
 	
 	/// @brief Draw an asset combo box.
 	/// @param OutAssetValue The selected asset data value.
 	/// @param InAssetFilter Filter used for searching the asset registry to populate the combo box with.
 	/// @param InSearchFilter Optional search filter rendered inside the combo box at the top.
 	/// @returns True if the selection has changed, false if not.
-	static bool DrawAssetComboBox(FAssetData& OutAssetValue, const FARFilter& InAssetFilter, TOptional<FTBDebugWidget_SearchBar> InSearchFilter = {});
+	static bool DrawAssetComboBox(FAssetData& OutAssetValue, const FARFilter& InAssetFilter);
 
 	/// @brief Draw an asset combo box.
 	/// @param OutClassValue The selected class value. Can be any UClass type.
 	/// @param InClassTypes The class types to populate the combo box with.
 	/// @param InSearchFilter Optional search filter rendered inside the combo box at the top.
 	/// @returns True if the selection has changed, false if not.
-	static bool DrawClassComboBox(UClass*& OutClassValue, const TArray<UClass*>& InClassTypes, TOptional<FTBDebugWidget_SearchBar> InSearchFilter = {});
+	static bool DrawClassComboBox(UClass*& OutClassValue, const TArray<UClass*>& InClassTypes);
 	
 	/// @brief Draw a class combo box listing all classes of the given class type.
 	/// @param OutClassValue The selected class value. Can be any UClass type.
 	/// @param InClassType The class types to populate the combo box with.
 	/// @param InSearchFilter Optional search filter rendered inside the combo box at the top.
 	/// @returns True if the selection has changed, false if not.
-	static bool DrawClassComboBox(UClass*& OutClassValue, const TSubclassOf<UObject>& InClassType, TOptional<FTBDebugWidget_SearchBar> InSearchFilter = {});
+	static bool DrawClassComboBox(UClass*& OutClassValue, const TSubclassOf<UObject>& InClassType);
 
 	/// @brief Draw an enum combo box by type.
 	/// @param OutEnumValue The selected enum value. Can be any byte based enum.

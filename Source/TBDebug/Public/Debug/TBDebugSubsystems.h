@@ -13,7 +13,7 @@ class UWorld;
 class UPlayerInput;
 class APlayerController;
 
-class UTBDebugMenuBar;
+class UTBDebugMenuBarManager;
 class UTBDebugUserSettings;
 class UTBDebugThemeManager;
 class UTBDebugLayoutManager;
@@ -71,7 +71,7 @@ public:
 	bool ShouldHideDebugger() const;
 	
 	/// @brief Get the debug menu bar object.
-	UTBDebugMenuBar* GetMenuBar() const;
+	UTBDebugMenuBarManager* GetMenuBarManager() const;
 
 	/// @brief Get the debug user settings object.
 	UTBDebugUserSettings* GetUserSettings() const;
@@ -113,7 +113,7 @@ protected:
 	void HandlePlayerRemoved_Server(APlayerController* InController);
 	
 	UPROPERTY(Transient)
-	TObjectPtr<UTBDebugMenuBar> MenuBar = nullptr;
+	TObjectPtr<UTBDebugMenuBarManager> MenuBarManager = nullptr;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UTBDebugUserSettings> UserSettings = nullptr;

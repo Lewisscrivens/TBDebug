@@ -1,14 +1,15 @@
 // Copyright Lewis Scrivens. All Rights Reserved.
 
-#include "Debug/TBDebugMenuBar.h"
+#include "Debug/Managers/TBDebugMenuBarManager.h"
 
 #include <imgui.h>
 
-#include "Debug/TBDebugWindowManager.h"
+#include "Debug/Managers/TBDebugWindowManager.h"
 #include "Debug/Library/TBDebugLibrary.h"
+#include "Debug/Library/TBDebugWidgetLibrary.h"
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
-void UTBDebugMenuBar::Initialize()
+void UTBDebugMenuBarManager::Initialize()
 {
 	// Register default menu commands.
 	FTBDebugMenuItem_Command ExitCommandMenuItem = FTBDebugMenuItem_Command("Exit", "File", "Toolbox.Debug", 0);
@@ -16,7 +17,7 @@ void UTBDebugMenuBar::Initialize()
 	RegisterMenuItem(ExitCommandMenuItem);
 }
 
-void UTBDebugMenuBar::PostInitialize()
+void UTBDebugMenuBarManager::PostInitialize()
 {
 	UTBDebugWindowManager* const WindowManager = FTBDebugLibrary::GetWindowManager();
 	if (!ensureMsgf(IsValid(WindowManager), TEXT("No window manager to register debug window menu items?!")))
@@ -55,9 +56,12 @@ void UTBDebugMenuBar::PostInitialize()
 			}
 		}
 	}
+
+	LoadConfig();
+	TraceSettings.Initialize();
 }
 
-void UTBDebugMenuBar::Draw()
+void UTBDebugMenuBarManager::Draw()
 {
 	if (ImGui::BeginMainMenuBar())
 	{
@@ -71,15 +75,51 @@ void UTBDebugMenuBar::Draw()
 			}
 		}
 
+#if WITH_TRACE_UTILITIES && UE_TRACE_ENABLED
+		const bool bIsTracing = UE::Trace::IsTracing();
+		if (bIsTracing)
+		{
+			ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ToImVec4(FColor::Red));
+		}
+		
+		const bool bTraceMenuOpen = ImGui::BeginMenu("Trace");
+		if (bIsTracing)
+		{
+			ImGui::PopStyleColor();
+		}
+		
+		if (bTraceMenuOpen)
+		{
+			if (TraceSettings.Draw())
+			{
+				SaveConfig();
+			}
+			
+			ImGui::EndMenu();
+		}
+#endif
+		
 		DrawSearchBox();
 		ImGui::EndMainMenuBar();
 	}
 }
 
-void UTBDebugMenuBar::DrawSearchBox()
+void UTBDebugMenuBarManager::DrawSearchBox()
 {
 	IMGUI_ID_SCOPE(GetUniqueID());
 
+	const float WidthAvailable = ImGui::GetContentRegionAvail().x;
+	if (WidthAvailable <= 0.0f)
+	{
+		return;
+	}
+
+	constexpr float SearchBarRightOffset = 300.0f;
+	if (WidthAvailable > SearchBarRightOffset)
+	{
+		ImGui::Dummy(ImVec2(WidthAvailable - SearchBarRightOffset, 0.0f));
+	}
+	
 	TArray<FTBSearchDropDownItem> SearchDropDownItems;
 	for (int32 i = 0; i < SearchBarItems.Num(); ++i)
 	{
@@ -97,15 +137,8 @@ void UTBDebugMenuBar::DrawSearchBox()
 
 		SearchDropDownItems.Push(FTBSearchDropDownItem(MenuItem.Name, i, MenuItem.MenuItemTooltip));
 	}
-	
-	const float WidthAvailable = ImGui::GetContentRegionAvail().x;
-	constexpr float SearchBarWidth = 300.0f;
-	if (WidthAvailable > SearchBarWidth)
-	{
-		ImGui::Dummy(ImVec2(WidthAvailable - SearchBarWidth, 0.0f));
-	}
 
-	ImGui::SetNextItemWidth(SearchBarWidth);
+	ImGui::SetNextItemSpan();
 	if (FTBSearchResult Result = MenuBarSearchBar.Draw(FTBSearchBoxDropDownParams(SearchDropDownItems)); Result.HasPressedIndex())
 	{
 		if (SearchBarItems.IsValidIndex(Result.PressedIndex))
@@ -116,12 +149,12 @@ void UTBDebugMenuBar::DrawSearchBox()
 	}
 }
 
-void UTBDebugMenuBar::Tick()
+void UTBDebugMenuBarManager::Tick()
 {
 	//...
 }
 
-FTBDebugMenuCategory& UTBDebugMenuBar::FindOrAddCategory(const FString& InCategoryName)
+FTBDebugMenuCategory& UTBDebugMenuBarManager::FindOrAddCategory(const FString& InCategoryName)
 {
 	// Find main category and its subcategories.
 	FString TopLevelCategoryName = "Uncategorized";
@@ -178,7 +211,7 @@ FTBDebugMenuCategory& UTBDebugMenuBar::FindOrAddCategory(const FString& InCatego
 	return *Category;
 }
 
-void UTBDebugMenuBar::RegisterMenuItem(const FInstancedStruct& InMenuItem)
+void UTBDebugMenuBarManager::RegisterMenuItem(const FInstancedStruct& InMenuItem)
 {
 	const FTBDebugMenuItem_Base* const BaseItem = InMenuItem.GetPtr<FTBDebugMenuItem_Base>();
 	if (!ensureMsgf(BaseItem, TEXT("Invalid typed menu item! Must be a type of FTBDebugMenuItem_Base!")))

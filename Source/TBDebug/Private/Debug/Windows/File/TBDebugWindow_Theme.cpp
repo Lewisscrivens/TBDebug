@@ -2,7 +2,7 @@
 
 #include "Debug/Windows/File/TBDebugWindow_Theme.h"
 
-#include "Debug/TBDebugThemeManager.h"
+#include "Debug/Managers/TBDebugThemeManager.h"
 #include "Debug/Library/TBDebugLibrary.h"
 
 UTBDebugWindow_Theme::UTBDebugWindow_Theme()

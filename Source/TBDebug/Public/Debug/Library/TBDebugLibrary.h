@@ -17,7 +17,7 @@ class ATBDebugServerLiaison;
 class UTBDebugThemeManager;
 class UTBDebugWindowManager;
 class UTBDebugLayoutManager;
-class UTBDebugMenuBar;
+class UTBDebugMenuBarManager;
 class UTBDebugWindow_Base;
 
 struct FGameplayTag;
@@ -66,7 +66,7 @@ public:
 	static UTBDebugLayoutManager* GetLayoutManager();
 
 	/// @brief Get the debug menu bar object.
-	static UTBDebugMenuBar* GetMenuBar();
+	static UTBDebugMenuBarManager* GetMenuBarManager();
 
 	/// @brief Get the ImGui Main Viewport Widget for this session.
 	static TSharedPtr<SWidget> GetMainViewportWidget();

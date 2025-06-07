@@ -2,8 +2,8 @@
 
 #include "Debug/TBDebugSettings.h"
 
-#include "Debug/TBDebugServerLiaison.h"
-#include "Debug/TBDebugServerManager.h"
+#include "Debug/Net/TBDebugServerLiaison.h"
+#include "Debug/Net/TBDebugServerManager.h"
 
 UTBDebugSettings::UTBDebugSettings()
 	: ServerLiaisonClass(ATBDebugServerLiaison::StaticClass())

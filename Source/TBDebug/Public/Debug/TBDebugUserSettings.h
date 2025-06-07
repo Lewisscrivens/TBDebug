@@ -8,7 +8,7 @@
 
 DECLARE_MULTICAST_DELEGATE(FTBDebugUserSettingsEvent);
 
-UCLASS(Config = TBDebug)
+UCLASS(Config = "TBDebug")
 class TBDEBUG_API UTBDebugUserSettings : public UObject
 {
 	GENERATED_BODY()
@@ -23,9 +23,6 @@ public:
 
 	/// @brief Draw ImGui content for the user settings.
 	void Draw();
-	
-	/// @brief Mark the settings as modified so they are saved and applied next ImGui frame.
-	void MarkDirty();
 	
 	/// @brief Apply any config changes to the ImGui context.
 	/// @note This should only be done during the ImGui scope.
@@ -49,7 +46,7 @@ public:
 	/// Pass mouse input through the game viewport if ImGui doesn't need it.
 	UPROPERTY(Config)
 	bool bMousePassthrough = true;
-
+	
 protected:
 
 	bool bPendingApplySettings = false;

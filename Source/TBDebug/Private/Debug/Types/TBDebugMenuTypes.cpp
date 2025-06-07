@@ -5,7 +5,7 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 
-#include "Debug/TBDebugWindowManager.h"
+#include "Debug/Managers/TBDebugWindowManager.h"
 #include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Windows/TBDebugWindow_Base.h"
 #include "Debug/Windows/Core/TBDebugWindow_Custom.h"

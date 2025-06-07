@@ -2,7 +2,7 @@
 
 #include "Debug/Windows/TBDebugWindow_Base.h"
 
-#include "Debug/TBDebugWindowManager.h"
+#include "Debug/Managers/TBDebugWindowManager.h"
 #include "Debug/Components/TBDebugComponent_Base.h"
 
 void UTBDebugWindow_Base::WindowInitialize(int32 InInstanceID, const TOptional<FTBDebugWindowSettings> InWindowParams)

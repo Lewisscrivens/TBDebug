@@ -6,7 +6,7 @@
 #include <ImGuiConfig.h>
 #include <ImGuiContext.h>
 
-#include "Debug/TBDebugMenuBar.h"
+#include "Debug/Managers/TBDebugMenuBarManager.h"
 #include "Debug/TBDebugSubsystems.h"
 
 void UTBDebugUserSettings::Initialize()
@@ -17,8 +17,8 @@ void UTBDebugUserSettings::Initialize()
 		return;
 	}
 
-	UTBDebugMenuBar* const MenuBar = DebugSubsystem->GetMenuBar();
-	if (!ensureMsgf(IsValid(MenuBar), TEXT("No menu bar to register layout options?!")))
+	UTBDebugMenuBarManager* const MenuBarManager = DebugSubsystem->GetMenuBarManager();
+	if (!ensureMsgf(IsValid(MenuBarManager), TEXT("No menu bar to register layout options?!")))
 	{
 		return;
 	}
@@ -26,10 +26,10 @@ void UTBDebugUserSettings::Initialize()
 	FTBDebugMenuItem_Custom SettingsMenuItem = FTBDebugMenuItem_Custom("Settings", "File",
 		FTBDebugMenuEvent::CreateUObject(this, &UTBDebugUserSettings::Draw));
 
-	MenuBar->RegisterMenuItem(SettingsMenuItem);
+	MenuBarManager->RegisterMenuItem(SettingsMenuItem);
 	
 	LoadConfig();
-	bPendingApplySettings = true;
+	ApplyUserSettings();
 }
 
 void UTBDebugUserSettings::Draw()
@@ -88,24 +88,10 @@ void UTBDebugUserSettings::Draw()
 		ImGui::EndTable();
 	}
 	
-	if (bModified || bPendingApplySettings)
+	if (bModified)
 	{
-		MarkDirty();
+		ApplyUserSettings();
 	}
-}
-
-void UTBDebugUserSettings::MarkDirty()
-{
-	SaveConfig();
-
-	const ImGui::FScopedContext ScopedContext;
-	if (!ScopedContext)
-	{
-		bPendingApplySettings = true;
-		return;
-	}
-
-	ApplyUserSettings();
 }
 
 void UTBDebugUserSettings::ApplyUserSettings()
@@ -116,4 +102,6 @@ void UTBDebugUserSettings::ApplyUserSettings()
 	
 	OnUserSettingsModified.Broadcast();
 	bPendingApplySettings = false;
+
+	SaveConfig();
 }

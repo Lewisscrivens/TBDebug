@@ -1,6 +1,6 @@
 // Copyright Lewis Scrivens. All Rights Reserved.
 
-#include "Debug/TBDebugServerLiaison.h"
+#include "Debug/Net/TBDebugServerLiaison.h"
 
 #include "Debug/TBDebugSubsystems.h"
 #include "Debug/Library/TBDebugLibrary.h"

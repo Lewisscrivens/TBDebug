@@ -1,11 +1,11 @@
 ﻿// Copyright Lewis Scrivens. All Rights Reserved.
 
-#include "Debug/TBDebugLayoutManager.h"
+#include "Debug/Managers/TBDebugLayoutManager.h"
 
 #include <imgui.h>
 
-#include "Debug/TBDebugMenuBar.h"
-#include "Debug/TBDebugWindowManager.h"
+#include "Debug/Managers/TBDebugMenuBarManager.h"
+#include "Debug/Managers/TBDebugWindowManager.h"
 #include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Types/TBDebugMenuTypes.h"
 #include "Debug/Windows/TBDebugWindow_Base.h"
@@ -14,8 +14,8 @@ void UTBDebugLayoutManager::Initialize()
 {
 	LoadValidateConfig();
 
-	UTBDebugMenuBar* const MenuBar = FTBDebugLibrary::GetMenuBar();
-	if (!ensureMsgf(IsValid(MenuBar), TEXT("No menu bar to register layout options?!")))
+	UTBDebugMenuBarManager* const MenuBarManager = FTBDebugLibrary::GetMenuBarManager();
+	if (!ensureMsgf(IsValid(MenuBarManager), TEXT("No menu bar to register layout options?!")))
 	{
 		return;
 	}
@@ -23,7 +23,7 @@ void UTBDebugLayoutManager::Initialize()
 	FTBDebugMenuItem_Custom CustomLayoutsMenuItem = FTBDebugMenuItem_Custom("Custom", "Layout",
 	FTBDebugMenuEvent::CreateUObject(this, &UTBDebugLayoutManager::DrawCustomLayouts),
 	FTBDebugMenuIsActiveEvent::CreateLambda([this]{ return !LayoutData.IsEmpty(); }), 200);
-	MenuBar->RegisterMenuItem(CustomLayoutsMenuItem);
+	MenuBarManager->RegisterMenuItem(CustomLayoutsMenuItem);
 
 	FTBDebugMenuItem_Button NewLayoutMenuItem = FTBDebugMenuItem_Button("New Layout", "Layout",
 	FTBDebugMenuEvent::CreateLambda([this]
@@ -31,7 +31,7 @@ void UTBDebugLayoutManager::Initialize()
 		bNewLayoutOpen = true;
 	}));
 	
-	MenuBar->RegisterMenuItem(NewLayoutMenuItem);
+	MenuBarManager->RegisterMenuItem(NewLayoutMenuItem);
 }
 
 void UTBDebugLayoutManager::UpdateLayout()

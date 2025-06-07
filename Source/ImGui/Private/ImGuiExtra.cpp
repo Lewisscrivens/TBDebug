@@ -400,13 +400,21 @@ void ImGui::TextAligned(const char* InText, ...)
 	va_end(Args);
 }
 
-bool ImGui::CheckboxButton(const char* InText, bool& bChecked)
+bool ImGui::CheckboxButton(const char* InText, bool& bChecked, TOptional<FColor> InCheckedColor)
 {
 	int32 StyleCount = 0;
 	PushStyleColor(ImGuiCol_Button, ToImU32(FColor::Transparent));
 	StyleCount++;
 
-	if (!bChecked)
+	if (bChecked)
+	{
+		if (InCheckedColor.IsSet())
+		{
+			PushStyleColor(ImGuiCol_Text, ImGui::ToImU32(InCheckedColor.GetValue()));
+			StyleCount++;
+		}
+	}
+	else
 	{
 		PushStyleColor(ImGuiCol_Text, ImGui::ToImU32(FColor(120,120,120)));
 		StyleCount++;
@@ -433,18 +441,22 @@ bool ImGui::TextButton(const char* InText)
 	return bPressed;
 }
 
-bool ImGui::CheckboxSelectable(const char* InText, bool& bCheckedState)
+bool ImGui::CheckboxSelectable(const char* InText, bool& bCheckedState, ImGuiSelectableFlags InFlags)
 {
-	const bool bPressed = Selectable(InText);
+	if (bCheckedState)
+	{
+		Text(ICON_FA_CHECK);
+	}
+	else
+	{
+		Dummy(ImVec2(CalcTextSize(ICON_FA_CHECK).x, 1.0f));
+	}
+
+	SameLine();
+	const bool bPressed = Selectable(InText, false, InFlags);
 	if (bPressed)
 	{
 		bCheckedState = !bCheckedState;
-	}
-
-	if (bCheckedState)
-	{
-		SameLine();
-		Text(ICON_FA_CHECK);
 	}
 
 	return bPressed;

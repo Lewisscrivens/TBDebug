@@ -4,8 +4,7 @@
 
 #include <implot.h>
 
-#include "Debug/TBDebugServerLiaison.h"
-#include "Debug/TBDebugServerManager.h"
+#include "Debug/Net/TBDebugServerManager.h"
 #include "Debug/Components/TBDebugComponent_Graph.h"
 #include "Debug/Library/TBDebugLibrary.h"
 

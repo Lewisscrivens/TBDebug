@@ -6,14 +6,14 @@
 
 #include <ImGuiContext.h>
 
-#include "Debug/TBDebugMenuBar.h"
 #include "Debug/TBDebugSettings.h"
-#include "Debug/TBDebugThemeManager.h"
-#include "Debug/TBDebugLayoutManager.h"
-#include "Debug/TBDebugWindowManager.h"
-#include "Debug/TBDebugServerLiaison.h"
-#include "Debug/TBDebugServerManager.h"
 #include "Debug/TBDebugUserSettings.h"
+#include "Debug/Managers/TBDebugMenuBarManager.h"
+#include "Debug/Managers/TBDebugThemeManager.h"
+#include "Debug/Managers/TBDebugLayoutManager.h"
+#include "Debug/Managers/TBDebugWindowManager.h"
+#include "Debug/Net/TBDebugServerLiaison.h"
+#include "Debug/Net/TBDebugServerManager.h"
 #include "Debug/Types/TBDebugInputTypes.h"
 #include "Debug/Library/TBDebugLibrary.h"
 
@@ -114,8 +114,8 @@ void UTBDebugSubsystem::InitializeImGuiViewport()
 
 	// Initialize debug management objects.
 	
-	MenuBar = NewObject<UTBDebugMenuBar>(this);
-	checkf(IsValid(MenuBar), TEXT("Failed to create menu bar!"));
+	MenuBarManager = NewObject<UTBDebugMenuBarManager>(this);
+	checkf(IsValid(MenuBarManager), TEXT("Failed to create menu bar!"));
 	
 	UserSettings = NewObject<UTBDebugUserSettings>(this);
 	checkf(IsValid(UserSettings), TEXT("Failed to create debug user settings!"));
@@ -129,13 +129,13 @@ void UTBDebugSubsystem::InitializeImGuiViewport()
 	LayoutManager = NewObject<UTBDebugLayoutManager>(this);
 	checkf(IsValid(LayoutManager), TEXT("Failed to create layout manager!"));
 
-	MenuBar->Initialize();
+	MenuBarManager->Initialize();
 	UserSettings->Initialize();
 	ThemeManager->Initialize();
 	WindowManager->Initialize();
 	LayoutManager->Initialize();
 
-	MenuBar->PostInitialize();
+	MenuBarManager->PostInitialize();
 	UserSettings->PostInitialize();
 	ThemeManager->PostInitialize();
 	WindowManager->PostInitialize();
@@ -217,7 +217,7 @@ void UTBDebugSubsystem::Tick(float DeltaTime)
 		return;
 	}
 	
-	if (!ensureAlwaysMsgf(IsValid(MenuBar), TEXT("Menu bar doesn't exist?! Cannot tick debug subsystem!")))
+	if (!ensureAlwaysMsgf(IsValid(MenuBarManager), TEXT("Menu bar doesn't exist?! Cannot tick debug subsystem!")))
 	{
 		return;
 	}
@@ -255,10 +255,10 @@ void UTBDebugSubsystem::Tick(float DeltaTime)
 	{
 		if (!bHideDebugger)
 		{
-			MenuBar->Draw();
+			MenuBarManager->Draw();
 		}
 
-		MenuBar->Tick();
+		MenuBarManager->Tick();
 	}
 	else if (!UserSettings->bAlwaysDrawOpenWindows)
 	{
@@ -349,9 +349,9 @@ bool UTBDebugSubsystem::ShouldHideDebugger() const
 	return bHideDebugger;
 }
 
-UTBDebugMenuBar* UTBDebugSubsystem::GetMenuBar() const
+UTBDebugMenuBarManager* UTBDebugSubsystem::GetMenuBarManager() const
 {
-	return MenuBar;
+	return MenuBarManager;
 }
 
 UTBDebugUserSettings* UTBDebugSubsystem::GetUserSettings() const

@@ -6,6 +6,7 @@
 
 #include <imgui.h>
 
+#include "Debug/Types/TBDebugTypes.h"
 #include "TBDebugThemeManager.generated.h"
 
 DECLARE_MULTICAST_DELEGATE(FTBDebugThemeChangedEvent);
@@ -14,10 +15,12 @@ USTRUCT()
 struct FTBDebugThemeData
 {
 	GENERATED_BODY()
-	TMap<FString, ImGuiStyle> Themes;
+
+	UPROPERTY(Config)
+	TMap<FString, FImGuiStyleData> Themes;
 };
 
-UCLASS(Config = TBDebug)
+UCLASS(Config = "TBDebug")
 class TBDEBUG_API UTBDebugThemeManager : public UObject
 {
 	GENERATED_BODY()

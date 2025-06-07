@@ -1,11 +1,11 @@
 ﻿// Copyright Lewis Scrivens. All Rights Reserved.
 
-#include "Debug/TBDebugWindowManager.h"
+#include "Debug/Managers/TBDebugWindowManager.h"
 
 #include <imgui_internal.h>
 
 #include "Debug/TBDebugSubsystems.h"
-#include "Debug/TBDebugMenuBar.h"
+#include "Debug/Managers/TBDebugMenuBarManager.h"
 #include "Debug/Library/TBDebugLibrary.h"
 #include "Debug/Types/TBDebugMenuTypes.h"
 #include "Debug/Windows/TBDebugWindow_Base.h"
@@ -63,8 +63,8 @@ void UTBDebugWindowManager::Deinitialize()
 
 void UTBDebugWindowManager::RegisterMenuItems()
 {
-	UTBDebugMenuBar* const MenuBar = FTBDebugLibrary::GetMenuBar();
-	if (!ensureMsgf(IsValid(MenuBar), TEXT("No menu bar to register layout options?!")))
+	UTBDebugMenuBarManager* const MenuBarManager = FTBDebugLibrary::GetMenuBarManager();
+	if (!ensureMsgf(IsValid(MenuBarManager), TEXT("No menu bar to register layout options?!")))
 	{
 		return;
 	}
@@ -78,7 +78,7 @@ void UTBDebugWindowManager::RegisterMenuItems()
 	}));
 
 	ResetLayoutMenuItem.SetTooltip("Reset all saved window positions \nand docking info.");
-	MenuBar->RegisterMenuItem(ResetLayoutMenuItem);
+	MenuBarManager->RegisterMenuItem(ResetLayoutMenuItem);
 	
 	FTBDebugMenuItem_Button CloseAllMenuItem = FTBDebugMenuItem_Button("Close All", "Window",
 	FTBDebugMenuEvent::CreateLambda([this]
@@ -87,7 +87,7 @@ void UTBDebugWindowManager::RegisterMenuItems()
 	}));
 
 	ResetLayoutMenuItem.SetTooltip("Close all windows.");
-	MenuBar->RegisterMenuItem(CloseAllMenuItem);
+	MenuBarManager->RegisterMenuItem(CloseAllMenuItem);
 }
 
 void UTBDebugWindowManager::DrawWindows(bool bHidden)

@@ -30,7 +30,7 @@ public class TBDebug : ModuleRules
 			"EngineSettings",
 			"NetCore",
 			"Sockets",
-			"RHI"
+			"RHI", "EditorTraceUtilities"
 		});
 		
 		if (Target.bBuildEditor)
@@ -40,7 +40,32 @@ public class TBDebug : ModuleRules
 				"UnrealEd"
 			});
 		}
+
+		if (IsPluginEnabled("TraceUtilities"))
+		{
+			PublicDefinitions.Add("WITH_TRACE_UTILITIES=1");
+			PrivateDependencyModuleNames.AddRange(new string[]
+			{
+				"TraceUtilities",
+				"TraceLog"
+			});
+		}
+		else
+		{
+			PublicDefinitions.Add("WITH_TRACE_UTILITIES=0");
+		}
 	}
+	
+	public bool IsPluginEnabled(string PluginName)
+	{
+		PluginInfo Plugin = Plugins.GetPlugin(PluginName);
+		if (Plugin == null)
+		{
+			return false;
+		}
+		ProjectDescriptor Project = ProjectDescriptor.FromFile(Target.ProjectFile!);
+		return Plugins.IsPluginEnabledForTarget(Plugin!, Project, Target.Platform, Target.Configuration, Target.Type);
+	}  
 }
 
 // =============================================

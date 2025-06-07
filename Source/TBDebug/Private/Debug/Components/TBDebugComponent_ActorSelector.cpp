@@ -158,12 +158,17 @@ void UTBDebugComponent_ActorSelector::ActivateSelectionMode()
 	{
 		return;
 	}
+
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
+	if (!IsValid(DebugSubsystem))
+	{
+		return;
+	}
 	
 	bSelecting = true;
 	SetTickEnabled(true);
-
+	
 	// Edge-case fix here in-case we click select from a separate window while not in debug mode.
-	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutableChecked();
 	DebugSubsystem->SetDebugEnabled(true);
 	DebugSubsystem->SetHideDebugger(true);
 
@@ -183,11 +188,15 @@ void UTBDebugComponent_ActorSelector::DeactivateSelectionMode()
 	{
 		return;
 	}
+
+	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutable();
+	if (!IsValid(DebugSubsystem))
+	{
+		return;
+	}
 	
 	bSelecting = false;
 	SetTickEnabled(false);
-
-	UTBDebugSubsystem* const DebugSubsystem = UTBDebugSubsystem::GetMutableChecked();
 	DebugSubsystem->SetHideDebugger(false);
 
 	ImGui::FScopedContext ScopedContext;

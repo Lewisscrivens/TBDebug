@@ -68,6 +68,8 @@ struct TBDEBUG_API FTBSearchResult
 /// @brief Search bar helper for unreal to ImGui.
 struct TBDEBUG_API FTBDebugWidget_SearchBar
 {
+	~FTBDebugWidget_SearchBar();
+	
 	/// @brief Returns true if the search filter has any text input.
 	bool IsSearchActive() const;
 
@@ -79,10 +81,10 @@ struct TBDEBUG_API FTBDebugWidget_SearchBar
 
 	/// @brief Set the current search text input.
 	/// @param InSearchString Search string to set the text input to.
-	void SetSearchFilter(const FString& InSearchString);
+	void SetSearchString(const FString& InSearchString);
 
 	/// @brief Clears the current search text.
-	void ClearSearchFilter();
+	void ClearSearchString();
 
 	/// @brief Seperated logic for handling drop down input.
 	/// @param InNumItems Number of items being navigated.

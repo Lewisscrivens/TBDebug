@@ -14,6 +14,11 @@ bool FTBSearchResult::HasPressedIndex() const
 	return PressedIndex > INDEX_NONE;
 }
 
+FTBDebugWidget_SearchBar::~FTBDebugWidget_SearchBar()
+{
+	bool b = false;
+}
+
 bool FTBDebugWidget_SearchBar::IsSearchActive() const
 {
 	return !FText::FromString(SearchFilter).IsEmptyOrWhitespace();
@@ -65,7 +70,7 @@ FTBSearchResult FTBDebugWidget_SearchBar::Draw(const FTBSearchBoxDropDownParams&
 	{
 		if (InParams.bClearOnSelection)
 		{
-			ClearSearchFilter();
+			ClearSearchString();
 		}
 
 		DropDownSelectedIndex.Reset();
@@ -142,15 +147,15 @@ FTBSearchResult FTBDebugWidget_SearchBar::Draw(const FTBSearchBoxDropDownParams&
 	return FTBSearchResult();
 }
 
-void FTBDebugWidget_SearchBar::SetSearchFilter(const FString& InSearchString)
+void FTBDebugWidget_SearchBar::SetSearchString(const FString& InSearchString)
 {
 	strncpy_s(SearchFilter, TCHAR_TO_ANSI(*InSearchString), sizeof(SearchFilter) - 1);
 	SearchFilter[sizeof(SearchFilter) - 1] = '\0';
 }
 
-void FTBDebugWidget_SearchBar::ClearSearchFilter()
+void FTBDebugWidget_SearchBar::ClearSearchString()
 {
-	SetSearchFilter("");
+	SetSearchString("");
 	DropDownSelectedIndex.Reset();
 }
 

@@ -6,15 +6,16 @@
 
 #include <StructUtils/InstancedStruct.h>
 
-#include "Types/TBDebugMenuTypes.h"
-#include "Widgets/TBDebugWidget_SearchBar.h"
+#include "Debug/Types/TBDebugMenuTypes.h"
+#include "Debug/Types/TBDebugTraceTypes.h"
+#include "Debug/Widgets/TBDebugWidget_SearchBar.h"
 
-#include "TBDebugMenuBar.generated.h"
+#include "TBDebugMenuBarManager.generated.h"
 
 class UTBDebugWindow_Base;
 
-UCLASS()
-class TBDEBUG_API UTBDebugMenuBar : public UObject
+UCLASS(Config = "TBDebug")
+class TBDEBUG_API UTBDebugMenuBarManager : public UObject
 {
 	GENERATED_BODY()
 
@@ -28,7 +29,7 @@ public:
 
 	/// @brief Called from the debug subsystem to draw the menu bar while active and not hidden.
 	void Draw();
-
+	
 	/// @brief Draw a search box along the right side of the menu bar.
 	void DrawSearchBox();
 
@@ -49,7 +50,7 @@ public:
 	void RegisterMenuItem(const T& InMenuItem);
 
 protected:
-
+	
 	/// @brief Registered categories.
 	UPROPERTY(Transient)
 	TMap<FString, FTBDebugMenuCategory> MenuCategories;
@@ -59,11 +60,16 @@ protected:
 	UPROPERTY(Transient)
 	TArray<FInstancedStruct> SearchBarItems;
 	
+	/// Options for the unreal trace recording when activated.
+	UPROPERTY(Config)
+	FTBDebugTraceSettings TraceSettings;
+
+	/// Toolbar search box.
 	FTBDebugWidget_SearchBar MenuBarSearchBar;
 };
 
 template <typename T UE_REQUIRES_DEFINITION(TIsDerivedFrom<T, FTBDebugMenuItem_Base>::Value)>
-void UTBDebugMenuBar::RegisterMenuItem(const T& InMenuItem)
+void UTBDebugMenuBarManager::RegisterMenuItem(const T& InMenuItem)
 {
 	RegisterMenuItem(FInstancedStruct::Make(InMenuItem));
 }

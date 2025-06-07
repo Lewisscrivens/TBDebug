@@ -17,6 +17,30 @@
 
 #define GET_STRUCT_NAME(StructName) ((void)sizeof(StructName), TEXT(#StructName))
 
+class FTBStaticWidgetUtils
+{
+public:
+	
+	static FTBDebugWidget_SearchBar& FindOrAddWidgetSearchbar(ImGuiID Id)
+	{
+		return ActiveSearchBars.FindOrAdd(Id);
+	}
+
+	static void TryRemoveWidgetSearchbar(ImGuiID Id)
+	{
+		if (ActiveSearchBars.Contains(Id))
+		{
+			ActiveSearchBars.Remove(Id);
+		}
+	}
+
+private:
+
+	static TMap<ImGuiID, FTBDebugWidget_SearchBar> ActiveSearchBars;
+};
+
+TMap<ImGuiID, FTBDebugWidget_SearchBar> FTBStaticWidgetUtils::ActiveSearchBars;
+
 FVector2D FTBDebugWidgetLibrary::GetPosition(const EImGuiPositionOffset InPositionOffset, const FVector2D& InPosition, const FVector2D& InSize)
 {
 	switch (InPositionOffset)
@@ -536,7 +560,6 @@ bool FTBDebugWidgetLibrary::DrawGameplayTag(FGameplayTag& OutTag, bool bReadOnly
 {
 	FString CurrentTag = OutTag.ToString();
 	const TArray<FString> TagStrings = FTBDebugLibrary::GetAllGameplayTagStrings();
-	static FTBDebugWidget_SearchBar TagSearchFilter;
 
 	if (bReadOnly)
 	{
@@ -544,7 +567,7 @@ bool FTBDebugWidgetLibrary::DrawGameplayTag(FGameplayTag& OutTag, bool bReadOnly
 	}
 
 	bool bSelectionChanged = false;
-	if (DrawStringComboBox(CurrentTag, TagStrings, TagSearchFilter))
+	if (DrawStringComboBox(CurrentTag, TagStrings))
 	{
 		OutTag = UGameplayTagsManager::Get().RequestGameplayTag(*CurrentTag, false);
 		bSelectionChanged = true;
@@ -716,8 +739,7 @@ bool FTBDebugWidgetLibrary::DrawObject(UObject*& OutObject, const TSubclassOf<UO
 	}
 	else
 	{
-		static FTBDebugWidget_SearchBar EditObjectSearchBar;
-		if (DrawObjectComboBox(OutObject, InClassType, EditObjectSearchBar))
+		if (DrawObjectComboBox(OutObject, InClassType))
 		{
 			bModified = true;
 		}
@@ -785,8 +807,7 @@ bool FTBDebugWidgetLibrary::DrawClass(UClass*& OutClass, const TSubclassOf<UObje
 	}
 	else
 	{
-		static FTBDebugWidget_SearchBar ClassSearchBar;
-		if (DrawClassComboBox(OutClass, InClassType, ClassSearchBar))
+		if (DrawClassComboBox(OutClass, InClassType))
 		{
 			bModified = true;
 		}
@@ -1315,8 +1336,9 @@ void FTBDebugWidgetLibrary::DrawClassProperties(UClass* InClass, UObject* InObje
 							ImGui::TableNextRowFirstColumn();
 							
 							ImGui::Text(TCHAR_TO_ANSI(*Property->GetName()));
+							ImGui::HoveredTooltip(TCHAR_TO_ANSI(*Property->GetCPPType()));
+							
 							ImGui::Spacing();
-
 							ImGui::TableNextColumn();
 							DrawProperty(Property, InObject, bReadOnly);
 						}
@@ -1938,7 +1960,7 @@ bool FTBDebugWidgetLibrary::DrawSoftObjectProperty(const FSoftObjectProperty* In
 	const bool bModified = DrawObject(Object, InProperty->PropertyClass, bReadOnly);
 	if (bModified)
     {
-    	InProperty->SetValue_InContainer(InProperty->ContainerPtrToValuePtr<void>(InContainer), FSoftObjectPtr(Object));
+		InProperty->SetObjectPropertyValue(InProperty->ContainerPtrToValuePtr<void>(InContainer), Object);
     }
 
 	return bModified;
@@ -2557,25 +2579,21 @@ void FTBDebugWidgetLibrary::DrawActorHierarchyPanel_SceneComponent_Recursive(USc
 	}
 }
 
-bool FTBDebugWidgetLibrary::DrawStringComboBox(FString& OutStringValue, const TArray<FString>& InStrings, TOptional<FTBDebugWidget_SearchBar> SearchFilter)
+bool FTBDebugWidgetLibrary::DrawStringComboBox(FString& OutStringValue, const TArray<FString>& InStrings)
 {
 	bool bSelectionChanged = false;
+
+	const char* ComboID = "##StringCombo";
+	const ImGuiID SearchBarID = ImGui::GetID(ComboID);
 	
-	if (ImGui::BeginCombo("##StringCombo", TCHAR_TO_ANSI(*OutStringValue)))
+	if (ImGui::BeginCombo(ComboID, TCHAR_TO_ANSI(*OutStringValue)))
 	{
-		FString SearchString = "";
-		bool bSearchFilterActive = false;
-		if (SearchFilter.IsSet())
-		{
-			ImGui::SetNextItemSpan();
-			SearchFilter.GetValue().Draw();
-			SearchString = SearchFilter->ToString();
-			bSearchFilterActive = SearchFilter->IsSearchActive();
-		}
+		FTBDebugWidget_SearchBar& SearchBar = FTBStaticWidgetUtils::FindOrAddWidgetSearchbar(SearchBarID);
+		SearchBar.Draw();
 
 		for (const FString String : InStrings)
 		{
-			if (bSearchFilterActive && !String.Contains(SearchString))
+			if (SearchBar.IsSearchActive() && !String.Contains(SearchBar.ToString()))
 			{
 				continue;
 			}
@@ -2588,6 +2606,10 @@ bool FTBDebugWidgetLibrary::DrawStringComboBox(FString& OutStringValue, const TA
 		}
 
 		ImGui::EndCombo();
+	}
+	else
+	{
+		FTBStaticWidgetUtils::TryRemoveWidgetSearchbar(SearchBarID);
 	}
 
 	if (ImGui::BeginPopupContextItem())
@@ -2603,7 +2625,7 @@ bool FTBDebugWidgetLibrary::DrawStringComboBox(FString& OutStringValue, const TA
 	return bSelectionChanged;
 }
 
-bool FTBDebugWidgetLibrary::DrawNameComboBox(FName& OutNameValue, const TArray<FName>& InNames, TOptional<FTBDebugWidget_SearchBar> InSearchFilter)
+bool FTBDebugWidgetLibrary::DrawNameComboBox(FName& OutNameValue, const TArray<FName>& InNames)
 {
 	TArray<FString> Strings;
 	for (const FName Name : InNames)
@@ -2612,7 +2634,7 @@ bool FTBDebugWidgetLibrary::DrawNameComboBox(FName& OutNameValue, const TArray<F
 	}
 
 	FString ValueAsString = OutNameValue.ToString();
-	const bool bSelectionChanged = DrawStringComboBox(ValueAsString, Strings, InSearchFilter);
+	const bool bSelectionChanged = DrawStringComboBox(ValueAsString, Strings);
 	if (bSelectionChanged)
 	{
 		OutNameValue = FName(ValueAsString);
@@ -2621,23 +2643,18 @@ bool FTBDebugWidgetLibrary::DrawNameComboBox(FName& OutNameValue, const TArray<F
 	return bSelectionChanged;
 }
 
-bool FTBDebugWidgetLibrary::DrawObjectComboBox(UObject*& OutObjectValue, const TArray<UObject*>& InObjects, TOptional<FTBDebugWidget_SearchBar> InSearchFilter)
+bool FTBDebugWidgetLibrary::DrawObjectComboBox(UObject*& OutObjectValue, const TArray<UObject*>& InObjects)
 {
 	bool bSelectionChanged = false;
-	
 	const FString SelectedObjectName = FTBDebugLibrary::GetObjectNameWithContext(OutObjectValue, ETBNameContextLevel::Partial);
+
+	const char* ComboID = "##ObjectCombo";
+	const ImGuiID SearchBarID = ImGui::GetID(ComboID);
 	
-	if (ImGui::BeginCombo("##ObjectCombo", TCHAR_TO_ANSI(*SelectedObjectName)))
+	if (ImGui::BeginCombo(ComboID, TCHAR_TO_ANSI(*SelectedObjectName)))
 	{
-		FString SearchString = "";
-		bool bSearchFilterActive = false;
-		if (InSearchFilter.IsSet())
-		{
-			ImGui::SetNextItemSpan();
-			InSearchFilter.GetValue().Draw();
-			SearchString = InSearchFilter->ToString();
-			bSearchFilterActive = InSearchFilter->IsSearchActive();
-		}
+		FTBDebugWidget_SearchBar& SearchBar = FTBStaticWidgetUtils::FindOrAddWidgetSearchbar(SearchBarID);
+		SearchBar.Draw();
 
 		const FString SelectedObjectPath = IsValid(OutObjectValue) ? OutObjectValue->GetFullName() : "";
 		
@@ -2649,7 +2666,7 @@ bool FTBDebugWidgetLibrary::DrawObjectComboBox(UObject*& OutObjectValue, const T
 			}
 			
 			const FString ObjectName = FTBDebugLibrary::GetObjectNameWithContext(Object, ETBNameContextLevel::Partial);
-			if (bSearchFilterActive && !ObjectName.Contains(SearchString))
+			if (SearchBar.IsSearchActive() && !ObjectName.Contains(SearchBar.ToString()))
 			{
 				continue;
 			}
@@ -2662,6 +2679,10 @@ bool FTBDebugWidgetLibrary::DrawObjectComboBox(UObject*& OutObjectValue, const T
 		}
 
 		ImGui::EndCombo();
+	}
+	else
+	{
+		FTBStaticWidgetUtils::TryRemoveWidgetSearchbar(SearchBarID);
 	}
 
 	if (ImGui::BeginPopupContextItem())
@@ -2691,24 +2712,22 @@ bool FTBDebugWidgetLibrary::DrawObjectComboBox(UObject*& OutObjectValue, const T
 	return bSelectionChanged;
 }
 
-bool FTBDebugWidgetLibrary::DrawObjectComboBox(UObject*& OutObjectValue, const TSubclassOf<UObject>& InClassType, TOptional<FTBDebugWidget_SearchBar> InSearchFilter)
+bool FTBDebugWidgetLibrary::DrawObjectComboBox(UObject*& OutObjectValue, const TSubclassOf<UObject>& InClassType)
 {
 	bool bSelectionChanged = false;
-	
 	const FString SelectedObjectName = FTBDebugLibrary::GetObjectNameWithContext(OutObjectValue, ETBNameContextLevel::Partial);
-	
-	if (ImGui::BeginCombo("##ObjectComboByType", TCHAR_TO_ANSI(*SelectedObjectName)))
-	{
-		FString SearchString = "";
-		bool bSearchFilterActive = false;
-		if (InSearchFilter.IsSet())
-		{
-			ImGui::SetNextItemSpan();
-			InSearchFilter.GetValue().Draw();
-			SearchString = InSearchFilter->ToString();
-			bSearchFilterActive = InSearchFilter->IsSearchActive();
-		}
 
+	const char* ComboID = "##ObjectComboByType";
+	const ImGuiID SearchBarID = ImGui::GetID(ComboID);
+	
+	if (ImGui::BeginCombo(ComboID, TCHAR_TO_ANSI(*SelectedObjectName)))
+	{
+		ImGui::SetNextItemSpan();
+
+		FTBDebugWidget_SearchBar& SearchBar = FTBStaticWidgetUtils::FindOrAddWidgetSearchbar(SearchBarID);
+		SearchBar.Draw();
+		
+		const FString SearchString = SearchBar.ToString();
 		const FString SelectedObjectPath = IsValid(OutObjectValue) ? OutObjectValue->GetFullName() : "";
 		const TArray<UObject*> WorldObjects = FTBDebugLibrary::GetObjectList(InClassType, ETBObjectFilter::All);
 		
@@ -2720,7 +2739,7 @@ bool FTBDebugWidgetLibrary::DrawObjectComboBox(UObject*& OutObjectValue, const T
 			}
 			
 			const FString ObjectName = FTBDebugLibrary::GetObjectNameWithContext(Object, ETBNameContextLevel::Partial);
-			if (bSearchFilterActive && !ObjectName.Contains(SearchString))
+			if (SearchBar.IsSearchActive() && !ObjectName.Contains(SearchString))
 			{
 				continue;
 			}
@@ -2759,7 +2778,7 @@ bool FTBDebugWidgetLibrary::DrawObjectComboBox(UObject*& OutObjectValue, const T
 			
 			const FString AssetPath = AssetData.GetFullName();
 			const FString AssetName = "[Asset] " + AssetData.AssetName.ToString();
-			if (bSearchFilterActive && !AssetPath.Contains(SearchString) && !AssetName.Contains(SearchString))
+			if (SearchBar.IsSearchActive() && !AssetPath.Contains(SearchString) && !AssetName.Contains(SearchString))
 			{
 				continue;
 			}
@@ -2774,6 +2793,10 @@ bool FTBDebugWidgetLibrary::DrawObjectComboBox(UObject*& OutObjectValue, const T
 		}
 
 		ImGui::EndCombo();
+	}
+	else
+	{
+		FTBStaticWidgetUtils::TryRemoveWidgetSearchbar(SearchBarID);
 	}
 
 	if (ImGui::BeginPopupContextItem())
@@ -2803,22 +2826,18 @@ bool FTBDebugWidgetLibrary::DrawObjectComboBox(UObject*& OutObjectValue, const T
 	return bSelectionChanged;
 }
 
-bool FTBDebugWidgetLibrary::DrawAssetComboBox(FAssetData& OutAssetValue, const FARFilter& InAssetFilter, TOptional<FTBDebugWidget_SearchBar> InSearchFilter)
+bool FTBDebugWidgetLibrary::DrawAssetComboBox(FAssetData& OutAssetValue, const FARFilter& InAssetFilter)
 {
 	bool bSelectionChanged = false;
-	
-	if (ImGui::BeginCombo("##AssetCombo", TCHAR_TO_ANSI(*OutAssetValue.AssetName.ToString())))
-	{
-		FString SearchString = "";
-		bool bSearchFilterActive = false;
-		if (InSearchFilter.IsSet())
-		{
-			ImGui::SetNextItemSpan();
-			InSearchFilter.GetValue().Draw();
-			SearchString = InSearchFilter->ToString();
-			bSearchFilterActive = InSearchFilter->IsSearchActive();
-		}
 
+	const char* ComboID = "##AssetCombo";
+	const ImGuiID SearchBarID = ImGui::GetID(ComboID);
+	
+	if (ImGui::BeginCombo(ComboID, TCHAR_TO_ANSI(*OutAssetValue.AssetName.ToString())))
+	{
+		FTBDebugWidget_SearchBar& SearchBar = FTBStaticWidgetUtils::FindOrAddWidgetSearchbar(SearchBarID);
+		SearchBar.Draw();
+		
 		const FString SelectedAssetPath = OutAssetValue.GetFullName();
 
 		TArray<FAssetData> Assets;
@@ -2840,7 +2859,7 @@ bool FTBDebugWidgetLibrary::DrawAssetComboBox(FAssetData& OutAssetValue, const F
 			}
 			
 			const FString AssetPath = AssetData.GetFullName();
-			if (bSearchFilterActive && !AssetPath.Contains(SearchString))
+			if (SearchBar.IsSearchActive() && !AssetPath.Contains(SearchBar.ToString()))
 			{
 				continue;
 			}
@@ -2853,6 +2872,10 @@ bool FTBDebugWidgetLibrary::DrawAssetComboBox(FAssetData& OutAssetValue, const F
 		}
 
 		ImGui::EndCombo();
+	}
+	else
+	{
+		FTBStaticWidgetUtils::TryRemoveWidgetSearchbar(SearchBarID);
 	}
 
 	if (ImGui::BeginPopupContextItem())
@@ -2882,23 +2905,18 @@ bool FTBDebugWidgetLibrary::DrawAssetComboBox(FAssetData& OutAssetValue, const F
 	return bSelectionChanged;
 }
 
-bool FTBDebugWidgetLibrary::DrawClassComboBox(UClass*& OutClassValue, const TArray<UClass*>& InClassTypes, TOptional<FTBDebugWidget_SearchBar> InSearchFilter)
+bool FTBDebugWidgetLibrary::DrawClassComboBox(UClass*& OutClassValue, const TArray<UClass*>& InClassTypes)
 {
 	bool bSelectionChanged = false;
-
 	const FString SelectedClassName = IsValid(OutClassValue) ? OutClassValue->GetClassPathName().GetAssetName().ToString() : "None";
+
+	const char* ComboID = "##ClassCombo";
+	const ImGuiID SearchBarID = ImGui::GetID(ComboID);
 	
-	if (ImGui::BeginCombo("##ClassCombo", TCHAR_TO_ANSI(*SelectedClassName)))
+	if (ImGui::BeginCombo(ComboID, TCHAR_TO_ANSI(*SelectedClassName)))
 	{
-		FString SearchString = "";
-		bool bSearchFilterActive = false;
-		if (InSearchFilter.IsSet())
-		{
-			ImGui::SetNextItemSpan();
-			InSearchFilter.GetValue().Draw();
-			SearchString = InSearchFilter->ToString();
-			bSearchFilterActive = InSearchFilter->IsSearchActive();
-		}
+		FTBDebugWidget_SearchBar& SearchBar = FTBStaticWidgetUtils::FindOrAddWidgetSearchbar(SearchBarID);
+		SearchBar.Draw();
 
 		for (UClass* const Class : InClassTypes)
 		{
@@ -2908,7 +2926,7 @@ bool FTBDebugWidgetLibrary::DrawClassComboBox(UClass*& OutClassValue, const TArr
 			}
 			
 			const FString ClassName = Class->GetClassPathName().GetAssetName().ToString();
-			if (bSearchFilterActive && !ClassName.Contains(SearchString))
+			if (SearchBar.IsSearchActive() && !ClassName.Contains(SearchBar.ToString()))
 			{
 				continue;
 			}
@@ -2921,6 +2939,10 @@ bool FTBDebugWidgetLibrary::DrawClassComboBox(UClass*& OutClassValue, const TArr
 		}
 
 		ImGui::EndCombo();
+	}
+	else
+	{
+		FTBStaticWidgetUtils::TryRemoveWidgetSearchbar(SearchBarID);
 	}
 
 	if (ImGui::BeginPopupContextItem())
@@ -2945,9 +2967,9 @@ bool FTBDebugWidgetLibrary::DrawClassComboBox(UClass*& OutClassValue, const TArr
 	return bSelectionChanged;
 }
 
-bool FTBDebugWidgetLibrary::DrawClassComboBox(UClass*& OutClassValue, const TSubclassOf<UObject>& InClassType, TOptional<FTBDebugWidget_SearchBar> InSearchFilter)
+bool FTBDebugWidgetLibrary::DrawClassComboBox(UClass*& OutClassValue, const TSubclassOf<UObject>& InClassType)
 {
-	return DrawClassComboBox(OutClassValue, FTBDebugLibrary::GetClassList(InClassType), InSearchFilter);
+	return DrawClassComboBox(OutClassValue, FTBDebugLibrary::GetClassList(InClassType));
 }
 
 bool FTBDebugWidgetLibrary::DrawEnumComboBox(int64& OutEnumValue, const UEnum* InEnum, bool bDrawMaxValue)

@@ -32,5 +32,12 @@
 				"Shipping"
 			]
 		}
+	],
+	"Plugins": [
+		{
+			"Name": "TraceUtilities",
+			"Enabled": true,
+			"Optional": true
+		}
 	]
 }
