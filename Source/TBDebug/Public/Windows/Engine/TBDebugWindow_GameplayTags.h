@@ -1,0 +1,29 @@
+// Copyright Lewis Scrivens. All Rights Reserved.
+
+#pragma once
+
+#include "Windows/TBDebugWindow_Base.h"
+
+#include "Widgets/TBDebugWidget_SearchBar.h"
+
+#include "TBDebugWindow_GameplayTags.generated.h"
+
+/// @brief Shows the list of registered gameplay tags.
+/// This is akin to the gameplay tags manager in project settings.
+UCLASS()
+class TBDEBUG_API UTBDebugWindow_GameplayTags : public UTBDebugWindow_Base
+{
+	GENERATED_BODY()
+
+public:
+
+	UTBDebugWindow_GameplayTags();
+
+	/// Begin UTBDebugWindow Override
+	virtual void DrawWindowContents() override;
+	/// End UTBDebugWindow Override
+
+private:
+
+	FTBDebugWidget_SearchBar SearchFilter;
+};

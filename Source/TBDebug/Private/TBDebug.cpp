@@ -2,46 +2,21 @@
 
 #include "TBDebug.h"
 
-#define LOCTEXT_NAMESPACE "FTBDebugModule"
+#include "TBDebugSettings.h"
 
 IMPLEMENT_MODULE(FTBDebugModule, TBDebug);
 
 void FTBDebugModule::StartupModule()
 {
-	//...
+	const UTBDebugSettings* const DebugSettings = UTBDebugSettings::Get();
+	check(IsValid(DebugSettings));
+	if (DebugSettings->bEnableLogWindow)
+	{
+		//FTBDebugLogCapture::Startup();
+	}
 }
 
 void FTBDebugModule::ShutdownModule()
 {
-	if (!RegisteredDebugSubmodules.IsEmpty())
-	{
-		FModuleManager& ModuleManager = FModuleManager::Get();
-		for (const FName ModuleName : RegisteredDebugSubmodules)
-		{
-			if (ModuleManager.IsModuleLoaded(ModuleName))
-			{
-				ModuleManager.UnloadModule(ModuleName);
-			}
-		}
-
-		RegisteredDebugSubmodules.Empty();
-	}
+	//FTBDebugLogCapture::Shutdown();
 }
-
-void FTBDebugModule::RegisterDebugSubmodule(const FName InModuleName)
-{
-	if (RegisteredDebugSubmodules.Contains(InModuleName))
-	{
-		return;
-	}
-	
-	FModuleManager& ModuleManager = FModuleManager::Get();
-	RegisteredDebugSubmodules.Add(InModuleName);
-
-	if (!ModuleManager.IsModuleLoaded(InModuleName))
-	{
-		ModuleManager.LoadModule(InModuleName);
-	}
-}
-
-#undef LOCTEXT_NAMESPACE

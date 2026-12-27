@@ -2,6 +2,11 @@
 .vs/
 .idea/
 
+# LLMs
+.claude/
+.codex/
+.codegraph/
+
 # Compiled Object files
 *.slo
 *.lo
@@ -42,6 +47,7 @@
 *.VC.db
 *.VC.opendb
 *.sln.DotSettings.user
+.vsconfig
 
 # Precompiled Assets
 SourceArt/**/*.png

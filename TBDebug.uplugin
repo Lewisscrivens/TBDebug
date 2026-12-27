@@ -1,43 +1,70 @@
-﻿{
+{
 	"FileVersion": 3,
 	"Version": 1,
-	"VersionName": "1.0",
+	"VersionName": "1.0.0",
 	"FriendlyName": "Debug Toolbox",
-	"Description": "A framework and set of debug utilities including a framework for creating tools via ImGui.",
-	"Category": "Other",
+	"Description": "A set of debug tools useful during active development of any Unreal Engine project.",
+	"Category": "Toolbox",
 	"CreatedBy": "Lewis Scrivens",
-	"CreatedByURL": "https://lewisscrivens.com/",
-	"DocsURL": "",
+	"CreatedByURL": "https://lewisscrivens.com",
+	"DocsURL": "https://github.com/Lewisscrivens/TBDebug",
 	"MarketplaceURL": "",
-	"CanContainContent": true,
+	"CanContainContent": false,
 	"IsBetaVersion": false,
 	"IsExperimentalVersion": false,
 	"Installed": false,
 	"Modules": [
 		{
 			"Name": "TBDebug",
-			"Type": "Runtime",
+			"Type": "DeveloperTool",
 			"LoadingPhase": "PreDefault",
-			"TargetConfigurationDenyList":
-			[
+			"TargetConfigurationDenyList": [
 				"Shipping"
 			]
 		},
 		{
-			"Name": "ImGui",
+			"Name": "TBDebugDraw",
 			"Type": "Runtime",
-			"LoadingPhase": "PreDefault",
-			"TargetConfigurationDenyList":
-			[
-				"Shipping"
-			]
+			"LoadingPhase": "PreDefault"
 		}
 	],
 	"Plugins": [
 		{
+			"Name": "TBImGui",
+			"Enabled": true,
+			"Optional": false,
+			"TargetConfigurationDenyList": [
+				"Shipping"
+			]
+		},
+		{
 			"Name": "TraceUtilities",
 			"Enabled": true,
+			"Optional": true,
+			"TargetConfigurationDenyList": [
+				"Shipping"
+			]
+		},
+		{
+			"Name": "OnlineSubsystem",
+			"Enabled": true,
+			"Optional": true
+		},
+		{
+			"Name": "OnlineSubsystemUtils",
+			"Enabled": true,
+			"Optional": true
+		},
+		{
+			"Name": "EnhancedInput",
+			"Enabled": true,
+			"Optional": true
+		},
+		{
+			"Name": "DataRegistry",
+			"Enabled": false,
 			"Optional": true
 		}
-	]
+	],
+	"SupportURL": "https://github.com/Lewisscrivens/TBDebug/issues"
 }
