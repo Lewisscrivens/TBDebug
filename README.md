@@ -53,7 +53,7 @@ I have had these tools in some form or another for years and have used them in v
 
 ## 👀 Preview
 
-<!-- TODO: Add a screenshot of the debugger open in-game here. -->
+<img width="3424" height="1839" alt="UnrealEditor-Win64-DebugGame_cOydLjGwa6" src="https://github.com/user-attachments/assets/7717b2f1-7037-40ff-9b61-ed3c9d4feef5" />
 
 <p>&nbsp;</p>
 
