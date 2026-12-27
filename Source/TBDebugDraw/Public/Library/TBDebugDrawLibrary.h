@@ -43,7 +43,8 @@ struct TBDEBUGDRAW_API FTBDebugDrawParams
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
 	float LifeTime = -1.0f;
 
-	/// Thickness of any debug lines drawn.
+	/// Thickness of any debug lines drawn, in world units.
+	/// @note Lines are always at least one pixel wide, so that they can be seen from far away.
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
 	float Thickness = 0.5f;
 

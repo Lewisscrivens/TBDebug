@@ -123,7 +123,20 @@ namespace TBDebugDrawLibrary
 		}
 
 		const uint8 DepthPriority = static_cast<uint8>(InParams.bForeground ? SDPG_Foreground : SDPG_World);
+		const int32 FirstLineIdx = LineBatcher->BatchedLines.Num();
 		InFunction(*LineBatcher, InParams.Color.ToFColor(true), LifeTime, DepthPriority);
+
+		// Lines are always at least one pixel wide, so that they can be seen from far away.
+		const int32 NumLines = LineBatcher->BatchedLines.Num();
+		for (int32 LineIdx = FirstLineIdx; LineIdx < NumLines; ++LineIdx)
+		{
+			FBatchedLine PixelLine = LineBatcher->BatchedLines[LineIdx];
+			if (PixelLine.Thickness > 0.0f)
+			{
+				PixelLine.Thickness = 0.0f;
+				LineBatcher->BatchedLines.Add(PixelLine);
+			}
+		}
 	}
 
 	/// @brief Draw any number of lines at once.
