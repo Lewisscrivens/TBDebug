@@ -11,7 +11,7 @@ THIRD_PARTY_INCLUDES_END
 struct FRealCurve;
 struct FRuntimeVectorCurve;
 
-class FTBDebugUtils
+class TBDEBUG_API FTBDebugUtils
 {
 public:
 	

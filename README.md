@@ -206,9 +206,9 @@ The full source is available so this can be changed with ease but for most use c
 }
 ```
 
-2. Add TBDebug as a dependency in its `.Build.cs` file:
+2. Add TBDebug and TBImGui as dependencies in its `.Build.cs` file:
 ```csharp
-PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "TBDebug" });
+PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "TBDebug", "TBImGui" });
 ```
 
 If you do need it in one of your runtime modules, only add it when you aren't building for Shipping:
@@ -217,7 +217,7 @@ If you do need it in one of your runtime modules, only add it when you aren't bu
 bool bWithDebug = Target.Configuration != UnrealTargetConfiguration.Shipping;
 if (bWithDebug)
 {
-	PrivateDependencyModuleNames.Add("TBDebug");
+	PrivateDependencyModuleNames.AddRange(new string[] { "TBDebug", "TBImGui" });
 }
 
 PublicDefinitions.Add(bWithDebug ? "WITH_TB_DEBUG=1" : "WITH_TB_DEBUG=0");
