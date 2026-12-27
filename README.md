@@ -116,12 +116,9 @@ It has a small playground level and a World Partition level to use the windows i
 There's no code needed to get going:
 
 1. Play in editor, or run a packaged non-shipping build.
-2. Press `F1` to open the debugger. You can change this key in the [project settings](#project-settings), or use the `TB.Debug.Show` command.
+2. Press `F6` or `Gamepad Special Left` to open the debugger. to open the debugger. You can change this key in the [project settings](#project-settings), or use the `TB.Debug.Show` command.
 3. Open a window from the **Engine** menu, or type its name into the search box on the right of the menu bar.
-4. Press `F1` again to give control back to the game. Any windows you left open keep drawing.
-
-> [!TIP]
-> Right click a property in any of the object windows to copy its value or path, or to watch and record it.
+4. Press `F6` or `Gamepad Special Left` again to give control back to the game. Any windows you left open keep drawing.
 
 <p>&nbsp;</p>
 
@@ -131,7 +128,7 @@ There's no code needed to get going:
 
 | Window            | Description                                                                                                                  |
 |-------------------|------------------------------------------------------------------------------------------------------------------------------|
-| **World**         | Outliner, streamed levels, ticks, physics bodies, timers and live object counts, plus the World Partition grid if it's used.   |
+| **World**         | Outliner, streamed levels, ticks, physics bodies, timers and live object counts, plus the World Partition grid if it's used. |
 | **Game**          | General game info, the players in the game, and the maps you can open or travel to.                                          |
 | **Player**        | The local player and its pawn, cheats, camera and post process settings, and what the camera is looking at.                  |
 | **Map**           | Top-down map of the level with every pawn on it.                                                                             |
@@ -407,7 +404,7 @@ These settings can be found under _Project Settings > Toolbox > Debug Toolbox_.
 
 | Setting                       | Description                                                                     |
 |-------------------------------|---------------------------------------------------------------------------------|
-| **OpenDebuggerKey**           | The key that opens and closes the debugger. (**Default:** `F1`)                 |
+| **OpenDebuggerKey**           | The key that opens and closes the debugger. (**Default:** `F6`)                 |
 | **bEnableImGuiDemoContent**   | Should the ImGui and ImPlot demo windows be in the menu bar?                    |
 | **bUseViewportWindowScaling** | Should the default window sizes be scaled to the size of the viewport?          |
 | **ServerLiaisonClass**        | Component added to each player controller for client to server requests.         |

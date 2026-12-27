@@ -36,8 +36,12 @@ public:
 
 	/// The input key that should open the debugger.
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "General")
-	FKey OpenDebuggerKey = EKeys::F1;
-
+	FKey OpenDebuggerKey = EKeys::F6;
+	
+	/// The gamepad input key that should open the debugger.
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "General")
+	FKey OpenDebuggerGamepadKey = EKeys::Gamepad_Special_Left;
+	
 	/// Should ImGui demo windows be included in the debug tooling at runtime?
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "General")
 	bool bEnableImGuiDemoContent = true;
