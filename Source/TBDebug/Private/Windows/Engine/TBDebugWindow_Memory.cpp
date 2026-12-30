@@ -1493,7 +1493,7 @@ void UTBDebugWindow_Memory::BuildMeshList()
 		MeshEntry.NumLODs = Mesh->GetLODNum();
 		MeshEntry.NumTriangles = RenderData && !RenderData->LODRenderData.IsEmpty() ? static_cast<int32>(RenderData->LODRenderData[0].GetTotalFaces()) : 0;
 		MeshEntry.Size = Mesh->GetResourceSizeBytes(EResourceSizeMode::Exclusive);
-		MeshEntry.bNanite = Mesh->IsNaniteEnabled();
+		MeshEntry.bNanite = RenderData && RenderData->HasValidNaniteData();
 	}
 }
 
